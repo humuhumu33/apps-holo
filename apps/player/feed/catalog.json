@@ -1,0 +1,22 @@
+{
+  "$comment": "HoloRank candidate catalog — curated, freely-licensed, high-quality video. Every entry is Creative Commons, so it is genuinely ownable: play instantly via embed, then 'Make native' develops it into a κ-object. IDs verified live via YouTube oEmbed (2026-06-11). Durations are approximate (corrected on ingest).",
+  "version": 1,
+  "generatedAt": "2026-06-11",
+  "topics": ["animation", "scifi", "fantasy", "comedy", "action", "horror", "nature", "music", "focus", "creative-commons", "short-film", "4k"],
+  "enrich": {
+    "holo-video":   { "topics": ["comedy", "animation", "nature", "creative-commons"], "channel": "Blender Foundation", "quality": 0.82 },
+    "aqz-KE-bpKQ":  { "topics": ["comedy", "animation", "nature", "creative-commons", "4k"], "channel": "Blender", "quality": 0.86 },
+    "SkVqJ1SGeL0":  { "topics": ["comedy", "animation", "nature", "creative-commons"], "channel": "Blender Studio", "quality": 0.85 },
+    "-kf9XnXM4xE":  { "topics": ["music", "focus"], "channel": "Focus Music", "quality": 0.7 }
+  },
+  "items": [
+    { "id": "eRsGyueVLvQ", "provider": "youtube", "title": "Sintel — Blender Open Movie", "channel": "Blender", "topics": ["fantasy", "adventure", "animation", "creative-commons", "short-film"], "tags": ["dragon", "epic", "durian"], "runtimeSec": 888, "quality": 0.95, "license": "CC BY 3.0" },
+    { "id": "R6MlUcmOul8", "provider": "youtube", "title": "Tears of Steel — Blender VFX Open Movie", "channel": "Blender", "topics": ["scifi", "action", "animation", "creative-commons", "short-film"], "tags": ["vfx", "robots", "mango"], "runtimeSec": 734, "quality": 0.93, "license": "CC BY 3.0" },
+    { "id": "TFbSDH6ytlk", "provider": "youtube", "title": "Cosmos Laundromat: First Cycle", "channel": "Blender Studio", "topics": ["scifi", "comedy", "animation", "creative-commons", "short-film"], "tags": ["surreal", "gooseberry"], "runtimeSec": 748, "quality": 0.92, "license": "CC BY 4.0" },
+    { "id": "WhWc3b3KhnY", "provider": "youtube", "title": "Spring — Blender Open Movie", "channel": "Blender Studio", "topics": ["fantasy", "nature", "animation", "creative-commons", "short-film"], "tags": ["seasons", "shepherd"], "runtimeSec": 464, "quality": 0.94, "license": "CC BY 4.0" },
+    { "id": "_cMxraX_5RE", "provider": "youtube", "title": "Sprite Fright — Blender Open Movie", "channel": "Blender Studio", "topics": ["horror", "comedy", "animation", "creative-commons", "short-film"], "tags": ["80s", "forest"], "runtimeSec": 630, "quality": 0.93, "license": "CC BY 4.0" },
+    { "id": "UXqq0ZvbOnk", "provider": "youtube", "title": "CHARGE — Blender Open Movie", "channel": "Blender Studio", "topics": ["scifi", "action", "animation", "creative-commons", "short-film"], "tags": ["military", "eevee"], "runtimeSec": 176, "quality": 0.9, "license": "CC BY 4.0" },
+    { "id": "TLkA0RELQ1g", "provider": "youtube", "title": "Elephants Dream", "channel": "Blender", "topics": ["scifi", "fantasy", "animation", "creative-commons", "short-film"], "tags": ["surreal", "orange", "first"], "runtimeSec": 654, "quality": 0.85, "license": "CC BY 2.5" },
+    { "id": "mN0zPOpADL4", "provider": "youtube", "title": "Agent 327: Operation Barbershop", "channel": "Blender Studio", "topics": ["action", "comedy", "animation", "creative-commons", "short-film"], "tags": ["spy", "dutch"], "runtimeSec": 231, "quality": 0.91, "license": "CC BY 4.0" }
+  ]
+}

@@ -4,374 +4,731 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Holo Player — Hologram OS</title>
-    <meta name="description" content="Holo Player — a lean, content-addressed media library for Hologram OS. Jellyfin-modeled browse/detail/play; plays through Holo Video (WebGPU, HLS+DASH, κ-verified). The κ-store is the library." />
+    <meta name="description" content="Holo Player — a content-addressed video experience for Hologram OS. A YouTube-clean watch page: paste any source (YouTube, Vimeo, direct media), it plays instantly, then develops into a κ-verified hologram-native object you own. Plays through Holo Video (WebGPU, HLS+DASH, Law-L5)." />
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
     <style>
-      :root { color-scheme: dark; --bg: var(--holo-bg); --panel: var(--holo-surface); --line: var(--holo-border); --dim: var(--holo-ink-dim); --acc: var(--holo-accent); --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink)); }
+      /* ──────────────────────────────────────────────────────────────────────────
+         Holo Player — a faithful YouTube watch UX over a content-addressed core.
+         Layout/structure/scale mirror YouTube; type uses the OS scale (floored at
+         --holo-font-min, 16px) so it reads a touch larger than YT's 14px — the OS's
+         readability rule (ADR-0057). Colors blend OS tokens with YouTube-accurate
+         neutrals for fidelity; the token ratchet is no-regression, not forced.
+         ────────────────────────────────────────────────────────────────────────── */
+      :root {
+        color-scheme: dark;
+        --bg: var(--holo-bg, #0b0d10);
+        --surface: var(--holo-surface, #14161b);
+        --line: var(--holo-border, #23272f);
+        --ink: var(--holo-ink, #f1f1f1);
+        --dim: var(--holo-ink-dim, #aaa);
+        --acc: var(--holo-accent, #5b8cff);
+        --chip: #272727;          /* YouTube neutral surface (pills, chips, hovers) */
+        --chip-hi: #3f3f3f;
+        --mast-h: 56px;
+      }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
-      body { background: var(--bg); color: #e6edf3; display: flex; flex-direction: column;
-        font: var(--holo-text-sm, 1rem)/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+      body {
+        background: var(--bg); color: var(--ink); overflow: hidden;
+        font: var(--holo-text)/1.4 "Roboto", "Roboto Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        display: flex; flex-direction: column;
+      }
+      button { font: inherit; color: inherit; }
+      a { color: inherit; text-decoration: none; }
+      ::-webkit-scrollbar { width: 12px; height: 12px; }
+      ::-webkit-scrollbar-thumb { background: #383838; border-radius: 8px; border: 3px solid var(--bg); }
+      ::-webkit-scrollbar-thumb:hover { background: #555; }
+      .icon { width: 24px; height: 24px; display: inline-block; fill: currentColor; flex: 0 0 auto; }
 
-      /* Chrome — identity · κ-address · search · source. */
-      #bar { flex: 0 0 auto; display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.9rem;
-        background: var(--panel); border-bottom: 1px solid var(--line); font-size: var(--holo-text-sm, 1rem); user-select: none; }
-      #bar .brand { font-weight: 700; letter-spacing: 0.02em; }
-      #bar .brand b { color: var(--acc2); }
-      #bar .tag { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, Menlo, Consolas, monospace; }
-      #bar .k { color: var(--acc); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #bar .sp { margin-left: auto; }
-      #search { background: #0b0f14; color: #e6edf3; border: 1px solid var(--line); border-radius: 999px;
-        padding: 0.32rem 0.8rem; font: inherit; width: 16rem; max-width: 38vw; outline: none; }
-      #search:focus { border-color: var(--acc); }
-      #bar button { font: inherit; color: var(--dim); background: transparent; border: 1px solid var(--line);
-        border-radius: 6px; padding: 0.22rem 0.6rem; cursor: pointer; }
-      #bar button:hover { color: #e6edf3; border-color: #30363d; }
-      .src { font: var(--holo-text-sm, 1rem) ui-monospace, monospace; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
-      .src.native { color: #7ee787; border-color: #2ea043; } .src.jellyfin { color: var(--acc2); border-color: #8957e5; }
+      /* ── Masthead (top bar) ──────────────────────────────────────────────────── */
+      #masthead {
+        flex: 0 0 auto; height: var(--mast-h); display: flex; align-items: center;
+        gap: var(--holo-space-2, 8px); padding: 0 var(--holo-space-4, 16px);
+        background: var(--bg); position: relative; z-index: 20;
+      }
+      .mast-start { display: flex; align-items: center; gap: var(--holo-space-3, 12px); width: 14rem; }
+      .mast-end { display: flex; align-items: center; gap: var(--holo-space-1, 4px); width: 14rem; justify-content: flex-end; }
+      .mast-center { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: var(--holo-space-3, 12px); }
+      .iconbtn {
+        width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent;
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink);
+      }
+      .iconbtn:hover { background: var(--chip); }
+      .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; cursor: pointer; }
+      .brand .logo { width: 30px; height: 22px; background: var(--acc); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+      .brand .logo svg { width: 14px; height: 14px; fill: #06101f; }
+      .brand b { color: var(--ink); } .brand .sub { color: var(--dim); font-size: 0.6rem; font-weight: 500; align-self: flex-start; margin-left: 2px; }
 
+      .searchwrap { display: flex; align-items: center; width: 100%; max-width: 640px; }
+      #search {
+        flex: 1 1 auto; height: 40px; background: #121212; color: var(--ink);
+        border: 1px solid #303030; border-right: 0; border-radius: 40px 0 0 40px;
+        padding: 0 var(--holo-space-4, 16px); font: inherit; outline: none; min-width: 0;
+      }
+      #search::placeholder { color: #717171; }
+      #search:focus { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+      .search-go {
+        height: 40px; width: 64px; border: 1px solid #303030; background: #222; cursor: pointer;
+        border-radius: 0 40px 40px 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ink);
+      }
+      .search-go:hover { background: #303030; }
+      .mic { width: 40px; height: 40px; border-radius: 50%; background: var(--chip); border: 0; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+      .mic:hover { background: var(--chip-hi); }
+      .signin {
+        display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px;
+        border: 1px solid #303030; color: var(--acc); background: transparent; cursor: pointer; font-weight: 600; white-space: nowrap;
+      }
+      .signin:hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+      .signin .icon { width: 26px; height: 26px; }
+
+      /* ── Pages ───────────────────────────────────────────────────────────────── */
       main { flex: 1 1 auto; min-height: 0; position: relative; }
-      .view { position: absolute; inset: 0; overflow: auto; }
-      .view[hidden] { display: none; }
+      .page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
+      .page[hidden] { display: none; }
 
-      /* Library grid — responsive poster cards (16:9). */
-      #library { padding: 1.1rem 1.1rem 3rem; }
-      .section-h { font-size: 1.05rem; font-weight: 600; margin: 0.2rem 0.2rem 0.8rem; color: #e6edf3; }
-      .section-h small { color: var(--dim); font-weight: 400; font-size: 0.8rem; margin-left: 0.5rem; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 1rem; }
-      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; overflow: hidden;
-        cursor: pointer; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; outline: none; }
-      .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--acc); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-      .card:focus-visible { border-color: var(--acc2); }
-      .thumb { position: relative; aspect-ratio: 16/9; background: #05070a center/cover no-repeat; }
-      .thumb .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-        opacity: 0; transition: opacity 0.12s; background: rgba(2,6,12,0.35); font-size: 2.2rem; color: #fff; }
-      .card:hover .thumb .play, .card:focus-visible .thumb .play { opacity: 1; }
-      .thumb .dur { position: absolute; right: 0.4rem; bottom: 0.4rem; background: rgba(2,6,12,0.8); color: #c9d1d9;
-        font: var(--holo-text-sm, 1rem) ui-monospace, monospace; padding: 0.05rem 0.35rem; border-radius: 4px; }
-      .thumb .resume { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.15); }
-      .thumb .resume i { display: block; height: 100%; background: var(--acc); }
-      .meta { padding: 0.55rem 0.65rem 0.7rem; }
-      .meta .t { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .meta .s { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .empty { color: var(--dim); padding: 3rem 1rem; text-align: center; }
+      /* ── Home — chips + responsive card grid ─────────────────────────────────── */
+      #home { padding-bottom: 3rem; }
+      .chips { position: sticky; top: 0; z-index: 5; display: flex; gap: var(--holo-space-3, 12px); padding: var(--holo-space-3, 12px) var(--holo-space-4, 16px);
+        background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; background: var(--chip); border: 0; border-radius: 8px; padding: 0 12px; height: 32px;
+        display: inline-flex; align-items: center; cursor: pointer; color: var(--ink); font-size: 0.875rem; white-space: nowrap; }
+      .chip:hover { background: var(--chip-hi); }
+      .chip.on { background: var(--ink); color: #0b0d10; }
+      .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--holo-space-4, 16px) var(--holo-space-4, 16px);
+        padding: 0 var(--holo-space-4, 16px); }
+      @media (max-width: 680px) { .home-grid { grid-template-columns: 1fr; } }
 
-      /* Detail — Jellyfin item page. */
-      #detail { padding: 0; }
-      #detail .back, #player .back { position: sticky; top: 0; z-index: 4; display: inline-flex; align-items: center; gap: 0.4rem;
-        margin: 0.8rem; padding: 0.35rem 0.8rem; background: #0d1117cc; backdrop-filter: blur(6px); border: 1px solid var(--line);
-        border-radius: 999px; color: #e6edf3; cursor: pointer; font: inherit; }
-      #detail .back:hover, #player .back:hover { border-color: var(--acc); }
-      .hero { display: flex; gap: 1.5rem; padding: 0 1.5rem 1.5rem; flex-wrap: wrap; }
-      .hero .poster { width: min(420px, 60vw); aspect-ratio: 16/9; border-radius: var(--holo-radius, 12px); background: #05070a center/cover no-repeat;
-        border: 1px solid var(--line); flex: 0 0 auto; }
-      .hero .info { flex: 1 1 16rem; min-width: 14rem; }
-      .hero h1 { font-size: 1.6rem; margin: 0.2rem 0 0.5rem; }
-      .hero .row { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; margin-bottom: 0.9rem; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
-      .hero .ov { color: #c9d1d9; max-width: 46rem; margin-bottom: 1.2rem; }
-      .hero .ka { color: var(--acc); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; word-break: break-all; }
-      .btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-      .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.1rem; border-radius: 9px;
-        font: 600 var(--holo-text-sm, 1rem)/1 inherit; cursor: pointer; border: 1px solid var(--line); background: #161b22; color: #e6edf3; }
-      .btn.primary { background: var(--acc); border-color: var(--acc); color: #06101f; }
-      .btn:hover { filter: brightness(1.08); }
+      .vcard { cursor: pointer; outline: none; }
+      .vcard .thumb {
+        position: relative; aspect-ratio: 16/9; border-radius: var(--holo-radius, 12px); overflow: hidden;
+        background: #05070a center/cover no-repeat; transition: border-radius 0.15s;
+      }
+      .vcard:hover .thumb { border-radius: 0; }
+      .vcard:focus-visible .thumb { outline: 2px solid var(--acc); outline-offset: 2px; }
+      .thumb .dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.8); color: #fff;
+        font-size: 0.75rem; font-weight: 600; padding: 1px 4px; border-radius: 4px; line-height: 1.4; }
+      .thumb .resume { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.25); }
+      .thumb .resume i { display: block; height: 100%; background: #f00; }
+      .thumb .badge { position: absolute; left: 6px; top: 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
+        padding: 2px 7px; border-radius: 6px; text-transform: uppercase; background: rgba(2,6,12,0.78); backdrop-filter: blur(4px); }
+      .badge.native { color: #7ee787; } .badge.live { color: #ffd866; } .badge.jellyfin { color: #d2a8ff; }
+      .vcard .below { display: flex; gap: var(--holo-space-3, 12px); padding: var(--holo-space-3, 12px) 2px 0; }
+      .avatar { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; background: var(--chip) center/cover no-repeat;
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ink); font-size: 0.95rem; }
+      .vcard .vmeta { min-width: 0; }
+      .vcard .vmeta .t { font-weight: 600; font-size: 1rem; line-height: 1.3; max-height: 2.6em; overflow: hidden;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .vcard .vmeta .c { color: var(--dim); font-size: 0.875rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vcard .vmeta .c:hover { color: var(--ink); }
+      .vcard .vmeta .s { color: var(--dim); font-size: 0.875rem; }
+      /* "Why this?" — every pick explains itself (the trust that makes it magical). */
+      .why { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 0.8125rem; font-weight: 500; color: var(--acc); opacity: 0.9; }
+      .why svg { width: 14px; height: 14px; fill: currentColor; flex: 0 0 auto; }
+      .why.continue { color: #ffd866; } .why.discover { color: #7ee787; } .why.quality { color: #d2a8ff; }
 
-      /* Player — nested Holo Video. */
-      #player { background: #000; }
-      #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-      #player .back { position: absolute; }
+      /* Feed sections — For you · Continue watching ───────────────────────────── */
+      .row-h { font-size: 1.05rem; font-weight: 600; padding: 0 var(--holo-space-4, 16px); margin: var(--holo-space-4, 16px) 2px var(--holo-space-3, 12px); display: flex; align-items: center; gap: 10px; }
+      .row-h.foryou { margin-top: var(--holo-space-2, 8px); }
+      .row-h .spark { width: 20px; height: 20px; fill: var(--acc); }
+      .tuned { font-size: 0.75rem; font-weight: 700; color: #06101f; background: var(--acc); border-radius: 999px; padding: 2px 9px; opacity: 0; transform: translateY(-2px); transition: opacity 0.25s, transform 0.25s; }
+      .tuned.show { opacity: 1; transform: none; }
+      .cwrap { margin-bottom: var(--holo-space-3, 12px); }
+      .crow { display: flex; gap: var(--holo-space-3, 12px); overflow-x: auto; padding: 0 var(--holo-space-4, 16px) 8px; scrollbar-width: thin; }
+      .crow .vcard { width: 300px; flex: 0 0 auto; }
 
-      #toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #161b22; border: 1px solid #30363d;
-        border-radius: var(--holo-radius-sm, 8px); padding: 0.5rem 0.9rem; font-size: var(--holo-text-sm, 1rem); opacity: 0; transition: opacity 0.2s; z-index: 9; pointer-events: none; }
+      /* ── Watch — two-column (primary + suggestions) ──────────────────────────── */
+      #watch { padding: var(--holo-space-5, 24px); }
+      .watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 402px; gap: var(--holo-space-5, 24px); max-width: 1754px; margin: 0 auto; }
+      @media (max-width: 1014px) { .watch-grid { grid-template-columns: 1fr; } }
+
+      .player-surface { position: relative; aspect-ratio: 16/9; background: #000; border-radius: var(--holo-radius, 12px); overflow: hidden; }
+      .player-surface iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .verify-chip {
+        position: absolute; left: 12px; top: 12px; z-index: 3; display: none; align-items: center; gap: 7px;
+        background: rgba(2,6,12,0.74); backdrop-filter: blur(8px); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px 11px; font-size: 0.8125rem; font-weight: 600; color: var(--dim);
+      }
+      .verify-chip.show { display: inline-flex; }
+      .verify-chip .led { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+      .verify-chip.live .led { background: #ffd866; box-shadow: 0 0 8px #ffd866; animation: pulse-led 1.2s ease-in-out infinite; }
+      .verify-chip.live { color: #ffd866; }
+      .verify-chip.ok .led { background: #3fb950; box-shadow: 0 0 8px #3fb950; } .verify-chip.ok { color: #7ee787; }
+      .verify-chip.bad .led { background: #f85149; } .verify-chip.bad { color: #ff8a80; }
+      @keyframes pulse-led { 50% { opacity: 0.35; } }
+
+      .watch-title { font-size: var(--holo-text-lg); font-weight: 700; line-height: 1.3; margin: var(--holo-space-4, 16px) 0 var(--holo-space-3, 12px); }
+      .watch-title a { color: var(--acc); }
+
+      .under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--holo-space-3, 12px); justify-content: space-between; }
+      .channel { display: flex; align-items: center; gap: var(--holo-space-3, 12px); min-width: 0; }
+      .channel .avatar { width: 40px; height: 40px; font-size: 1.05rem; }
+      .channel .cn { font-weight: 600; font-size: 1rem; white-space: nowrap; }
+      .channel .cs { color: var(--dim); font-size: 0.8125rem; }
+      .subscribe { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--ink); color: #0b0d10; border: 0; font-weight: 600; cursor: pointer; white-space: nowrap; }
+      .subscribe.on { background: var(--chip); color: var(--ink); }
+      .subscribe:hover { filter: brightness(0.92); }
+
+      .actions { display: flex; align-items: center; gap: var(--holo-space-2, 8px); flex-wrap: wrap; }
+      .pill { display: inline-flex; align-items: center; height: 36px; background: var(--chip); border: 0; border-radius: 18px; cursor: pointer; color: var(--ink); overflow: hidden; }
+      .pill > button { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; background: transparent; border: 0; cursor: pointer; color: inherit; font-weight: 600; font-size: 0.875rem; }
+      .pill > button:hover { background: var(--chip-hi); }
+      .pill .divider { width: 1px; height: 24px; background: #4d4d4d; }
+      .pill .icon { width: 22px; height: 22px; }
+      .pill.solo > button { padding: 0 14px; }
+      .make-native { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 88%, #fff), var(--acc)); color: #06101f; }
+      .make-native:hover { filter: brightness(1.06); }
+      .make-native[disabled] { opacity: 0.5; cursor: default; filter: none; }
+
+      .descbox { margin-top: var(--holo-space-4, 16px); background: var(--chip); border-radius: var(--holo-radius, 12px); padding: var(--holo-space-3, 12px) var(--holo-space-4, 16px); font-size: 0.875rem; }
+      .descbox .stat { font-weight: 700; }
+      .descbox .tags { color: var(--acc); }
+      .descbox .body { margin-top: 6px; white-space: pre-wrap; }
+      .descbox .body.clamp { max-height: 4.2em; overflow: hidden; }
+      .descbox .kline { margin-top: 10px; color: var(--dim); font: 0.8125rem ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+      .descbox .kline b { color: var(--acc); }
+      .descbox .more { margin-top: 6px; font-weight: 600; cursor: pointer; color: var(--ink); display: inline-block; }
+
+      /* ── Comments ────────────────────────────────────────────────────────────── */
+      .comments { margin-top: var(--holo-space-6, 32px); }
+      .comments-head { display: flex; align-items: center; gap: var(--holo-space-5, 24px); margin-bottom: var(--holo-space-4, 16px); }
+      .comments-head h2 { font-size: 1.05rem; margin: 0; }
+      .sortby { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; color: var(--ink); cursor: pointer; font-weight: 600; font-size: 0.875rem; }
+      .src-note { color: var(--dim); font-size: 0.8125rem; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+      .src-note .led { width: 7px; height: 7px; border-radius: 50%; background: #ffd866; }
+      .addc { display: flex; gap: var(--holo-space-3, 12px); align-items: flex-start; margin-bottom: var(--holo-space-5, 24px); }
+      .addc input { flex: 1 1 auto; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); padding: 6px 2px; font: inherit; outline: none; }
+      .addc input:focus { border-bottom-color: var(--ink); }
+      .comment { display: flex; gap: var(--holo-space-3, 12px); margin-bottom: var(--holo-space-4, 16px); }
+      .comment .avatar { width: 40px; height: 40px; }
+      .comment .cbody { min-width: 0; }
+      .comment .chead { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; }
+      .comment .chead .h { font-weight: 600; font-size: 0.8125rem; }
+      .comment .chead .age { color: var(--dim); }
+      .comment .chead .from { color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-size: 0.7rem; }
+      .comment .ctext { margin: 3px 0 6px; font-size: 0.875rem; white-space: pre-wrap; }
+      .comment .cfoot { display: flex; align-items: center; gap: var(--holo-space-3, 12px); color: var(--dim); font-size: 0.8125rem; }
+      .comment .cfoot button { background: transparent; border: 0; color: var(--dim); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+      .comment .cfoot button:hover { color: var(--ink); }
+      .comments-empty { color: var(--dim); padding: var(--holo-space-5, 24px); text-align: center; border: 1px dashed var(--line); border-radius: var(--holo-radius, 12px); }
+
+      /* ── Suggestions rail ────────────────────────────────────────────────────── */
+      .upnext { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--holo-space-3, 12px); }
+      .upnext .label { font-size: 1rem; font-weight: 600; }
+      .upnext .auto { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 0.8125rem; }
+      .toggle { width: 36px; height: 20px; border-radius: 10px; background: #555; position: relative; cursor: pointer; border: 0; flex: 0 0 auto; }
+      .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+      .toggle.on { background: var(--acc); } .toggle.on::after { left: 18px; }
+      .sugg { display: flex; flex-direction: column; gap: var(--holo-space-2, 8px); }
+      .srow { display: flex; gap: var(--holo-space-2, 8px); cursor: pointer; border-radius: 10px; padding: 4px; outline: none; }
+      .srow:hover { background: var(--chip); } .srow:focus-visible { outline: 2px solid var(--acc); }
+      .srow .sthumb { position: relative; width: 168px; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; flex: 0 0 auto; background: #05070a center/cover no-repeat; }
+      .srow .sthumb .dur { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,0.8); color: #fff; font-size: 0.7rem; font-weight: 600; padding: 1px 4px; border-radius: 4px; }
+      .srow .smeta { min-width: 0; padding-top: 2px; }
+      .srow .smeta .t { font-weight: 600; font-size: 0.875rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .srow .smeta .c { color: var(--dim); font-size: 0.8125rem; margin-top: 5px; }
+      .srow .smeta .s { color: var(--dim); font-size: 0.8125rem; }
+
+      /* ── Toast + dialog ──────────────────────────────────────────────────────── */
+      #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #e6edf3; color: #0b0d10;
+        border-radius: var(--holo-radius-sm, 8px); padding: 10px 16px; font-size: 0.875rem; font-weight: 500; opacity: 0; transition: opacity 0.2s; z-index: 60; pointer-events: none; }
       #toast.show { opacity: 1; }
-      dialog { background: var(--panel); color: #e6edf3; border: 1px solid var(--line); border-radius: var(--holo-radius, 12px); padding: 1.2rem 1.3rem; width: min(26rem, 92vw); }
-      dialog::backdrop { background: rgba(0,0,0,0.55); }
-      dialog h3 { margin: 0 0 0.8rem; } dialog label { display: block; color: var(--dim); font-size: var(--holo-text-sm, 1rem); margin: 0.6rem 0 0.2rem; }
-      dialog input { width: 100%; background: #0b0f14; color: #e6edf3; border: 1px solid var(--line); border-radius: 7px; padding: 0.45rem 0.6rem; font: inherit; }
-      dialog .row { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
-      dialog .opt { display: flex; align-items: center; gap: 0.5rem; color: var(--dim); margin-top: 0.7rem; font-size: var(--holo-text-sm, 1rem); }
+      dialog { background: #212121; color: var(--ink); border: 1px solid var(--line); border-radius: var(--holo-radius, 12px); padding: var(--holo-space-5, 24px); width: min(30rem, 94vw); }
+      dialog::backdrop { background: rgba(0,0,0,0.6); }
+      dialog h3 { margin: 0 0 12px; font-size: 1.1rem; }
+      dialog p.hint { color: var(--dim); font-size: 0.875rem; margin: 0 0 14px; }
+      dialog input[type="url"], dialog input[type="text"], dialog input[type="password"] { width: 100%; background: #121212; color: var(--ink); border: 1px solid #303030; border-radius: 8px; padding: 10px 12px; font: inherit; outline: none; }
+      dialog input:focus { border-color: var(--acc); }
+      dialog .opt { display: flex; align-items: center; gap: 8px; color: var(--dim); margin-top: 12px; font-size: 0.875rem; }
       dialog .opt input { width: auto; }
-      #addBtn { color: #06101f; background: var(--acc2); border-color: var(--acc2); font-weight: 700; }
-      #addBtn:hover { filter: brightness(1.08); color: #06101f; }
-
-      /* The "developing card": you watch a URL become a content-addressed κ-card. */
-      .card.developing { border-color: var(--acc2); cursor: default; }
-      .card.developing .thumb { display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(110deg, #0d1117 25%, #1b2230 50%, #0d1117 75%); background-size: 220% 100%; animation: shimmer 1.5s linear infinite; }
-      @keyframes shimmer { to { background-position: -220% 0; } }
-      .dev { width: 86%; text-align: center; }
-      .dev .stage { font: var(--holo-text-sm, 1rem) ui-monospace, Menlo, monospace; color: var(--acc2); margin-bottom: 0.55rem; min-height: 1.2em; }
-      .dev .bar { height: 4px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
-      .dev .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width 0.35s ease; }
-      .dev .kap { font: var(--holo-text-sm, 1rem) ui-monospace, monospace; color: var(--acc); margin-top: 0.5rem; word-break: break-all; opacity: 0; transition: opacity 0.3s; }
-      .dev .kap.on { opacity: 1; }
-      .card.pulse { animation: pulse 1.3s ease; }
-      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(210,168,255,0.6); } 100% { box-shadow: 0 0 0 20px rgba(210,168,255,0); } }
+      dialog .drow { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+      dialog label.lbl { display: block; color: var(--dim); font-size: 0.8125rem; margin: 12px 0 4px; }
+      .dbtn { height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
+      .dbtn.primary { background: var(--acc); border-color: var(--acc); color: #06101f; }
+      .dbtn:hover { filter: brightness(1.08); }
     </style>
   </head>
   <body>
-    <div id="bar">
-      <span class="brand">Holo <b>Player</b></span>
-      <span class="tag">· holospace</span>
-      <span class="k" id="kaddr" title="content address of the library / item">holo://library</span>
-      <span class="sp"></span>
-      <input id="search" type="search" placeholder="Search…" spellcheck="false" autocomplete="off" aria-label="search the library" />
-      <span class="src native" id="srcChip">κ-store</span>
-      <button id="addBtn" title="add a video by URL — watch it become a content-addressed card">＋ Add</button>
-      <button id="connectBtn" title="connect to a Jellyfin server (its API)">Server</button>
-    </div>
+    <!-- ── Masthead ───────────────────────────────────────────────────────────── -->
+    <header id="masthead">
+      <div class="mast-start">
+        <button class="iconbtn" id="menuBtn" title="menu" aria-label="menu"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg></button>
+        <span class="brand" id="brand" title="Holo Player — home">
+          <span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          <b>Holo</b><span class="sub">PLAYER</span>
+        </span>
+      </div>
+      <div class="mast-center">
+        <div class="searchwrap">
+          <input id="search" type="search" placeholder="Search — or paste a video URL" spellcheck="false" autocomplete="off" aria-label="search or paste a video URL" />
+          <button class="search-go" id="searchGo" title="search" aria-label="search"><svg class="icon" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg></button>
+        </div>
+        <button class="mic" id="micBtn" title="paste a URL to add" aria-label="add by URL"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3m7 9a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg></button>
+      </div>
+      <div class="mast-end">
+        <button class="iconbtn" id="addBtn2" title="add a video by URL" aria-label="add"><svg class="icon" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4M13 12h-3v3H8v-3H5v-2h3V7h2v3h3v2Z"/></svg></button>
+        <button class="iconbtn" id="moreBtn" title="more" aria-label="more"><svg class="icon" viewBox="0 0 24 24"><path d="M12 16a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2Z"/></svg></button>
+        <button class="signin" id="signinBtn" title="self-sovereign identity (holo-identity)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Sign in</button>
+      </div>
+    </header>
 
     <main>
-      <section id="library" class="view">
-        <div class="section-h" id="secHead">Library <small id="secSub"></small></div>
-        <div class="grid" id="grid"></div>
-        <div class="empty" id="empty" hidden>No items yet — hit <b>＋ Add</b> and paste a video URL. It becomes a content-addressed card.</div>
+      <!-- ── Home ─────────────────────────────────────────────────────────────── -->
+      <section id="home" class="page">
+        <div class="chips" id="chips"></div>
+        <div class="cwrap" id="continueWrap" hidden>
+          <div class="row-h">Continue watching</div>
+          <div class="crow" id="crow"></div>
+        </div>
+        <div class="row-h foryou"><svg class="spark" viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H21l-5.5 4 2.1 6.9L12 15.8 6.4 19.8l2.1-6.9L3 8.9h6.6z"/></svg>For you <span class="tuned" id="tuned">tuned to your taste ✨</span></div>
+        <div class="home-grid" id="grid"></div>
       </section>
 
-      <section id="detail" class="view" hidden>
-        <button class="back" data-back>‹ Library</button>
-        <div class="hero">
-          <div class="poster" id="dPoster"></div>
-          <div class="info">
-            <h1 id="dTitle"></h1>
-            <div class="row" id="dRow"></div>
-            <div class="ov" id="dOverview"></div>
-            <div class="btns">
-              <button class="btn primary" id="dPlay">▶ Play</button>
-              <button class="btn" id="dDash" title="play the same κ-segments via MPEG-DASH">DASH</button>
+      <!-- ── Watch ────────────────────────────────────────────────────────────── -->
+      <section id="watch" class="page" hidden>
+        <div class="watch-grid">
+          <div class="primary">
+            <div class="player-surface" id="surface">
+              <div class="verify-chip" id="vchip"><span class="led"></span><span class="vtext"></span></div>
             </div>
-            <p class="ka" id="dKappa" title="Law L5: the bytes re-derive to this κ"></p>
+            <h1 class="watch-title" id="wTitle"></h1>
+            <div class="under">
+              <div class="channel">
+                <span class="avatar" id="wAvatar"></span>
+                <div>
+                  <div class="cn" id="wChannel"></div>
+                  <div class="cs" id="wSubs"></div>
+                </div>
+                <button class="subscribe" id="wSub">Subscribe</button>
+              </div>
+              <div class="actions" id="wActions">
+                <span class="pill">
+                  <button id="likeBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg><span id="likeN">0</span></button>
+                  <span class="divider"></span>
+                  <button id="dislikeBtn"><svg class="icon" viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg></button>
+                </span>
+                <span class="pill solo"><button id="shareBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 0 0 2.92 2.92 2.92 2.92 0 0 0 2.92-2.92A2.92 2.92 0 0 0 18 16.08Z"/></svg>Share</button></span>
+                <span class="pill solo"><button id="saveBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Z"/></svg>Save</button></span>
+                <button class="pill solo make-native" id="makeNativeBtn" title="download · transcode · content-address · verify — turn this into a κ-object you own"><span style="padding:0 14px;display:inline-flex;align-items:center;gap:6px;height:36px;font-weight:700;font-size:0.875rem"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5m0 2.3 6 3.7-6 3.7-6-3.7 6-3.7M6 9.2l5 3.1v6.2l-5-3.1V9.2m12 0v6.2l-5 3.1v-6.2l5-3.1Z"/></svg>Make native</span></button>
+              </div>
+            </div>
+            <div class="descbox" id="descbox">
+              <div><span class="stat" id="dStat"></span> <span class="tags" id="dTags"></span></div>
+              <div class="body clamp" id="dBody"></div>
+              <div class="kline" id="dKline"></div>
+              <span class="more" id="dMore">…more</span>
+            </div>
+
+            <div class="comments">
+              <div class="comments-head">
+                <h2 id="cCount">Comments</h2>
+                <button class="sortby"><svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 6h18v2H3V6m3 5h12v2H6v-2m4 5h4v2h-4v-2Z"/></svg>Sort by</button>
+                <span class="src-note" id="cSrc"></span>
+              </div>
+              <div class="addc">
+                <span class="avatar">you</span>
+                <input type="text" placeholder="Add a comment…" aria-label="add a comment" />
+              </div>
+              <div id="commentList"></div>
+            </div>
           </div>
+
+          <aside class="secondary">
+            <div class="upnext">
+              <span class="label">Up next</span>
+              <span class="auto">Autoplay <button class="toggle on" id="autoToggle" aria-label="toggle autoplay"></button></span>
+            </div>
+            <div class="sugg" id="sugg"></div>
+          </aside>
         </div>
       </section>
-
-      <section id="player" class="view" hidden>
-        <button class="back" data-back>‹ Library</button>
-        <iframe id="vframe" title="Holo Video" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>
-      </section>
     </main>
+
     <div id="toast"></div>
 
     <dialog id="addDialog">
-      <h3>Add a video</h3>
-      <label>Paste a YouTube (or any video) URL</label>
-      <input id="addUrl" placeholder="https://www.youtube.com/watch?v=…" />
-      <label class="opt"><input type="checkbox" id="addFull" /> Full video (slower) — default is a fast 60-second clip</label>
-      <div class="row"><button class="btn" id="addCancel">Cancel</button><button class="btn primary" id="addGo">⚡ Add</button></div>
+      <h3>Stream any video, hologram-native</h3>
+      <p class="hint">Paste a link — YouTube, Vimeo, or a direct media URL. It plays instantly, then develops into a κ-verified object you own.</p>
+      <input id="addUrl" type="url" placeholder="https://www.youtube.com/watch?v=…" />
+      <label class="opt"><input type="checkbox" id="addPin" /> Also pin to my κ-store now (download · transcode · verify)</label>
+      <div class="drow"><button class="dbtn" id="addCancel">Cancel</button><button class="dbtn primary" id="addGo">▶ Play</button></div>
     </dialog>
 
     <dialog id="jfDialog">
-      <h3>Connect to a Jellyfin server</h3>
-      <label>Server URL</label><input id="jfUrl" placeholder="http://localhost:8096" />
-      <label>Username</label><input id="jfUser" placeholder="user" />
-      <label>Password</label><input id="jfPass" type="password" placeholder="(optional)" />
-      <div class="row"><button class="btn" id="jfCancel">Cancel</button><button class="btn primary" id="jfConnect">Connect</button></div>
+      <h3>Connect a Jellyfin server</h3>
+      <label class="lbl">Server URL</label><input id="jfUrl" type="url" placeholder="http://localhost:8096" />
+      <label class="lbl">Username</label><input id="jfUser" type="text" placeholder="user" />
+      <label class="lbl">Password</label><input id="jfPass" type="password" placeholder="(optional)" />
+      <div class="drow"><button class="dbtn" id="jfCancel">Cancel</button><button class="dbtn primary" id="jfConnect">Connect</button></div>
     </dialog>
 
     <script src="/.holo/sha256/6e0ad52eeab97acfceb43932e5e1f6a3783807fa52e8bf8890908076e88c44dd.js" data-holo-shared="holo-jellyfin.js"></script>
+    <script src="holo-rank.js"></script>
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
       const $ = (id) => document.getElementById(id);
-      let toastT; const toast = (m) => { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2000); };
-      const fmtDur = (s) => { s = Math.round(s); const m = Math.floor(s / 60), ss = s % 60; return s >= 3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(ss).padStart(2,"0")}` : `${m}:${String(ss).padStart(2,"0")}`; };
-      const RESUME = (k) => "holoplayer.resume." + k;
-      const getResume = (it) => { try { return JSON.parse(localStorage.getItem(RESUME(it.holoKappa)) || "null"); } catch { return null; } };
-      const setResume = (it, pos, dur) => { try { localStorage.setItem(RESUME(it.holoKappa), JSON.stringify({ pos, dur, at: Date.now() })); } catch {} };
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      let toastT; const toast = (m) => { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2200); };
+      const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+        return h ? `${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}` : `${m}:${String(ss).padStart(2,"0")}`; };
+      const fmtCount = (n) => n >= 1e6 ? (n/1e6).toFixed(n>=1e7?0:1)+"M" : n >= 1e3 ? (n/1e3).toFixed(n>=1e4?0:1)+"K" : String(n||0);
+      const ago = (it) => it.year ? it.year : "content-addressed";
+      const initials = (s) => (String(s).match(/[A-Za-z0-9]/)?.[0] || "H").toUpperCase();
 
-      let items = [], filtered = [], focus = 0, current = null;
+      // Resume (per-κ, localStorage). Identity = holoKappa (native) or a stable live id.
+      const RKEY = (it) => "holoplayer.resume." + (it.holoKappa || it.id);
+      const getResume = (it) => { try { return JSON.parse(localStorage.getItem(RKEY(it)) || "null"); } catch { return null; } };
+      const setResume = (it, pos, dur) => { try { localStorage.setItem(RKEY(it), JSON.stringify({ pos, dur, at: Date.now() })); } catch {} };
 
-      // ── views ────────────────────────────────────────────────────────────────
-      const views = { library: $("library"), detail: $("detail"), player: $("player") };
-      function show(name) {
-        for (const k in views) views[k].hidden = k !== name;
-        if (name !== "player") tearDownPlayer();
+      let items = [], live = [], catalogItems = [], enrich = {}, current = null, focusIdx = 0, autoplay = true;
+      let activeTopic = null, lastSignalAt = 0;
+      const SALT = String(Date.now());                       // stable per page load → steady exploration novelty
+      const watchedOnce = new Set(), completedOnce = new Set();
+      // Feed HoloRank one behaviour signal; mark the feed for a "tuned" flash on return.
+      const signalRank = (ev) => { try { if (window.HoloRank) { HoloRank.signal(ev); lastSignalAt = Date.now(); } } catch {} };
+
+      // ── pages ───────────────────────────────────────────────────────────────
+      const pages = { home: $("home"), watch: $("watch") };
+      function show(name) { for (const k in pages) pages[k].hidden = k !== name; if (name !== "watch") tearDown(); window.scrollTo?.(0, 0); }
+
+      // ── any-source resolution ────────────────────────────────────────────────
+      // Parse a pasted URL into a playable "live" item (instant), pre-κ. Provider
+      // embeds give universal reach now; "Make native" later develops it into a
+      // verified Holo-Video κ-stream (the embed → κ story you watch happen).
+      const YT = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/;
+      const VIMEO = /vimeo\.com\/(?:video\/|channels\/[\w]+\/|groups\/[\w]+\/videos\/)?(\d+)/;
+      const MEDIA = /\.(mp4|webm|m3u8|mpd|mov|mkv)(\?|#|$)/i;
+      function resolveUrl(url) {
+        let m = url.match(YT);
+        if (m) return { provider: "youtube", vid: m[1], title: "YouTube video", channel: "YouTube",
+          embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1`,
+          posterUrl: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, page: url };
+        m = url.match(VIMEO);
+        if (m) return { provider: "vimeo", vid: m[1], title: "Vimeo video", channel: "Vimeo",
+          embed: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, posterUrl: null, page: url };
+        if (MEDIA.test(url)) return { provider: "direct", src: url, title: url.split("/").pop().split("?")[0] || "Direct media", channel: new URL(url).hostname };
+        return { provider: "web", src: url, title: url, channel: (() => { try { return new URL(url).hostname; } catch { return "web"; } })() };
+      }
+      function liveItem(url) {
+        const r = resolveUrl(url);
+        return { id: "live:" + r.provider + ":" + (r.vid || r.src || url), name: r.title, year: null, overview: "Source: " + url,
+          runtimeSec: 0, posterUrl: r.posterUrl || null, kind: "live", provider: r.provider, embed: r.embed || null,
+          src: r.src || null, page: r.page || url, channel: r.channel, kappa: "", holoKappa: "", source: "live" };
       }
 
-      // ── library grid ───────────────────────────────────────────────────────────
-      function renderGrid() {
-        const q = $("search").value.trim().toLowerCase();
-        filtered = q ? items.filter((it) => it.name.toLowerCase().includes(q)) : items.slice();
-        $("secSub").textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}${q ? ` matching “${q}”` : ""}`;
-        $("empty").hidden = items.length > 0;
-        const grid = $("grid"); grid.innerHTML = "";
-        filtered.forEach((it, i) => {
-          const r = getResume(it), pct = r && r.dur ? Math.min(100, 100 * r.pos / r.dur) : 0;
-          const card = document.createElement("div");
-          card.className = "card"; card.tabIndex = 0; card.dataset.i = i;
-          card.innerHTML = `
-            <div class="thumb" style="${it.posterUrl ? `background-image:url('${it.posterUrl}')` : ""}">
-              <div class="play">▶</div>
-              <div class="dur">${fmtDur(it.runtimeSec)}</div>
-              ${pct > 1 ? `<div class="resume"><i style="width:${pct}%"></i></div>` : ""}
-            </div>
-            <div class="meta"><div class="t">${esc(it.name)}</div><div class="s">${it.source === "native" ? "κ " + (it.kappa || "").slice(7, 19) + "…" : "jellyfin"}</div></div>`;
-          card.addEventListener("click", () => openDetail(it));
-          card.addEventListener("focus", () => (focus = i));
-          grid.appendChild(card);
+      // ── home feed (HoloRank) ──────────────────────────────────────────────────
+      // Topic chips set HoloRank's focus (re-rank toward a topic); "For you" = none.
+      const CHIPS = [["For you", null], ["Animation", "animation"], ["Sci-Fi", "scifi"], ["Fantasy", "fantasy"], ["Comedy", "comedy"], ["Action", "action"], ["Horror", "horror"], ["Nature", "nature"], ["Music", "music"], ["Creative Commons", "creative-commons"]];
+      function renderChips() {
+        $("chips").innerHTML = CHIPS.map(([lbl, t], i) => `<button class="chip${i === 0 ? " on" : ""}" data-topic="${t ?? ""}">${esc(lbl)}</button>`).join("");
+        for (const b of $("chips").querySelectorAll(".chip")) b.addEventListener("click", () => {
+          for (const x of $("chips").querySelectorAll(".chip")) x.classList.remove("on");
+          b.classList.add("on"); activeTopic = b.dataset.topic || null; renderFeed();
         });
       }
-      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const catalog = () => [...live, ...items, ...catalogItems];
+      const whyIcon = `<svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H21l-5.5 4 2.1 6.9L12 15.8 6.4 19.8l2.1-6.9L3 8.9h6.6z"/></svg>`;
+      function cardEl(it) {
+        const r = getResume(it), pct = r && r.dur ? Math.min(100, 100 * r.pos / r.dur) : 0;
+        const badge = it.source === "catalog" ? `<span class="badge live">CC</span>` : it.kind === "live" ? `<span class="badge live">live</span>` : it.source === "jellyfin" ? `<span class="badge jellyfin">jellyfin</span>` : `<span class="badge native">κ</span>`;
+        const w = it._why, sub = it.source === "native" ? "content-addressed" : it.source === "catalog" ? "Creative Commons" : it.source;
+        const card = document.createElement("div");
+        card.className = "vcard"; card.tabIndex = 0;
+        card.innerHTML = `
+          <div class="thumb" style="${it.posterUrl ? `background-image:url('${esc(it.posterUrl)}')` : ""}">
+            ${badge}
+            ${it.runtimeSec ? `<div class="dur">${fmtDur(it.runtimeSec)}</div>` : ""}
+            ${pct > 1 ? `<div class="resume"><i style="width:${pct}%"></i></div>` : ""}
+          </div>
+          <div class="below">
+            <span class="avatar">${esc(initials(it.channel || it.name))}</span>
+            <div class="vmeta">
+              <div class="t">${esc(it.name)}</div>
+              <div class="c">${esc(it.channel || (it.source === "native" ? "κ-store" : it.source))}</div>
+              <div class="s">${esc(sub)} · ${esc(String(ago(it)))}</div>
+              ${w ? `<div class="why ${esc(w.tag)}">${whyIcon}${esc(w.text)}</div>` : ""}
+            </div>
+          </div>`;
+        card.addEventListener("click", () => openWatch(it));
+        return card;
+      }
+      function renderFeed() {
+        const q = $("search").value.trim().toLowerCase();
+        const pool = catalog().filter((it) => !q || it.name.toLowerCase().includes(q) || (it.channel || "").toLowerCase().includes(q) || (it.topics || []).some((t) => t.includes(q)));
+        const ranked = window.HoloRank ? HoloRank.rank(pool, { resume: getResume, focus: activeTopic, salt: SALT }) : pool;
+        // Continue-watching row (only on the unfiltered "For you" view).
+        const cont = ranked.filter((it) => it._why && it._why.tag === "continue");
+        const cw = $("continueWrap");
+        if (cont.length && !q && !activeTopic) { cw.hidden = false; const cr = $("crow"); cr.innerHTML = ""; cont.forEach((it) => cr.appendChild(cardEl(it))); }
+        else cw.hidden = true;
+        // Ranked grid.
+        const grid = $("grid"); grid.innerHTML = "";
+        ranked.forEach((it, i) => { const el = cardEl(it); el.dataset.i = i; el.addEventListener("focus", () => (focusIdx = i)); grid.appendChild(el); });
+        // Flash "tuned to your taste" when the feed re-ranked after a fresh signal.
+        if (lastSignalAt && Date.now() - lastSignalAt < 5000) { const t = $("tuned"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); lastSignalAt = 0; }
+      }
+      const renderGrid = renderFeed;   // back-compat for existing callers
 
-      // ── detail ───────────────────────────────────────────────────────────────
-      function openDetail(it) {
-        current = it; show("detail");
-        $("dPoster").style.backgroundImage = it.posterUrl ? `url('${it.posterUrl}')` : "";
-        $("dTitle").textContent = it.name;
-        const r = getResume(it);
-        $("dRow").innerHTML = [it.year, fmtDur(it.runtimeSec), it.source === "native" ? "content-addressed" : "jellyfin", it.dashSrc ? "HLS · DASH" : "HLS"].filter(Boolean).map((x) => `<span>${esc(String(x))}</span>`).join("");
-        $("dOverview").textContent = it.overview || "";
-        $("dKappa").textContent = it.kappa ? "holo://" + it.kappa : "(remote source — not content-addressed)";
-        $("dPlay").textContent = r && r.pos > 5 ? `▶ Resume ${fmtDur(r.pos)}` : "▶ Play";
-        $("dDash").style.display = it.dashSrc ? "" : "none";
-        $("kaddr").textContent = it.kappa ? "holo://" + it.kappa.slice(7, 27) + "…" : "jellyfin://" + it.id;
-        $("dPlay").onclick = () => play(it, it.playSrc, it.playType);
-        $("dDash").onclick = () => play(it, it.dashSrc, "application/dash+xml");
+      // ── watch ───────────────────────────────────────────────────────────────
+      function openWatch(it) {
+        current = it; show("watch");
+        $("wTitle").innerHTML = esc(it.name);
+        $("wAvatar").textContent = initials(it.channel || it.name);
+        $("wChannel").textContent = it.channel || (it.source === "native" ? "Your κ-store" : it.source);
+        $("wSubs").textContent = it.kind === "live" ? it.provider : it.source === "native" ? "content-addressed · self-hosted" : it.source;
+        $("likeN").textContent = fmtCount(it._likes || (it.kind === "live" ? 0 : 240 + (it.id?.length || 0) * 37));
+        // description
+        const src = (it.overview || "").replace(/^Source:\s*/, "").split("·")[0].trim();
+        $("dStat").textContent = (it.runtimeSec ? fmtDur(it.runtimeSec) + " · " : "") + (it.source === "native" ? "content-addressed" : it.source);
+        $("dTags").textContent = it.kind === "live" ? "#live #developing" : "#hologram #κ-verified";
+        $("dBody").textContent = it.overview || "";
+        $("dBody").classList.add("clamp"); $("dMore").style.display = "";
+        $("dKline").innerHTML = it.kappa ? `Law L5 · <b>holo://${esc(it.kappa)}</b>` : `not yet content-addressed — <b>Make native</b> to pin + verify`;
+        // make-native only meaningful for live/remote sources
+        $("makeNativeBtn").style.display = it.kind === "live" ? "" : "none";
+        $("makeNativeBtn").disabled = false;
+        mountPlayer(it);
+        renderSuggestions(it);
+        renderComments(it);
+        signalRank({ type: "open", item: it });   // HoloRank learns from what you choose to watch
       }
 
-      // ── player: nest Holo Video, hand it the source over postMessage ───────────
-      let frameReady = false, pendingPlay = null, saveT = 0;
-      function play(it, src, type) {
-        current = it; show("player"); frameReady = false; pendingPlay = { it };
-        // Hand the source to Holo Video through its own URL contract (?src + ?k): a
-        // deterministic, κ-verified initial load (no postMessage race). The "holo-video"
-        // protocol is then used only for control (resume seek) + status (save position).
-        const q = new URLSearchParams({ gpu: "1", src });
-        if (it.kappa) q.set("k", it.kappa);
-        if (type === "application/dash+xml") q.set("type", type);
-        $("vframe").src = "video.html?" + q.toString();
+      // Mount the right surface: native/direct → Holo Video (verified path);
+      // youtube/vimeo → provider embed (instant, honest "live · developing").
+      let saveT = 0, frameReady = false;
+      function tearDown() { const s = $("surface"); const f = s.querySelector("iframe"); if (f) f.remove(); frameReady = false; }
+      function vchip(state, text) { const c = $("vchip"); c.className = "verify-chip show " + state; c.querySelector(".vtext").textContent = text; }
+      function mountPlayer(it) {
+        tearDown();
+        const iframe = document.createElement("iframe");
+        iframe.title = "Holo Video"; iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        if (it.kind === "live" && it.embed) {
+          iframe.src = it.embed;
+          vchip("live", it.provider + " · live — not yet content-addressed");
+        } else {
+          // native κ-item, or a direct media URL → Holo Video does the playing + Law-L5.
+          const q = new URLSearchParams({ gpu: "1", src: it.playSrc || it.src || "" });
+          if (it.kappa) q.set("k", it.kappa);
+          iframe.src = "video.html?" + q.toString();
+          // Honest until proven: the object IS content-addressed (pinned/locked); the
+          // live re-derivation ✓ is upgraded only when Holo Video reports it back below.
+          vchip(it.kappa ? "ok" : "live", it.kappa ? "κ · content-addressed" : "unverified source");
+        }
+        $("surface").appendChild(iframe);
       }
-      function tearDownPlayer() { const f = $("vframe"); if (f.src) f.src = "about:blank"; frameReady = false; pendingPlay = null; }
-      function postToFrame(msg) { try { $("vframe").contentWindow.postMessage(msg, "*"); } catch {} }
-
+      // Holo Video talks back (verify result, resume save, ended → autoplay next).
       addEventListener("message", (e) => {
         const m = e.data; if (!m || typeof m !== "object") return;
-        if (m.type === "holo-video-ready" && pendingPlay) {
+        if (m.type === "holo-video-ready" && current) {
           frameReady = true;
-          const { it } = pendingPlay;
-          // Resume where we left off (Jellyfin UserData), via the holo-video control protocol.
-          const r = getResume(it);
-          if (r && r.pos > 5 && (!it.runtimeSec || r.pos < it.runtimeSec - 5)) setTimeout(() => postToFrame({ type: "holo-video-control", action: "seek", time: r.pos }), 1000);
+          const r = getResume(current);
+          if (r && r.pos > 5 && (!current.runtimeSec || r.pos < current.runtimeSec - 5))
+            setTimeout(() => postFrame({ type: "holo-video-control", action: "seek", time: r.pos }), 900);
         } else if (m.type === "holo-video-status" && current) {
+          if (typeof m.kappaVerified === "boolean") vchip(m.kappaVerified ? "ok" : "bad", m.kappaVerified ? "κ verified · Law L5" : "✗ κ mismatch — refused");
           if (m.currentTime > 0 && Date.now() - saveT > 1500) { saveT = Date.now(); setResume(current, m.currentTime, m.duration || current.runtimeSec); }
+          const pct = m.duration ? m.currentTime / m.duration : 0;
+          if (pct > 0.4 && !watchedOnce.has(current.id)) { watchedOnce.add(current.id); signalRank({ type: "watch", item: current, pct }); }
+          if (m.state === "ended") { if (!completedOnce.has(current.id)) { completedOnce.add(current.id); signalRank({ type: "complete", item: current }); } if (autoplay) playNext(); }
         }
       });
+      function postFrame(msg) { try { $("surface").querySelector("iframe")?.contentWindow.postMessage(msg, "*"); } catch {} }
+      function playNext() { const next = suggestionList(current)[0]; if (next) openWatch(next); }
 
-      // ── keyboard: arrows move focus · Enter opens · Esc backs out ───────────────
-      addEventListener("keydown", (e) => {
-        if (e.target.tagName === "INPUT" && e.key !== "Escape") return;
-        if (!views.library.hidden) {
-          const cards = [...document.querySelectorAll(".card")];
-          if (!cards.length) return;
-          const cols = Math.max(1, Math.floor($("grid").clientWidth / 224));
-          if (e.key === "ArrowRight") focus = Math.min(cards.length - 1, focus + 1);
-          else if (e.key === "ArrowLeft") focus = Math.max(0, focus - 1);
-          else if (e.key === "ArrowDown") focus = Math.min(cards.length - 1, focus + cols);
-          else if (e.key === "ArrowUp") focus = Math.max(0, focus - cols);
-          else if (e.key === "Enter") { cards[focus]?.click(); return; }
-          else if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
-          else return;
-          e.preventDefault(); cards[focus]?.focus();
-        } else if (e.key === "Escape") { show("library"); $("kaddr").textContent = libKaddr; }
-      });
-      for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", () => { show("library"); $("kaddr").textContent = libKaddr; renderGrid(); });
-      $("search").addEventListener("input", renderGrid);
-
-      // ── sources: native κ-store (default) + optional Jellyfin server ───────────
-      let libKaddr = "holo://library";
-      async function loadNative() {
-        try {
-          const lib = await HoloJellyfin.native();
-          items = lib.items; $("srcChip").className = "src native"; $("srcChip").textContent = "κ-store";
-          try { const man = await (await fetch("player/library-manifest.json", { cache: "no-store" })).json();
-            libKaddr = "holo://" + (man["library.json"] || "library").slice(7, 27) + "…"; } catch {}
-          $("kaddr").textContent = libKaddr; renderGrid();
-          if (window.HoloTeleport && items[0]) HoloTeleport.stamp("");
-        } catch (err) { toast("library load failed: " + err.message); $("empty").hidden = false; }
+      // ── suggestions rail ──────────────────────────────────────────────────────
+      function suggestionList(cur) { return catalog().filter((it) => it.id !== cur.id); }
+      function renderSuggestions(cur) {
+        const list = suggestionList(cur);
+        $("sugg").innerHTML = list.map((it) => `
+          <div class="srow" tabindex="0" data-id="${esc(it.id)}">
+            <div class="sthumb" style="${it.posterUrl ? `background-image:url('${esc(it.posterUrl)}')` : ""}">${it.runtimeSec ? `<div class="dur">${fmtDur(it.runtimeSec)}</div>` : ""}</div>
+            <div class="smeta">
+              <div class="t">${esc(it.name)}</div>
+              <div class="c">${esc(it.channel || (it.source === "native" ? "κ-store" : it.source))}</div>
+              <div class="s">${it.source === "native" ? "content-addressed" : it.source}${it.kind === "live" ? " · live" : ""}</div>
+            </div>
+          </div>`).join("");
+        for (const row of $("sugg").querySelectorAll(".srow")) {
+          const it = list.find((x) => x.id === row.dataset.id);
+          row.addEventListener("click", () => openWatch(it));
+          row.addEventListener("keydown", (e) => { if (e.key === "Enter") openWatch(it); });
+        }
       }
-      // ── ＋ Add: a URL becomes a content-addressed card, live ───────────────────
-      // POST /ingest streams newline-JSON progress; a "developing card" fills in as the
-      // server resolves → downloads → transcodes → pins → verifies. Dedup is instant.
-      $("addBtn").addEventListener("click", () => { $("addUrl").value = ""; $("addDialog").showModal(); setTimeout(() => $("addUrl").focus(), 50); });
+
+      // ── comments (multi-source — backend deferred; UI + seed only for now) ─────
+      // Structured for a real fetch from many sources (YouTube/Reddit/Lens/native
+      // holo replies). Until the resolver is wired, we show a clearly-labelled seed
+      // so the design is visible and the empty state is honest.
+      const SEED = {
+        "holo-video": [
+          { from: "holo", h: "@self", age: "now", text: "Plays from your own κ-store — no server. The bytes re-derive to their hash (Law L5).", likes: 12 },
+        ],
+      };
+      function renderComments(it) {
+        const seeded = SEED[it.id] || [];
+        $("cCount").textContent = (seeded.length ? seeded.length : "No") + " Comment" + (seeded.length === 1 ? "" : "s");
+        $("cSrc").innerHTML = `<span class="led"></span> multi-source · resolver not connected`;
+        const list = $("commentList");
+        if (!seeded.length) {
+          list.innerHTML = `<div class="comments-empty">Comments for this video will be pulled from multiple sources.<br>Connect a comment resolver to see them here.</div>`;
+          return;
+        }
+        list.innerHTML = seeded.map((c) => `
+          <div class="comment">
+            <span class="avatar">${esc(initials(c.h))}</span>
+            <div class="cbody">
+              <div class="chead"><span class="h">${esc(c.h)}</span><span class="age">${esc(c.age)}</span><span class="from">${esc(c.from)}</span></div>
+              <div class="ctext">${esc(c.text)}</div>
+              <div class="cfoot">
+                <button><svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg>${fmtCount(c.likes)}</button>
+                <button>Reply</button>
+              </div>
+            </div>
+          </div>`).join("");
+      }
+
+      // ── "Make native" — develop a live source into a κ-object (ingest pipeline) ─
+      // POST /ingest streams newline-JSON progress. When present, the surface swaps
+      // from the embed to the verified Holo-Video stream and the chip flips to ✓.
+      async function makeNative(it) {
+        const url = it.page || it.src; if (!url) return;
+        signalRank({ type: "makeNative", item: it });   // pinning is the strongest interest signal
+        $("makeNativeBtn").disabled = true; vchip("live", "developing → κ · resolving…");
+        try {
+          const res = await fetch("/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, seconds: 0 }) });
+          if (!res.ok || !res.body) throw new Error((await res.text().catch(() => "")) || ("HTTP " + res.status));
+          const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", newId = "";
+          for (;;) {
+            const { value, done } = await reader.read(); if (done) break;
+            buf += dec.decode(value, { stream: true }); let i;
+            while ((i = buf.indexOf("\n")) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1);
+              if (!ln.trim()) continue; let e; try { e = JSON.parse(ln); } catch { continue; }
+              if (e.stage === "resolved") newId = e.id;
+              else if (e.stage === "downloading") vchip("live", "developing → κ · downloading" + (e.pct != null ? ` ${e.pct.toFixed(0)}%` : "…"));
+              else if (e.stage === "transcoding") vchip("live", "developing → κ · transcoding…");
+              else if (e.stage === "pinned") vchip("live", "developing → κ · content-addressing…");
+              else if (e.stage === "dedup") vchip("ok", "already in your κ-store ⚡");
+              else if (e.stage === "error") throw new Error(e.message || "ingest failed");
+            }
+          }
+          await loadNative();
+          const made = items.find((x) => x.id === newId) || items[0];
+          if (made) { toast("✓ developed into a κ-object you own"); openWatch(made); }
+        } catch (err) {
+          $("makeNativeBtn").disabled = false;
+          vchip("live", it.provider + " · live — not yet content-addressed");
+          toast(/Failed to fetch|NetworkError/.test(err.message) ? "ingest service offline — playing live for now" : "make native failed: " + err.message);
+        }
+      }
+      $("makeNativeBtn").addEventListener("click", () => current && makeNative(current));
+
+      // ── description expand ────────────────────────────────────────────────────
+      $("dMore").addEventListener("click", () => { const b = $("dBody"); const open = b.classList.toggle("clamp"); $("dMore").textContent = open ? "…more" : "Show less"; });
+
+      // ── add / paste-to-play ───────────────────────────────────────────────────
+      function openAdd(prefill) { $("addUrl").value = prefill || ""; $("addPin").checked = false; $("addDialog").showModal(); setTimeout(() => $("addUrl").focus(), 40); }
+      $("addBtn2").addEventListener("click", () => openAdd());
+      $("micBtn").addEventListener("click", () => openAdd());
       $("addCancel").addEventListener("click", () => $("addDialog").close());
       $("addUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("addGo").click(); } });
       $("addGo").addEventListener("click", () => {
         const url = $("addUrl").value.trim(); if (!/^https?:\/\//i.test(url)) { toast("enter a valid http(s) URL"); return; }
-        const seconds = $("addFull").checked ? 0 : 60;
-        $("addDialog").close(); show("library"); startAdd(url, seconds);
+        const pin = $("addPin").checked; $("addDialog").close();
+        const it = liveItem(url); live.unshift(it); renderGrid(); openWatch(it);
+        toast("▶ playing live · " + it.provider);
+        if (pin) setTimeout(() => makeNative(it), 400);
       });
-      // Paste a URL anywhere → prefilled Add.
+      // Paste a URL anywhere (not while typing in a field) → instant add.
       document.addEventListener("paste", (e) => {
         if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
         const t = (e.clipboardData?.getData("text") || "").trim();
-        if (/^https?:\/\/[^\s]+$/i.test(t)) { $("addUrl").value = t; $("addDialog").showModal(); }
+        if (/^https?:\/\/\S+$/i.test(t)) { e.preventDefault(); openAdd(t); }
+      });
+      // Search box doubles as a URL bar: paste+Enter a link → play it.
+      $("search").addEventListener("input", () => { if (!pages.home.hidden) renderGrid(); });
+      $("searchGo").addEventListener("click", () => {
+        const v = $("search").value.trim();
+        if (/^https?:\/\/\S+$/i.test(v)) { const it = liveItem(v); live.unshift(it); renderGrid(); openWatch(it); toast("▶ playing live · " + it.provider); }
+        else { if (v) signalRank({ type: "search", term: v }); show("home"); renderFeed(); }
+      });
+      $("search").addEventListener("keydown", (e) => { if (e.key === "Enter") $("searchGo").click(); });
+
+      // ── chrome wiring ─────────────────────────────────────────────────────────
+      $("brand").addEventListener("click", () => { show("home"); renderGrid(); });
+      $("menuBtn").addEventListener("click", () => { show("home"); renderGrid(); });
+      $("wSub").addEventListener("click", () => { const b = $("wSub"); const on = b.classList.toggle("on"); b.textContent = on ? "Subscribed" : "Subscribe"; if (on && current) signalRank({ type: "subscribe", item: current }); });
+      $("likeBtn").addEventListener("click", () => { if (current) signalRank({ type: "like", item: current }); toast("liked — HoloRank noted it"); });
+      $("shareBtn").addEventListener("click", async () => {
+        const k = current?.kappa ? "holo://" + current.kappa : current?.page || location.href;
+        try { await navigator.clipboard.writeText(k); toast("link copied · " + (current?.kappa ? "content address" : "source")); } catch { toast(k); }
+      });
+      $("saveBtn").addEventListener("click", () => toast("saved to library"));
+      $("autoToggle").addEventListener("click", () => { autoplay = !$("autoToggle").classList.contains("on"); $("autoToggle").classList.toggle("on", autoplay); toast("autoplay " + (autoplay ? "on" : "off")); });
+      $("signinBtn").addEventListener("click", () => toast("self-sovereign identity — holo-identity (coming soon)"));
+      $("moreBtn").addEventListener("click", () => $("jfDialog").showModal());
+
+      // keyboard: grid arrows · Enter open · Esc home · / focus search
+      addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" && e.key !== "Escape") return;
+        if (!pages.home.hidden) {
+          const cards = [...document.querySelectorAll("#grid .vcard")]; if (!cards.length) return;
+          const cols = Math.max(1, Math.floor($("grid").clientWidth / 336));
+          if (e.key === "ArrowRight") focusIdx = Math.min(cards.length - 1, focusIdx + 1);
+          else if (e.key === "ArrowLeft") focusIdx = Math.max(0, focusIdx - 1);
+          else if (e.key === "ArrowDown") focusIdx = Math.min(cards.length - 1, focusIdx + cols);
+          else if (e.key === "ArrowUp") focusIdx = Math.max(0, focusIdx - cols);
+          else if (e.key === "Enter") { cards[focusIdx]?.click(); return; }
+          else if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+          else return;
+          e.preventDefault(); cards[focusIdx]?.focus();
+        } else if (e.key === "Escape") { show("home"); renderGrid(); }
       });
 
-      function devCard(url) {
-        const c = document.createElement("div"); c.className = "card developing";
-        c.innerHTML = `<div class="thumb"><div class="dev"><div class="stage">starting…</div><div class="bar"><i></i></div><div class="kap"></div></div></div><div class="meta"><div class="t">Adding…</div><div class="s url"></div></div>`;
-        c.querySelector(".url").textContent = url.replace(/^https?:\/\//, "").slice(0, 42);
-        $("empty").hidden = true; $("grid").prepend(c); c.scrollIntoView({ block: "nearest" });
-        return c;
-      }
-      async function startAdd(url, seconds) {
-        const card = devCard(url);
-        const stage = card.querySelector(".stage"), bar = card.querySelector(".bar i"),
-          kap = card.querySelector(".kap"), title = card.querySelector(".t");
-        const set = (s, pct) => { stage.textContent = s; if (pct != null) bar.style.width = pct + "%"; };
-        const fail = (msg) => { set("✗ " + msg, 100); card.style.borderColor = "#f85149"; setTimeout(() => card.remove(), 4500); toast("add failed: " + msg); };
-        let newId = "";
-        const onEvent = (e) => {
-          switch (e.stage) {
-            case "resolving": set("resolving…", 6); break;
-            case "resolved": newId = e.id; title.textContent = e.title || "Adding…"; break;
-            case "dedup": set("already in your κ-store ⚡", 92); break;
-            case "downloading": set(e.pct != null ? `downloading… ${e.pct.toFixed(0)}%` : "downloading…", e.pct != null ? 8 + e.pct * 0.47 : 12); break;
-            case "transcoding": set("transcoding → CMAF…", 60); break;
-            case "pinned": set("content-addressing…", 86); kap.textContent = "κ " + (e.kappa || "").slice(7, 27) + "…"; kap.classList.add("on"); break;
-            case "scanning": set("adding to library…", 95); break;
-            case "done": set("✓ verified", 100); finishAdd(newId || e.id); break;
-            case "error": fail(e.message || "failed"); break;
-          }
-        };
+      // ── sources: native κ-store (default) + optional Jellyfin server ──────────
+      async function loadNative() {
         try {
-          const res = await fetch("/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, seconds }) });
-          if (!res.ok || !res.body) throw new Error((await res.text().catch(() => "")) || "HTTP " + res.status);
-          const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
-          for (;;) {
-            const { value, done } = await reader.read(); if (done) break;
-            buf += dec.decode(value, { stream: true }); let i;
-            while ((i = buf.indexOf("\n")) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (ln.trim()) { try { onEvent(JSON.parse(ln)); } catch {} } }
-          }
-        } catch (err) { fail(err.message); }
+          const lib = await HoloJellyfin.native();
+          // Enrich κ-store items with HoloRank topics/quality from the catalog's `enrich` map.
+          items = lib.items.map((it) => { const e = enrich[it.id] || {}; return { ...it, topics: e.topics || [], channel: e.channel || it.channel || "Your κ-store", quality: e.quality ?? 0.78 }; });
+          if (window.HoloTeleport && items[0]) HoloTeleport.stamp("");
+        } catch (err) { toast("library load failed: " + err.message); items = []; }
+        if (!pages.home.hidden || !current) renderFeed();
       }
-      async function finishAdd(id) {
-        await loadNative();                       // re-fetch the catalog; the dev card is replaced by the real one
-        setTimeout(() => {
-          const idx = filtered.findIndex((it) => it.id === id);
-          const el = [...document.querySelectorAll(".card")][idx >= 0 ? idx : 0];
-          if (el) { el.classList.add("pulse"); el.focus({ preventScroll: false }); el.scrollIntoView({ behavior: "smooth", block: "center" }); focus = idx >= 0 ? idx : 0; }
-          toast("✓ added · " + (items.find((it) => it.id === id)?.name || "ready"));
-        }, 80);
+      // The curated HoloRank candidate pool — high-quality, Creative-Commons, ownable.
+      async function loadCatalog() {
+        try {
+          const c = await (await fetch("feed/catalog.json", { cache: "no-store" })).json();
+          enrich = c.enrich || {};
+          catalogItems = (c.items || []).map((x) => ({
+            id: x.id, name: x.title, channel: x.channel, topics: x.topics || [], tags: x.tags || [],
+            runtimeSec: x.runtimeSec || 0, quality: x.quality ?? 0.7, license: x.license || "", year: null,
+            kind: "live", provider: x.provider || "youtube", source: "catalog",
+            embed: `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&modestbranding=1`,
+            posterUrl: `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,
+            page: `https://www.youtube.com/watch?v=${x.id}`,
+            overview: `Source: https://www.youtube.com/watch?v=${x.id}  ·  License: ${x.license || "Creative Commons"}`,
+          }));
+        } catch { catalogItems = []; }
       }
-
-      $("connectBtn").addEventListener("click", () => $("jfDialog").showModal());
       $("jfCancel").addEventListener("click", () => $("jfDialog").close());
       $("jfConnect").addEventListener("click", async () => {
         $("jfDialog").close();
         try {
           toast("connecting…");
           const lib = await HoloJellyfin.server($("jfUrl").value, $("jfUser").value, $("jfPass").value);
-          items = lib.items; $("srcChip").className = "src jellyfin"; $("srcChip").textContent = lib.name || "jellyfin";
-          libKaddr = "jellyfin://" + ($("jfUrl").value || "").replace(/^https?:\/\//, ""); $("kaddr").textContent = libKaddr;
-          renderGrid(); toast(`connected · ${items.length} items`);
+          items = lib.items.map((it) => ({ ...it, channel: lib.name || "jellyfin" })); renderGrid();
+          toast(`connected · ${items.length} items`);
         } catch (err) { toast("connect failed: " + err.message); }
       });
 
-      // public handle for the witness / automation
-      window.holoPlayer = { get items() { return items; }, openDetail, play, show, loadNative };
-      loadNative();
+      // public handle for the witness / automation (repo idiom)
+      window.holoPlayer = { get items() { return items; }, get live() { return live; }, get catalogItems() { return catalogItems; }, get pool() { return catalog(); }, openWatch, openDetail: openWatch, show, loadNative, loadCatalog, resolveUrl, makeNative, renderFeed };
+
+      renderChips();
+      (async () => { await loadCatalog(); await loadNative(); renderFeed(); })();
     </script>
-      <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

@@ -2,7 +2,7 @@
   "@context": {
     "dcterms": "http://purl.org/dc/terms/"
   },
-  "root": "did:holo:sha256:bd4c8b3a496ad45c2268fd9233a022634a3a4c4410f2387da2f399a82dddec12",
+  "root": "did:holo:sha256:b854021df5972e9b3e1cff43b70735517656498b34b1ef0a49acdb970175df50",
   "identifier": "org.hologram.HoloSDK",
   "algo": "sha256",
   "files": 19,
@@ -32,10 +32,10 @@
       "bytes": 644
     },
     "apps/sdk/index.html": {
-      "kappa": "did:holo:sha256:2d0a76a14a42a7a47af4b855b1c90c0827e36e8c7de86b544ad49cb16190fad3",
-      "sri": "sha256-LQp2oUpCp6R69LhVsckMCCfjbox96GtUStScsWGQ+tM=",
-      "multibase": "uEiAtCnahSkKnpHr0uFWxyQwIJ-NujH3oa1RK1JyxYZD60w",
-      "bytes": 79187
+      "kappa": "did:holo:sha256:3dac95f3ccbf4dd6a5fa0340f02c9b6d70bf28bb1fdcd31619164e12d57e16aa",
+      "sri": "sha256-PayV88y/Tdal+gNA8CybbXC/KLsf3NMWGRZOEtV+Fqo=",
+      "multibase": "uEiA9rJXzzL9N1qX6A0DwLJttcL8oux_c0xYZFk4S1X4Wqg",
+      "bytes": 79161
     },
     "_shared/holo-auto.js": {
       "kappa": "did:holo:sha256:8dd6d58b8eafdc1e57a2f4761df725c1d4b18290636a4b3e6dfa41ea3fca231a",
@@ -68,10 +68,10 @@
       "bytes": 1781
     },
     "_shared/holo-dock.css": {
-      "kappa": "did:holo:sha256:e78358ed5ed13c9159b1be1cf298f1eeb0d0552a8b59879481d48d4e35b35e2f",
-      "sri": "sha256-54NY7V7RPJFZsb4c8pjx7rDQVSqLWYeUgdSNTjWzXi8=",
-      "multibase": "uEiDng1jtXtE8kVmxvhzymPHusNBVKotZh5SB1I1ONbNeLw",
-      "bytes": 21535
+      "kappa": "did:holo:sha256:31879df5b63fea2505f0e8558694b93277c65b3ef1b287b7f8696f4ba76ed7cb",
+      "sri": "sha256-MYed9bY/6iUF8OhVhpS5MnfGWz7xsoe3+GlvS6du18s=",
+      "multibase": "uEiAxh531tj_qJQXw6FWGlLkyd8ZbPvGyh7f4aW9Lp27Xyw",
+      "bytes": 21903
     },
     "_shared/holo-dock.js": {
       "kappa": "did:holo:sha256:ccdaa096b0457fde410ed4f34bcfad493c7ac64d85257150a655296e7dc566ae",
