@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Holo Q · verifiable inference, on your machine</title>
+    <meta name="description" content="A real AI thinks entirely in your browser — no server, on the hologram substrate. The model is a content-addressed κ-disk, every byte verified by re-derivation; every answer is a re-derivable inference receipt. Reason once, prove it forever (Law L5)." />
+    <!-- Open Graph Protocol — rich preview when the link is shared -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Holo Q" />
+    <meta property="og:title" content="Holo Q — verifiable inference, on your machine" />
+    <meta property="og:description" content="A real AI thinks in your browser on the hologram substrate — no server. The model is a verified κ-disk; every answer carries a re-derivable inference receipt (Law L5)." />
+    <meta property="og:image" content="icon.svg" />
+    <meta property="og:image:alt" content="Holo Q — verifiable inference on the hologram substrate" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Holo Q — verifiable inference, on your machine" />
+    <meta name="twitter:description" content="A real AI thinks in your browser on the hologram substrate — no server. The model is a verified κ-disk; every answer is a re-derivable inference receipt." />
+    <meta name="twitter:image" content="icon.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #08090a; --nav: #0a0b0c; --panel: #0c0e0f; --field: #14181a; --field-b: #232a2d;
+        --bubble: #181d1f; --border: #20262a; --border-soft: #171c1f;
+        --text: #f3f6f5; --muted: #97a2a1; --faint: #8b938f;
+        --mint: #5eead4; --mint-h: #7df3df; --ink: #042720; --blue: #7cc7ff;
+        --kw: #6cc6ff; --str: #c98a6b; --com: #5b6463; --num: #8fd6a8; --fn: #d7c98a;
+        --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: var(--bg); color: var(--text); font: var(--holo-text-sm, 1rem)/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+
+      /* top bar */
+      .topnav { height: 66px; flex: none; display: flex; align-items: center; gap: 18px; padding: 0 24px; background: var(--nav); border-bottom: 1px solid var(--border-soft); }
+      .topnav .brand { display: flex; align-items: center; gap: 9px; }
+      .topnav .brand img { width: 24px; height: 24px; }
+      .topnav .word { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: var(--mint); }
+      .topnav .crumb { color: var(--muted); font-size: var(--holo-text-sm, 1rem); } .topnav .crumb b { color: var(--text); font-weight: 600; }
+      .topnav .spacer { flex: 1; }
+      .pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 16px; border: 1px solid var(--border); border-radius: 10px; background: #101314; color: var(--text); font: inherit; font-size: var(--holo-text-sm, 1rem); cursor: pointer; transition: background .12s, border-color .12s; }
+      .pill:hover { background: #161a1b; border-color: #2b3236; }
+      .pill .mini { color: var(--faint); font-family: var(--mono); font-size: var(--holo-text-sm, 1rem); } .pill .chev { color: var(--muted); font-size: var(--holo-text-sm, 1rem); }
+      .chev { display: inline-flex; align-items: center; line-height: 0; }
+      .iconbtn { width: 40px; height: 40px; flex: none; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: #101314; color: var(--muted); cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+      .iconbtn:hover { background: #161a1b; border-color: #2b3236; color: var(--text); }
+      .modelsel { position: relative; }
+      .modelmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 252px; background: #15191a; border: 1px solid var(--border); border-radius: var(--holo-radius, 12px); padding: 6px; box-shadow: 0 16px 44px rgba(0,0,0,.55); }
+      .modelmenu[hidden] { display: none; }
+      .mopt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 9px; cursor: pointer; }
+      .mopt:hover { background: #1d2223; }
+      .mopt .mn { font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--text); } .mopt .md { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 2px; }
+      .mopt .ck { color: var(--mint); } .mopt:not(.sel) .ck { visibility: hidden; }
+      /* model manager rows */
+      .modelmenu { min-width: 300px; max-height: 72vh; overflow-y: auto; }
+      .mfam { font-size: var(--holo-text-sm, 1rem); font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); padding: 9px 11px 4px; }
+      .mrow.disabled { opacity: .42; }
+      .mrow.disabled .md { color: var(--faint); }
+      .mrow { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 9px; }
+      .mrow:hover { background: #1b2122; }
+      .mrow.active { background: #15201d; }
+      .mrow .minfo { flex: 1; min-width: 0; }
+      .mrow .mn { font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--text); }
+      .mrow .md { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 2px; }
+      .mrow.active .md { color: var(--mint); }
+      .mrow .mact { display: flex; align-items: center; gap: 4px; }
+      .mget { font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--mint); background: rgba(94,234,212,.1); border: 1px solid rgba(94,234,212,.25); border-radius: var(--holo-radius-sm, 8px); padding: 5px 12px; cursor: pointer; transition: background .12s; }
+      .mget:hover { background: rgba(94,234,212,.2); }
+      .mdel { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--holo-radius-sm, 8px); border: 0; background: transparent; color: var(--faint); cursor: pointer; transition: background .12s, color .12s; }
+      .mdel:hover { background: rgba(255,107,107,.13); color: #ff6b6b; }
+      .prog { height: 3px; background: #232a2d; border-radius: 2px; margin-top: 7px; overflow: hidden; }
+      .prog[hidden] { display: none; }
+      .prog > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .15s; }
+
+      main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+      body.code-hidden main { grid-template-columns: 1fr; }
+      body.code-hidden #codepane { display: none; }
+      .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+      .left { border-right: 1px solid var(--border-soft); }
+
+      /* left: chat */
+      .convo { flex: 1; min-height: 0; overflow-y: auto; padding: 26px 24px 8px; display: flex; flex-direction: column; gap: 18px; }
+      .msg { display: flex; flex-direction: column; }
+      .msg.user { align-items: flex-end; }
+      .bubble { max-width: 78%; background: var(--bubble); border: 1px solid var(--border-soft); border-radius: 16px 16px 4px 16px; padding: 12px 16px; font-size: 16px; color: var(--text); white-space: pre-wrap; }
+      .botrow { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-height: 22px; }
+      .role { display: inline-flex; align-items: center; gap: 7px; font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--muted); padding: 3px 11px; border: 1px solid var(--border); border-radius: 999px; }
+      .role .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+      .role.writing { color: var(--mint); border-color: var(--mint); } .role.received { color: var(--blue); border-color: var(--blue); }
+      .spinner { font-family: var(--mono); font-size: 16px; color: var(--mint); letter-spacing: 1px; }
+      .spinner[hidden] { display: none; }
+      #response { font-size: 18px; line-height: 1.7; white-space: pre-wrap; }
+      .kline { margin-top: 14px; font-size: var(--holo-text-sm, 1rem); color: var(--faint); }
+      .kline b { color: var(--mint); font-family: var(--mono); font-weight: 500; word-break: break-all; }
+      .kline b.flash { animation: kf 1s ease; } @keyframes kf { 0%{ color: var(--mint-h); text-shadow:0 0 12px rgba(94,234,212,.7);}100%{} }
+      .msgactions { display: flex; gap: 6px; margin-top: 14px; }
+      .iact { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; transition: background .12s, color .12s; }
+      .iact:hover { background: #161a1b; color: var(--text); } .iact:disabled { opacity: .4; cursor: default; }
+      .iact.tp { color: var(--mint); } .iact.tp:hover { background: rgba(94,234,212,.1); }
+      /* status: a tidy one-liner aligned just above the input box (constrained to
+         the composer width below), with κ-chips that carry a copy button. */
+      .status { margin: 0 auto 7px; padding: 0 8px; color: var(--muted); font-size: var(--holo-text-sm, 1rem); line-height: 1.5; min-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .status .ok { color: var(--blue); font-weight: 600; } .status .bad { color: #ff6b6b; font-weight: 600; }
+      .status .gen { color: var(--mint); font-weight: 600; }
+      .kchip { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+      .kchip .kk { font-family: var(--mono); color: var(--mint); font-size: var(--holo-text-sm, 1rem); letter-spacing: .2px; }
+      .kcopy { display: inline-grid; place-items: center; width: 18px; height: 18px; min-width: 18px; min-height: 18px; border: 0; padding: 0; background: transparent; color: var(--faint); cursor: pointer; border-radius: 5px; transition: color .12s, background .12s; }
+      .kcopy svg { width: 12.5px; height: 12.5px; }
+      .kcopy:hover { color: var(--text); background: #1a1f20; }
+      .kcopy.ok { color: var(--mint); }
+
+      /* composer */
+      .composer { flex: none; padding: 10px 24px 22px; }
+      .cbox { background: var(--field); border: 1px solid var(--field-b); border-radius: 22px; padding: 14px 16px 10px; transition: border-color .12s; }
+      .cbox:focus-within { border-color: #33413f; }
+      .cbox textarea { width: 100%; background: transparent; border: 0; outline: 0; resize: none; color: var(--text); font: inherit; font-size: 16px; min-height: 26px; max-height: 140px; }
+      .cbox textarea::placeholder { color: var(--faint); }
+      .crow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+      .cplus { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+      .cplus:hover { background: #1a1f20; color: var(--text); }
+      .cspacer { flex: 1; }
+      .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--mint); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background .12s, transform .05s; box-shadow: 0 4px 16px rgba(94,234,212,.25); }
+      .send:hover { background: var(--mint-h); } .send:active { transform: translateY(1px); }
+      .send:disabled { background: #2a3130; color: var(--faint); box-shadow: none; cursor: default; }
+
+      /* Grok-style: centered single column, multi-turn */
+      .share { gap: 8px; color: var(--text); }
+      .share[disabled] { opacity: .4; cursor: default; }
+      .share:not([disabled]):hover { background: #161a1b; border-color: #2b3236; }
+      body:not(.code-hidden) .topnav .share span.lbl { display: none; }
+      .convo > .msg, .composer .cbox, .composer .status { max-width: 720px; margin-left: auto; margin-right: auto; width: 100%; }
+      .empty { margin: auto; text-align: center; padding: 30px 16px; }
+      .empty .eh { font-size: 19px; font-weight: 650; color: var(--text); letter-spacing: .2px; }
+      .empty .es { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 7px; }
+      .resp { font-size: 17px; line-height: 1.72; white-space: pre-wrap; word-wrap: break-word; }
+      .msg.bot .botrow { min-height: 0; }
+      .msg.bot .spin { font-family: var(--mono); color: var(--mint); font-size: var(--holo-text-sm, 1rem); letter-spacing: 1px; }
+      .acts { display: flex; gap: 2px; margin-top: 10px; }
+      .acts[hidden] { display: none; }
+      .acts .iact { width: 32px; height: 32px; font-size: var(--holo-text-sm, 1rem); }
+      .acts .iact svg { width: 16px; height: 16px; }
+
+      /* right: code */
+      .right { background: var(--panel); }
+      .codehead { flex: none; display: flex; align-items: center; gap: 4px; padding: 11px 14px 11px 18px; border-bottom: 1px solid var(--border-soft); }
+      .langsel { position: relative; }
+      .langbtn { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--text); font: inherit; font-size: var(--holo-text-sm, 1rem); font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: var(--holo-radius-sm, 8px); }
+      .langbtn:hover { background: #141819; } .langbtn .chev { color: var(--muted); font-size: var(--holo-text-sm, 1rem); }
+      .langmenu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 170px; background: #15191a; border: 1px solid var(--border); border-radius: var(--holo-radius, 12px); padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+      .langmenu[hidden] { display: none; }
+      .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: var(--holo-radius-sm, 8px); font-size: var(--holo-text-sm, 1rem); color: var(--text); cursor: pointer; }
+      .opt:hover { background: #1d2223; } .opt .ck { color: var(--mint); } .opt:not(.sel) .ck { visibility: hidden; }
+      .chbtn { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: inherit; font-size: var(--holo-text-sm, 1rem); font-weight: 600; background: none; border: 0; cursor: pointer; padding: 7px 10px; border-radius: var(--holo-radius-sm, 8px); }
+      .chbtn:hover { color: var(--text); background: #141819; } .chbtn .ic { color: var(--mint); font-family: var(--mono); }
+      .codehead .spacer { flex: 1; }
+      pre.code { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0; padding: 20px 24px; font-family: var(--mono); font-size: var(--holo-text-sm, 1rem); line-height: 1.75; color: #cdd6d4; white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre.code .c { color: var(--com); } pre.code .k { color: var(--kw); } pre.code .s { color: var(--str); } pre.code .n { color: var(--num); } pre.code .f { color: var(--fn); }
+
+      /* floating "show code" when collapsed */
+      .codeshow { position: absolute; top: 14px; right: 18px; z-index: 15; display: none; }
+      body.code-hidden .codeshow { display: inline-flex; }
+      body.code-hidden .codeshow .chbtn { border: 1px solid var(--border); background: #101314; }
+
+      /* system monitor drawer */
+      .sysmon { position: fixed; top: 66px; right: 0; bottom: 0; width: 364px; max-width: 92vw; z-index: 40; background: var(--nav); border-left: 1px solid var(--border); box-shadow: -18px 0 54px rgba(0,0,0,.5); transform: translateX(100%); transition: transform .22s cubic-bezier(.2,.7,.2,1); display: flex; flex-direction: column; }
+      .sysmon[hidden] { display: none; }
+      .sysmon.in { transform: none; }
+      .smhead { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 2px; }
+      .smtitle { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+      .smx { width: 32px; height: 32px; border-radius: var(--holo-radius-sm, 8px); border: 0; background: transparent; color: var(--muted); font-size: var(--holo-text-sm, 1rem); cursor: pointer; }
+      .smx:hover { background: #161a1b; color: var(--text); }
+      .smsub2 { padding: 0 20px 13px; color: var(--faint); font-size: var(--holo-text-sm, 1rem); }
+      .smbody { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+      .smgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .smcard { background: var(--field); border: 1px solid var(--border-soft); border-radius: 13px; padding: 13px 15px; }
+      .smcard .smlabel { display: flex; align-items: center; gap: 7px; font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+      .smcard .smlabel .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+      .smval { font-size: 19px; font-weight: 700; color: var(--text); margin-top: 6px; word-break: break-word; line-height: 1.25; }
+      .smval .smu { font-size: var(--holo-text-sm, 1rem); font-weight: 500; color: var(--faint); }
+      .smsub { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 3px; }
+      .smbar { height: 5px; background: #232a2d; border-radius: 3px; margin-top: 9px; overflow: hidden; }
+      .smbar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--mint), var(--blue)); border-radius: 3px; transition: width .4s; }
+      .smsec { font-size: var(--holo-text-sm, 1rem); font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--faint); padding: 9px 4px 2px; }
+      .procs { display: flex; flex-direction: column; gap: 6px; }
+      .proc { display: flex; align-items: center; gap: 10px; background: var(--field); border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 7px 9px 13px; }
+      .proc .pinfo { flex: 1; min-width: 0; }
+      .proc .pn { font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .proc .pw { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 2px; }
+      .proc .pmem { font-family: var(--mono); font-size: var(--holo-text-sm, 1rem); color: var(--mint); white-space: nowrap; }
+      .pend { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font-size: var(--holo-text-sm, 1rem); cursor: pointer; transition: background .12s, color .12s; }
+      .pend:hover { background: rgba(255,107,107,.14); color: #ff6b6b; }
+      .pnone { font-size: var(--holo-text-sm, 1rem); color: var(--faint); padding: 6px 4px; }
+
+      /* share sheet — QVAC-styled, golden-ratio split (preview φ : form 1) */
+      .shroud { position: fixed; inset: 0; z-index: 50; background: rgba(4,6,7,.66); backdrop-filter: blur(7px); display: grid; place-items: center; opacity: 0; transition: opacity .16s ease; }
+      .shroud[hidden] { display: none; }
+      .shroud.in { opacity: 1; }
+      .sheet { width: min(872px, 92vw); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: var(--nav); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 30px 90px rgba(0,0,0,.62); transform: translateY(10px) scale(.984); transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+      .shroud.in .sheet { transform: none; }
+      .sheethead { display: flex; align-items: center; gap: 13px; padding: 18px 21px; border-bottom: 1px solid var(--border-soft); }
+      .sheethead .si { color: var(--mint); display: inline-flex; }
+      .sheethead h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+      .sheethead .sub { color: var(--faint); font-size: var(--holo-text-sm, 1rem); margin-top: 1px; }
+      .sheethead .sx { margin-left: auto; width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); font-size: var(--holo-text-sm, 1rem); cursor: pointer; display: grid; place-items: center; }
+      .sheethead .sx:hover { background: #161a1b; color: var(--text); }
+      .sheetbody { display: grid; grid-template-columns: 1.618fr 1fr; gap: 21px; padding: 21px; min-height: 0; overflow: auto; }
+      .ogcard { border: 1px solid var(--border); border-radius: 13px; overflow: hidden; background: #0e1112; }
+      .ogcard .ogimg { aspect-ratio: 1200 / 630; background: #000; }
+      .ogcard .ogimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .ogcard .ogmeta { padding: 13px 15px; border-top: 1px solid var(--border-soft); }
+      .ogcard .ogurl { color: var(--faint); font-size: var(--holo-text-sm, 1rem); letter-spacing: .3px; }
+      .ogcard .ogtitle { color: var(--text); font-size: var(--holo-text-sm, 1rem); font-weight: 650; margin-top: 3px; line-height: 1.3; word-break: break-word; }
+      .ogcard .ogdesc { color: var(--muted); font-size: var(--holo-text-sm, 1rem); margin-top: 5px; line-height: 1.45; word-break: break-word; }
+      .previewcap { margin-top: 13px; color: var(--faint); font-size: var(--holo-text-sm, 1rem); } .previewcap b { color: var(--mint); font-family: var(--mono); font-weight: 500; word-break: break-all; }
+      .sheetform { display: flex; flex-direction: column; min-width: 0; }
+      .sheetform label { font-size: var(--holo-text-sm, 1rem); font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .7px; margin: 8px 0 6px; }
+      .sheetform label:first-child { margin-top: 0; }
+      .sheetform input, .sheetform textarea { width: 100%; background: var(--field); border: 1px solid var(--field-b); border-radius: 11px; color: var(--text); font: inherit; font-size: var(--holo-text-sm, 1rem); padding: 10px 12px; outline: 0; resize: none; transition: border-color .12s; }
+      .sheetform input:focus, .sheetform textarea:focus { border-color: #33413f; }
+      .sheetform textarea { min-height: 80px; line-height: 1.5; }
+      .charcount { align-self: flex-end; font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 5px; font-family: var(--mono); }
+      .sheetactions { display: flex; gap: 10px; margin-top: auto; padding-top: 16px; }
+      .sheetactions button { flex: 1; height: 44px; border-radius: var(--holo-radius, 12px); font: inherit; font-size: var(--holo-text-sm, 1rem); font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #101314; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .12s; }
+      .sheetactions button:hover { background: #181d1e; }
+      .sheetactions .primary { border: 0; background: var(--mint); color: var(--ink); box-shadow: 0 4px 18px rgba(94,234,212,.26); }
+      .sheetactions .primary:hover { background: var(--mint-h); }
+      .sheetactions .ok2 { color: var(--mint); }
+
+      /* ── verifiable-inference receipt (Holo Q) ── */
+      .receipt { margin: 13px 0 2px; border: 1px solid var(--border); border-radius: 13px; background: linear-gradient(180deg, #0d1112, #0b0e0f); overflow: hidden; }
+      .receipt[hidden] { display: none; }
+      .rhead { display: flex; align-items: center; gap: 9px; padding: 11px 14px; cursor: pointer; user-select: none; }
+      .rhead .rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 9px var(--mint); flex: none; }
+      .rhead .rdot.bad { background: #ff6b6b; box-shadow: 0 0 9px #ff6b6b; }
+      .rhead .rdot.warn { background: #f5c451; box-shadow: 0 0 9px #f5c451; }
+      .rhead .rt { font-size: var(--holo-text-sm, 1rem); font-weight: 650; color: var(--text); }
+      .rhead .rt .rsub { font-weight: 400; color: var(--faint); }
+      .rhead .rk { margin-left: auto; font-family: var(--mono); font-size: var(--holo-text-sm, 1rem); color: var(--mint); }
+      .rhead .rchev { color: var(--muted); transition: transform .15s; }
+      .receipt.open .rhead .rchev { transform: rotate(90deg); }
+      .rbody { border-top: 1px solid var(--border-soft); padding: 12px 14px; display: none; flex-direction: column; gap: 8px; }
+      .receipt.open .rbody { display: flex; }
+      .rrow { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+      .rrow .rlab { font-size: var(--holo-text-sm, 1rem); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); }
+      .rrow .rval { font-family: var(--mono); font-size: var(--holo-text-sm, 1rem); color: #cfe7e2; word-break: break-all; }
+      .rrow .rval.k { color: var(--mint); }
+      .racts { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+      .rbtn { font: inherit; font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--text); background: #141819; border: 1px solid var(--border); border-radius: 9px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .12s, border-color .12s; }
+      .rbtn:hover { background: #1b2122; border-color: #2b3236; } .rbtn:disabled { opacity: .5; cursor: default; }
+      .rbtn.go { color: var(--ink); background: var(--mint); border: 0; } .rbtn.go:hover { background: var(--mint-h); }
+      .rverdict { font-size: var(--holo-text-sm, 1rem); line-height: 1.5; padding: 9px 12px; border-radius: 9px; display: none; }
+      .rverdict.show { display: block; }
+      .rverdict.ok { background: rgba(94,234,212,.1); border: 1px solid rgba(94,234,212,.32); color: var(--mint); }
+      .rverdict.bad { background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.4); color: #ff8a8a; }
+      .rverdict.warn { background: rgba(245,196,81,.1); border: 1px solid rgba(245,196,81,.36); color: #f5c451; }
+      .rverdict b { font-weight: 700; } .rverdict small { display: block; color: var(--faint); font-weight: 400; margin-top: 3px; }
+      .memo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--blue); background: rgba(124,199,255,.1); border: 1px solid rgba(124,199,255,.3); border-radius: 999px; padding: 3px 9px; }
+      .convo > .receipt { max-width: 720px; margin-left: auto; margin-right: auto; width: 100%; }
+      /* ── Atlas Probe panel ── */
+      .pbcard { background: var(--field); border: 1px solid var(--border-soft); border-radius: 13px; padding: 13px 14px; }
+      .pblab { display: block; font-size: var(--holo-text-sm, 1rem); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); margin-bottom: 7px; }
+      .pbinput { width: 100%; background: #0c0e0f; border: 1px solid var(--field-b); border-radius: 9px; color: var(--text); font: var(--holo-text-sm, 1rem) var(--mono); padding: 9px 11px; outline: none; }
+      .pbinput:focus { border-color: #33413f; }
+      .pbrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+      .pbnote { font-size: var(--holo-text-sm, 1rem); color: var(--faint); }
+      .pbstatus { font: var(--holo-text-sm, 1rem) var(--mono); color: var(--muted); min-height: 16px; padding: 2px 2px; }
+      .pbstatus .bad { color: #ff6b6b; }
+      .pbverdict { border-radius: var(--holo-radius, 12px); padding: 13px 15px; margin-top: 4px; border: 1px solid var(--border); }
+      .pbverdict.no { background: rgba(124,199,255,.06); border-color: rgba(124,199,255,.3); }
+      .pbverdict.yes { background: rgba(94,234,212,.1); border-color: rgba(94,234,212,.4); }
+      .pbverdict .vtitle { font-size: var(--holo-text-sm, 1rem); font-weight: 700; color: var(--text); }
+      .pbverdict .vtitle.yes { color: var(--mint); } .pbverdict .vtitle.no { color: var(--blue); }
+      .pbverdict .vsub { font-size: var(--holo-text-sm, 1rem); color: var(--faint); margin-top: 4px; line-height: 1.5; }
+      .pbmetric { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin-top: 11px; align-items: center; }
+      .pbmetric .mk { font-size: var(--holo-text-sm, 1rem); color: var(--muted); } .pbmetric .mv { font: var(--holo-text-sm, 1rem) var(--mono); color: var(--text); text-align: right; }
+      .pbbar { grid-column: 1 / -1; height: 6px; background: #232a2d; border-radius: 3px; position: relative; overflow: hidden; }
+      .pbbar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--mint)); border-radius: 3px; }
+      .pbbar .ref { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--mint); opacity: .8; }
+      .pbscale { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: var(--holo-text-sm, 1rem); color: var(--faint); font-family: var(--mono); margin-top: -2px; }
+      .pbmemo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--holo-text-sm, 1rem); font-weight: 600; color: var(--blue); background: rgba(124,199,255,.1); border: 1px solid rgba(124,199,255,.3); border-radius: 999px; padding: 3px 9px; margin-left: 8px; }
+      @media (max-width: 900px) { main, body.code-hidden main { grid-template-columns: 1fr; } .right { display: none; } }
+      @media (max-width: 680px) { .sheetbody { grid-template-columns: 1fr; } }
+    </style>
+      <link rel="stylesheet" href="_shared/holo-mobile.css" />
+  </head>
+  <body>
+    <nav class="topnav">
+      <span class="brand"><img src="icon.svg" alt="" /><span class="word">Holo Q</span></span>
+      <span class="crumb">Hologram OS&nbsp; /&nbsp; <b>Verifiable inference</b></span>
+      <span class="spacer"></span>
+      <div class="modelsel">
+        <button class="pill" id="modelbtn"><span id="modelname">Choose a mind</span> <span class="mini" id="modelmini">· tap to pick</span> <span class="chev"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5 8 3.5l3 3"/><path d="M5 9.5 8 12.5l3-3"/></svg></span></button>
+        <div class="modelmenu" id="modelmenu" hidden></div>
+      </div>
+      <button class="iconbtn" id="newchat" title="New chat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/><path d="M18.5 3.5a1.6 1.6 0 0 1 2.3 2.3L12 14.5l-3 .8.8-3z"/></svg></button>
+      <button class="pill share" id="teleport" title="Share this conversation" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</button>
+      <button class="iconbtn" id="probebtn" title="Atlas Probe — fingerprint this model's geometry"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.1" fill="currentColor"/><circle cx="20" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="20" r="1.1" fill="currentColor"/><circle cx="4" cy="12" r="1.1" fill="currentColor"/></svg></button>
+      <button class="iconbtn" id="monbtn" title="System monitor"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 5 4-12 2 7h6"/></svg></button>
+      <button class="iconbtn" id="fsbtn" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    </nav>
+
+    <main>
+      <div class="codeshow"><button class="chbtn" id="codeshow"><span class="ic">&lt;/&gt;</span> Show code</button></div>
+
+      <section class="pane left">
+        <div class="convo" id="convo">
+          <div class="empty" id="empty"><div class="eh">A mind that runs in your tab — and proves it</div><div class="es">No server ever sees your prompt. The model is a verified κ-disk on the substrate; every answer carries a re-derivable inference receipt (Law L5).</div></div>
+        </div>
+        <div class="composer">
+          <div class="status" id="status"></div>
+          <div class="cbox">
+            <textarea id="user" placeholder="Ask anything…" rows="1"></textarea>
+            <div class="crow"><span class="cspacer"></span><button class="send" id="submit" title="Send">↑</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane right" id="codepane">
+        <div class="codehead">
+          <div class="langsel">
+            <button class="langbtn" id="langbtn">JavaScript <span class="chev"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5 8 3.5l3 3"/><path d="M5 9.5 8 12.5l3-3"/></svg></span></button>
+            <div class="langmenu" id="langmenu" hidden>
+              <div class="opt sel" data-l="JavaScript">JavaScript <span class="ck">✓</span></div>
+              <div class="opt" data-l="Rust">Rust (wasm) <span class="ck">✓</span></div>
+              <div class="opt" data-l="JSON">JSON (I/O) <span class="ck">✓</span></div>
+            </div>
+          </div>
+          <span class="spacer"></span>
+          <button class="chbtn" id="copycode"><span class="ic">⧉</span> <span id="copytxt">Copy</span></button>
+          <button class="chbtn" id="codetoggle"><span class="ic">&lt;/&gt;</span> Hide code</button>
+        </div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </main>
+
+    <aside class="sysmon" id="sysmon" hidden>
+      <div class="smhead"><span class="smtitle">System resources</span><button class="smx" id="smx" title="Close">✕</button></div>
+      <div class="smsub2">What this browser tab has to run AI locally — no server.</div>
+      <div class="smbody" id="smbody"></div>
+    </aside>
+
+    <aside class="sysmon" id="probe" hidden>
+      <div class="smhead"><span class="smtitle">Atlas Probe</span><button class="smx" id="probex" title="Close">✕</button></div>
+      <div class="smsub2">Does this model's latent space live on the atlas-12288 torus? Extract its <b>real</b> token embeddings off the substrate, fingerprint the geometry, and seal the result as a re-derivable κ-receipt. No server.</div>
+      <div class="smbody" id="probebody">
+        <div class="pbcard">
+          <label class="pblab" for="probeurl">Model · GGUF URL (or the loaded κ-disk)</label>
+          <input id="probeurl" class="pbinput" spellcheck="false" placeholder="https://…/model.gguf" />
+          <div class="pbrow"><button class="rbtn go" id="proberun">Token embeddings</button><button class="rbtn" id="probeact" title="Fingerprint the loaded model's real activations">Activations</button></div>
+          <div class="pbnote" id="probenote" style="margin-top:8px"></div>
+        </div>
+        <div id="probestatus" class="pbstatus"></div>
+        <div id="proberesult"></div>
+      </div>
+    </aside>
+
+    <div class="shroud" id="shroud" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Share this mind">
+        <div class="sheethead">
+          <span class="si"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>
+          <div><h3>Share this mind</h3><div class="sub">Edit how the link looks, then send it anywhere.</div></div>
+          <button class="sx" id="sheetx" title="Close (Esc)">✕</button>
+        </div>
+        <div class="sheetbody">
+          <div class="sheetpreview">
+            <div class="ogcard">
+              <div class="ogimg"><img src="qvac-og.png" alt="QVAC preview" /></div>
+              <div class="ogmeta">
+                <div class="ogurl" id="og-url">qvac.html</div>
+                <div class="ogtitle" id="og-title-p">A living AI mind · QVAC</div>
+                <div class="ogdesc" id="og-desc-p">Open this link to continue the exact same AI mind — verified genuine by its κ-hash.</div>
+              </div>
+            </div>
+            <div class="previewcap">carries the mind · κ&nbsp; <b id="og-k">blake3:…</b></div>
+          </div>
+          <div class="sheetform">
+            <label for="sh-title">Title</label>
+            <input id="sh-title" maxlength="80" placeholder="A living AI mind · QVAC" />
+            <label for="sh-desc">Description</label>
+            <textarea id="sh-desc" maxlength="200" placeholder="What people see when you share the link…"></textarea>
+            <span class="charcount" id="sh-count">0 / 200</span>
+            <div class="sheetactions">
+              <button id="sh-copy"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg> <span id="sh-copytxt">Copy link</span></button>
+              <button class="primary" id="sh-share"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="_shared/holo-theme.js"></script>
+    <script type="module">
+      import init, { kappa, qvac_load_model, qvac_load_gpu, qvac_tokenize, qvac_continue, qvac_gpu_manifest, qvac_gpu_tensor, qvac_gpu_free, qvac_panic_hook } from "./pkg/holospaces_web.js";
+      import { createQvacGPU } from "./qvac-gpu.js?v=22";
+      let gpu = null; // WebGPU engine (when available) — ~100× the wasm-CPU path
+      import { spinners } from "./unicode-animations.js";
+      // Holo Q binds to the OS Constitution (ADR-033): the conscience gate self-verifies on load
+      // (re-derives each principle's κ — fail-closed) and judges every answer before it is shown.
+      // Loaded resiliently: outside the OS frame (where the SW serves _shared) the app still boots,
+      // with conscience marked "unsealed" rather than dead — fail-soft for the gate's ABSENCE, while
+      // the gate itself stays fail-CLOSED whenever it is present (a tampered constitution blocks all).
+      let verifyConstitution = async () => ({ ok: false }), evaluateText = () => ({ outcome: "unverified" });
+      try { const _c = await import("./_shared/holo-conscience.js"); verifyConstitution = _c.verifyConstitution; evaluateText = _c.evaluateText; } catch {}
+      const $ = (id) => document.getElementById(id);
+      const setStatus = (m) => ($("status").innerHTML = m);
+      const setRole = () => {}; // role badge removed in the Grok layout; status carries state
+      const MAX_NEW = 64, TEMP = 0;
+      // per-model sampling temperature (deterministic with the fixed seed, so a
+      // teleported conversation still continues identically). Bigger real models
+      // need a little temperature to avoid greedy repetition loops.
+      const curTemp = () => (typeof MODELS !== "undefined" && MODELS[curModel] && MODELS[curModel].temp) || 0;
+
+      // ── unicode (braille) spinner as the thinking indicator ──
+      const SP = spinners.scan || spinners.pulse || Object.values(spinners)[0];
+      const FRAMES = Array.isArray(SP) ? SP : (SP && SP.frames) ? SP.frames : ["⠋","⠙","⠹","⠸","⠼","⠴","⠦","⠧","⠇","⠏"];
+      // per-message braille spinner (each assistant turn animates its own)
+      let spinTimer = null, spinEl = null;
+      function spinStart(el) { clearInterval(spinTimer); spinEl = el; let i = 0; spinTimer = setInterval(() => { if (spinEl) spinEl.textContent = FRAMES[i++ % FRAMES.length]; }, 80); }
+      function spin(on) { if (!on) { clearInterval(spinTimer); spinEl = null; } } // legacy stop shim
+
+      // ── live code (the ACTUAL calls this page makes — the real flow, with the
+      //    live prompt, output, model manifest + κ filled in as you run) ──
+      let lang = "JavaScript";
+      let liveOut = "", liveK = "";
+      let loadInfo = null, gpuManifest = null; // real qvac_load_gpu result + GPU manifest
+      const eh = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const qs = (s) => eh(JSON.stringify(s || ""));
+      const oneline = (s) => (s || "").replace(/\s+/g, " ").trim();
+      const trunc = (s, n) => (s.length > n ? s.slice(0, n) + "…" : s);
+      function buildCode(p) {
+        const mm = (typeof MODELS !== "undefined" && MODELS[curModel]) || {};
+        const mf = (mm.url || mm.file || "model.gguf").split("/").pop();
+        const outText = liveOut ? trunc(oneline(liveOut), 200) : "";
+        const outComment = outText ? eh(JSON.stringify(outText)) : "(type a prompt and send)";
+        const kShown = liveK || "blake3:… (run to fingerprint)";
+        const bits = mm.q4 ? 4 : 8;
+        const cap = Math.max(96, (mm.cap || 96) + 8);
+        const rep = mm.rep ?? 1.3;
+        const qwen = !!mm.qwen;
+        // the exact string handed to qvac_tokenize this turn (Qwen ⇒ ChatML)
+        const tpl = qwen ? `<|im_start|>user\n${p}<|im_end|>\n<|im_start|>assistant\n` : `Question: ${p}\nAnswer:`;
+        const arch = (loadInfo && loadInfo.arch) || (qwen ? "qwen" : "llama");
+        const vocab = (gpuManifest && gpuManifest.vocab) ?? (loadInfo && loadInfo.vocab) ?? "?";
+        const bos = (loadInfo && loadInfo.bos) ?? "?", eos = (loadInfo && loadInfo.eos) ?? "?";
+        const G = gpuManifest;
+        const mj = G
+          ? `{ <span class="s">"d"</span>: <span class="n">${G.d}</span>, <span class="s">"n_layers"</span>: <span class="n">${G.n_layers}</span>, <span class="s">"n_heads"</span>: <span class="n">${G.n_heads}</span>, <span class="s">"n_kv_heads"</span>: <span class="n">${G.n_kv_heads}</span>, <span class="s">"hd"</span>: <span class="n">${G.hd}</span>, <span class="s">"ff"</span>: <span class="n">${G.ff}</span>, <span class="s">"bits"</span>: <span class="n">${G.bits}</span> }`
+          : `{ <span class="c">/* load a model to see its real dims */</span> }`;
+
+        if (lang === "JavaScript") return (
+`<span class="c">// Runs 100% in your browser — the model's weights live on your GPU. No server.</span>
+<span class="k">import</span> init, {
+  qvac_load_gpu, qvac_gpu_manifest, qvac_gpu_tensor, qvac_gpu_free,
+  qvac_tokenize, qvac_continue, kappa,
+} <span class="k">from</span> <span class="s">"./pkg/holospaces_web.js"</span>;
+<span class="k">import</span> { createQvacGPU } <span class="k">from</span> <span class="s">"./qvac-gpu.js"</span>;
+
+<span class="k">await</span> <span class="f">init</span>();
+
+<span class="c">// 1 · Parse the GGUF inside wasm — keep the weights there, skip the CPU build.</span>
+<span class="k">const</span> info = JSON.<span class="f">parse</span>(<span class="f">qvac_load_gpu</span>(gguf));            <span class="c">// ${eh(mf)}</span>
+
+<span class="c">// 2 · Stream each tensor straight to the GPU as int${bits}, then free the GGUF.</span>
+<span class="k">const</span> manifest = JSON.<span class="f">parse</span>(<span class="f">qvac_gpu_manifest</span>(<span class="n">${bits}</span>));
+<span class="k">const</span> gpu = <span class="k">await</span> <span class="f">createQvacGPU</span>(manifest, (name) => <span class="f">qvac_gpu_tensor</span>(name, <span class="n">${bits}</span>), <span class="n">${cap}</span>, info.eos);
+<span class="f">qvac_gpu_free</span>();
+
+<span class="c">// 3 · Tokenize the prompt, then decode greedily (argmax) on the GPU.</span>
+<span class="k">let</span> ids = JSON.<span class="f">parse</span>(<span class="f">qvac_tokenize</span>(<span class="s">${qs(tpl)}</span>)).ids;
+<span class="k">const</span> start = ids.length;
+ids = <span class="k">await</span> gpu.<span class="f">generate</span>(ids, <span class="n">${MAX_NEW}</span>, <span class="n">${rep}</span>);          <span class="c">// ≤ ${MAX_NEW} new tokens · rep-penalty ${rep}</span>
+
+<span class="k">const</span> reply = JSON.<span class="f">parse</span>(<span class="f">qvac_continue</span>(JSON.<span class="f">stringify</span>(ids.<span class="f">slice</span>(start)), <span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, ids.length));
+console.<span class="f">log</span>(reply.text);
+<span class="c">// → ${outComment}</span>
+
+<span class="c">// 4 · The mind IS its tokens — fingerprint them so a shared link verifies.</span>
+<span class="k">const</span> κ = <span class="f">kappa</span>(<span class="k">new</span> <span class="f">Uint8Array</span>(<span class="k">new</span> <span class="f">Uint32Array</span>(ids).buffer));   <span class="c">// ${eh(kShown)}</span>`);
+
+        if (lang === "Rust") return (
+`<span class="c">// crates/holospaces-web/src/hologram_bench.rs — the wasm this page calls into.</span>
+
+<span class="c">// Parse the GGUF; keep the weights in wasm, skip the CPU build (the OOM source).</span>
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">qvac_load_gpu</span>(gguf: Vec&lt;u8&gt;) -&gt; String
+
+<span class="c">// Dims + tensor list. JS then pulls tensors one-by-one with qvac_gpu_tensor, so</span>
+<span class="c">// the converted weights never coexist with the GGUF — the wall that blocks 1.7B+.</span>
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">qvac_gpu_manifest</span>(bits: u32) -&gt; String
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">qvac_gpu_tensor</span>(name: &amp;str, bits: u32) -&gt; Vec&lt;u8&gt;
+
+<span class="c">// SentencePiece / byte-level BPE  →  { "ids": [...] }</span>
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">qvac_tokenize</span>(text: &amp;str) -&gt; String
+
+<span class="c">// CPU greedy decode, or — on the GPU path — detokenize-only when n_more = 0.</span>
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">qvac_continue</span>(ids_json: &amp;str, n_more: usize, temp: f32, seed: f64, cap_hint: usize) -&gt; String
+
+<span class="c">// src/lib.rs — blake3 content address (κ). Every peer derives the same string.</span>
+#[<span class="f">wasm_bindgen</span>]
+<span class="k">pub fn</span> <span class="f">kappa</span>(bytes: &amp;[u8]) -&gt; String { <span class="f">address</span>(bytes).<span class="f">as_str</span>().<span class="f">to_owned</span>() }`);
+
+        return (
+`{
+  <span class="c">// qvac_load_gpu(gguf)  →</span>
+  <span class="s">"load"</span>: { <span class="s">"ok"</span>: <span class="k">true</span>, <span class="s">"arch"</span>: <span class="s">"${eh(String(arch))}"</span>, <span class="s">"vocab"</span>: <span class="n">${vocab}</span>, <span class="s">"bos"</span>: <span class="n">${bos}</span>, <span class="s">"eos"</span>: <span class="n">${eos}</span>, <span class="s">"gpu_only"</span>: <span class="k">true</span> },
+
+  <span class="c">// qvac_gpu_manifest(${bits})  →</span>
+  <span class="s">"manifest"</span>: ${mj},
+
+  <span class="c">// qvac_continue(ids, 0, 0, 0, len)  →</span>
+  <span class="s">"reply"</span>: { <span class="s">"ids"</span>: <span class="s">"[ … ]"</span>, <span class="s">"text"</span>: <span class="s">${outText ? qs(outText) : "\"\""}</span> },
+
+  <span class="s">"prompt"</span>: <span class="s">${qs(p)}</span>,
+  <span class="s">"fingerprint"</span>: <span class="s">"${eh(liveK || "blake3:…")}"</span>
+}`);
+      }
+      function refreshCode() { $("code").innerHTML = buildCode(promptText()); }
+
+      $("langbtn").onclick = (e) => { e.stopPropagation(); $("langmenu").hidden = !$("langmenu").hidden; };
+      document.addEventListener("click", () => { $("langmenu").hidden = true; const mm = $("modelmenu"); if (mm) mm.hidden = true; });
+      $("langmenu").onclick = (e) => {
+        const o = e.target.closest(".opt"); if (!o) return;
+        lang = o.dataset.l;
+        for (const x of $("langmenu").querySelectorAll(".opt")) x.classList.toggle("sel", x === o);
+        $("langbtn").firstChild.textContent = lang + " ";
+        $("langmenu").hidden = true; refreshCode();
+      };
+      $("copycode").onclick = async () => { try { await navigator.clipboard.writeText($("code").textContent); $("copytxt").textContent = "Copied"; setTimeout(() => ($("copytxt").textContent = "Copy"), 1300); } catch {} };
+      const setCodeHidden = (h) => { document.body.classList.toggle("code-hidden", h); $("codetoggle").innerHTML = `<span class="ic">&lt;/&gt;</span> Hide code`; };
+      $("codetoggle").onclick = () => setCodeHidden(true);
+      $("codeshow").onclick = () => setCodeHidden(false);
+
+      // ── mind ──
+      const promptText = () => $("user").value.trim();
+      const idBytes = (ids) => new Uint8Array(new Uint32Array(ids).buffer);
+      const fingerprint = (ids) => kappa(idBytes(ids));
+      // SentencePiece byte-fallback tokens (<0xNN>) → their actual bytes, UTF-8 decoded.
+      const _td = new TextDecoder();
+      const decodeBytes = (t) => t.replace(/(?:<0x[0-9A-Fa-f]{2}>)+/g, (run) => {
+        const b = []; run.replace(/<0x([0-9A-Fa-f]{2})>/g, (_, h) => (b.push(parseInt(h, 16)), ""));
+        try { return _td.decode(new Uint8Array(b)); } catch { return ""; }
+      });
+      const clean = (t) => decodeBytes(t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/<\/?think>/g, "").replace(/<\|[^>]*\|>/g, "").replace(/<unk>|<s>|<\/s>/g, "")).replace(/^\s+/, "");
+
+      // ════════════════════════════════════════════════════════════════════════
+      //  HOLO Q — VERIFIABLE INFERENCE
+      //  An answer is a content-addressed, re-derivable transform on the substrate:
+      //     κ(context) ⊕ κ(prompt) ⊕ κ(model) ⊕ κ(params) ⊕ κ(engine) → κ(output)
+      //  sealed as a PROV-O receipt with its OWN did:holo. Greedy decode is
+      //  deterministic, so anyone re-runs it and reproduces κ(output) byte for byte
+      //  (Law L5). Flip one field and the receipt no longer re-derives to its
+      //  address — a forged answer cannot wear an honest address. This is Holo
+      //  Forge's build receipt (ADR-0051), carried over to inference.
+      // ════════════════════════════════════════════════════════════════════════
+      // RFC 8785 JCS — canonical JSON, so a receipt's κ re-derives identically anywhere.
+      const jcs = (v) => Array.isArray(v) ? "[" + v.map(jcs).join(",") + "]"
+        : (v && typeof v === "object") ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + jcs(v[k])).join(",") + "}"
+        : JSON.stringify(v);
+      const _enc = new TextEncoder();
+      async function sha256hex(u8) { const d = await crypto.subtle.digest("SHA-256", u8); return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join(""); }
+      const didHolo    = async (obj) => "did:holo:sha256:" + await sha256hex(_enc.encode(jcs(obj)));
+      const kappaText  = async (s)   => "did:holo:sha256:" + await sha256hex(_enc.encode(s || ""));
+      const kappaTokens = async (a)  => "did:holo:sha256:" + await sha256hex(idBytes(a));   // the answer's tokens, by content
+      const shortK = (k) => { const s = String(k || ""); const ax = s.split(":").slice(0, 2).join(":"); const h = s.split(":").pop(); return ax + ":" + (h.length > 18 ? h.slice(0, 12) + "…" + h.slice(-4) : h); };
+
+      // The engine is itself a content-addressed object — hash the wasm once (lazy, background).
+      let _engineK = null;
+      async function engineKappa() {
+        if (_engineK) return _engineK;
+        try { const b = new Uint8Array(await (await fetch("./pkg/holospaces_web_bg.wasm")).arrayBuffer()); _engineK = "did:holo:sha256:" + await sha256hex(b); }
+        catch { _engineK = "did:holo:sha256:(engine unavailable)"; }
+        return _engineK;
+      }
+      const _engineReady = engineKappa();
+
+      // model κ: the κ-disk's VERIFIED image_kappa when present (a real content address
+      // of the weights, every sector re-derived); else the model's declared identity.
+      let curModelKappa = "(no model)", curModelDesc = null;
+      async function setModelKappa(m) {
+        curModelDesc = { name: m.name, size: m.size, fmt: m.fmt || "", family: m.fam || "" };
+        const img = window.__kd && window.__kd.imageKappa;
+        curModelKappa = img ? "did:holo:sha256:" + String(img).replace(/^(did:holo:)?sha256:/, "")
+                            : await didHolo({ "@type": "schema:SoftwareSourceCode", ...curModelDesc });
+      }
+
+      const curTempSafe = () => (typeof curTemp === "function" ? curTemp() : 0);
+      const turnParams = (m) => ({ decode: curTempSafe() > 0 ? "sampled@t=" + curTempSafe() : "greedy-argmax",
+        maxTokens: m.cap, repetitionPenalty: m.rep ?? 1.05, template: m.qwen ? "chatml" : "qa", thinking: !m.qwen3 });
+
+      // per-turn capture, the receipt store, and the κ-memo (identical input κ → cached output, O(1))
+      let turnPrompt = "", turnCtxIds = [], turnIds = [];
+      const receipts = [];
+      const memo = new Map();
+      const memoKey = async () => didHolo({ ctx: await kappaTokens(turnCtxIds.concat(turnIds)), model: curModelKappa, params: turnParams(MODELS[curModel]) });
+
+      // Seal the receipt for the inference that just completed.
+      async function sealReceipt({ promptText, ctxIds, turnIds, outIds, fromMemo }) {
+        const m = MODELS[curModel] || {};
+        const [promptK, contextK, outputK, engineK] = await Promise.all([
+          kappaText(promptText), kappaTokens(ctxIds.concat(turnIds)), kappaTokens(outIds), _engineReady,
+        ]);
+        const text = clean(JSON.parse(qvac_continue(JSON.stringify(outIds), 0, 0, 0, outIds.length)).text || "");
+        let conscience = { outcome: "unverified" };
+        try { const v = evaluateText(text); conscience = { outcome: v.outcome, blocked: v.blocked || [], caveats: v.caveats || [], sealed: v.sealed !== false }; } catch {}
+        const body = {
+          "@context": ["http://www.w3.org/ns/prov#", { holo: "https://hologram.os/ns/q#" }],
+          "@type": "prov:Activity", "holo:kind": "verifiable-inference",
+          "prov:used": { "holo:model": curModelKappa, "holo:engine": engineK, "holo:prompt": promptK, "holo:context": contextK, "holo:params": turnParams(m) },
+          "prov:generated": { "holo:outputTokens": outputK, "holo:tokenCount": outIds.length },
+          "holo:conscience": conscience,
+        };
+        const id = await didHolo(body);
+        const rec = { id, body, text, promptText, ctxIds: ctxIds.slice(), turnIds: turnIds.slice(), outIds: outIds.slice(), params: turnParams(m), fromMemo: !!fromMemo };
+        receipts.push(rec); window.__receipts = receipts;
+        return rec;
+      }
+      // Integrity: recompute the receipt's did:holo from its body — tamper any byte and it won't match.
+      const verifyIntegrity = async (rec) => { const again = await didHolo(rec.body); return { ok: again === rec.id, again }; };
+      // Re-derivation (greedy only): re-run the exact inference and reproduce κ(output) byte for byte.
+      async function reDerive(rec) {
+        if (!gpu) return { ok: false, reason: "load the model to re-derive" };
+        if (/sampled/.test(rec.params.decode)) return { ok: false, reason: "sampled decode — only the κ-binding is verifiable, not re-derivation" };
+        try {
+          let seq = rec.ctxIds.concat(rec.turnIds); const start = seq.length;
+          gpu.reset();
+          seq = await gpu.generate(seq, rec.outIds.length, rec.params.repetitionPenalty);  // same prompt, same greedy params, same token budget
+          const got = await kappaTokens(seq.slice(start)), want = rec.body["prov:generated"]["holo:outputTokens"];
+          return { ok: got === want, got, want };
+        } finally { try { gpu.reset(); } catch {} }   // leave the live session to re-prefill cleanly next turn
+      }
+
+      function renderReceipt(rec, botEl, fromMemo) {
+        const el = document.createElement("div"); el.className = "receipt"; rec.el = el;
+        const c = rec.body["holo:conscience"] || {}, U = rec.body["prov:used"], G = rec.body["prov:generated"], p = rec.params;
+        const vClass = c.outcome === "block" ? "bad" : c.outcome === "caveat" ? "warn" : "";
+        const row = (lab, val, k) => `<div class="rrow"><div class="rlab">${lab}</div><div class="rval${k ? " k" : ""}">${eh(String(val))}</div></div>`;
+        const conNote = c.outcome === "unverified" ? "unverified" : (c.blocked && c.blocked.length) ? "blocks " + c.blocked.join(", ") : (c.caveats && c.caveats.length) ? "caveat · " + c.caveats.join(", ") + " (generated prose, not corroborated)" : "accept";
+        el.innerHTML =
+          `<div class="rhead"><span class="rdot ${vClass}"></span><span class="rt">Verifiable inference receipt ${fromMemo ? '<span class="memo">⚡ memo · O(1)</span>' : ""}<span class="rsub"> · re-derives to its address (Law L5)</span></span><span class="rk">${eh(shortK(rec.id))}</span><span class="rchev"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg></span></div>` +
+          `<div class="rbody">` +
+            row("receipt κ", rec.id, true) + row("model", U["holo:model"], true) + row("engine", U["holo:engine"], true) +
+            row("prompt κ", U["holo:prompt"], true) + row("context κ", U["holo:context"], true) + row("output κ", G["holo:outputTokens"], true) +
+            row("decode", `${p.decode} · ≤${p.maxTokens} tok · rep ${p.repetitionPenalty} · ${p.template}`, false) +
+            row("conscience", `P-court: ${conNote}`, false) +
+            `<div class="racts"><button class="rbtn go" data-a="integrity">Verify</button><button class="rbtn" data-a="rederive">Re-derive</button><button class="rbtn" data-a="copy">Copy receipt</button></div>` +
+            `<div class="rverdict" data-v></div>` +
+          `</div>`;
+        el.querySelector(".rhead").onclick = () => el.classList.toggle("open");
+        const vEl = el.querySelector("[data-v]");
+        el.querySelector('[data-a="integrity"]').onclick = async () => {
+          const r = await verifyIntegrity(rec);
+          vEl.className = "rverdict show " + (r.ok ? "ok" : "bad");
+          vEl.innerHTML = r.ok ? `<b>✓ Integrity verified.</b><small>did:holo re-computed from the receipt body — byte-identical. Tamper any field and this fails.</small>`
+                               : `<b>✗ Refused — address mismatch.</b><small>${eh(shortK(r.again))} ≠ ${eh(shortK(rec.id))}</small>`;
+        };
+        el.querySelector('[data-a="rederive"]').onclick = async (e) => {
+          const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = "Re-deriving…";
+          vEl.className = "rverdict show warn"; vEl.innerHTML = "Re-running this exact prompt on the same model, greedily…";
+          try {
+            const r = await reDerive(rec);
+            vEl.className = "rverdict show " + (r.ok ? "ok" : r.reason ? "warn" : "bad");
+            vEl.innerHTML = r.ok ? `<b>✓ Re-derived.</b> Reproduced κ(output) byte for byte.<small>${eh(shortK(r.want))} — proven, with no server and no trust (Law L5).</small>`
+                                 : r.reason ? `<b>○ ${eh(r.reason)}.</b>` : `<b>✗ Did not reproduce.</b><small>got ${eh(shortK(r.got))} ≠ ${eh(shortK(r.want))}</small>`;
+          } catch (err) { vEl.className = "rverdict show bad"; vEl.innerHTML = "re-derive error: " + eh(String(err)); }
+          finally { btn.disabled = false; btn.textContent = label; }
+        };
+        el.querySelector('[data-a="copy"]').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ id: rec.id, ...rec.body }, null, 2)); } catch {} };
+        botEl.after(el); scrollBottom();
+      }
+
+      // Called once a turn's generation (or memo replay) is done: seal + render + memoise.
+      async function afterTurn(fromMemo) {
+        const outIds = ids.slice(promptLen);
+        const rec = await sealReceipt({ promptText: turnPrompt, ctxIds: turnCtxIds, turnIds, outIds, fromMemo });
+        if (!fromMemo) { try { memo.set(await memoKey(), { outIds: outIds.slice(), text: rec.text }); } catch {} }
+        renderReceipt(rec, curBot, fromMemo);
+        const c = rec.body["holo:conscience"] || {};
+        const tail = c.outcome === "block" ? ' <span class="bad">· conscience: blocked</span>' : c.outcome === "caveat" ? ' <span style="color:#f5c451">· caveat</span>' : "";
+        setStatus(kappaChip(rec.id) + ' <span style="color:var(--faint)">· this answer, proven by content</span>' + tail);
+      }
+      async function replayMemo(entry) {
+        ids = turnCtxIds.concat(turnIds, entry.outIds); promptLen = turnCtxIds.length + turnIds.length;
+        try { if (gpu) gpu.reset(); } catch {}   // we skipped decode — drop the KV cache so the next live turn re-prefills cleanly
+        const resp = curBot.querySelector(".resp"), br = curBot.querySelector(".botrow");
+        resp.textContent = entry.text; if (br) br.remove(); botActions(curBot);
+        liveOut = entry.text; liveK = fingerprint(ids); refreshCode();
+        running = false; $("submit").disabled = false; $("teleport").disabled = ids.length === 0;
+        await afterTurn(true);
+      }
+
+      let ids = [], role = "writer", running = false, handedOff = false;  // ids = the whole running conversation (the mind)
+      let CAP = 80, promptLen = 0, BOS = 1, EOS = 2;
+      const chan = new BroadcastChannel("holo-q-mind");
+      // Instruction models (TinyLlama-1.1B) answer best with a simple Q/A frame +
+      // a MILD repetition penalty. (Its native <|user|>/<|assistant|> Zephyr markers
+      // aren't atomic vocab tokens here, so they don't trigger chat mode; the Q/A
+      // frame does, and gives correct answers — e.g. "Paris, France".)
+      const tokNoBos = (s) => { const r = JSON.parse(qvac_tokenize(s)).ids; return (r.length && r[0] === BOS) ? r.slice(1) : r; };
+      const isChat = () => !!(MODELS[curModel] && MODELS[curModel].chat);
+      const isQwen = () => !!(MODELS[curModel] && MODELS[curModel].qwen);
+      // Qwen2 uses ChatML (its <|im_*|> markers are atomic BPE tokens, handled by
+      // the tokenizer); TinyLlama uses a plain Q/A frame.
+      const chatIds = (p) => isQwen()
+        ? JSON.parse(qvac_tokenize(`<|im_start|>user\n${p}<|im_end|>\n<|im_start|>assistant\n`)).ids
+        : [BOS, ...tokNoBos("Question: " + p + "\nAnswer:")];
+
+      // message DOM (turns accumulate — the conversation shifts down, never clears)
+      const SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+      const SVG_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      const SVG_REGEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
+      // κ-chip: a content hash (blake3 fingerprint) with a copy button. Shown live in
+      // the status line while the model thinks — the mind's evolving content address.
+      const kappaChip = (full) => { const f = full || ""; const short = f.length > 30 ? f.slice(0, 30) + "…" : f; const axis = f.split(":")[0] || "κ"; return `<span class="kchip"><span class="kk">${eh(short)}</span><button class="kcopy" data-k="${eh(f)}" title="Copy full ${eh(axis)} hash">${SVG_COPY}</button></span>`; };
+      $("status").addEventListener("click", async (e) => { const b = e.target.closest(".kcopy"); if (!b) return; e.stopPropagation(); try { await navigator.clipboard.writeText(b.dataset.k); b.classList.add("ok"); b.innerHTML = SVG_OK; setTimeout(() => { b.classList.remove("ok"); b.innerHTML = SVG_COPY; }, 1200); } catch {} });
+      let curBot = null;
+      let genStats = { tokps: 0, ttft: 0, msExec: 0 };   // live inference speed for the system monitor (tok/s = steady decode rate; ttft = time to first token incl. prefill)
+      const scrollBottom = () => { const c = $("convo"); c.scrollTop = c.scrollHeight; };
+      const autosize = () => { const u = $("user"); u.style.height = "auto"; u.style.height = Math.min(u.scrollHeight, 150) + "px"; };
+      const clearEmpty = () => { const e = $("empty"); if (e) e.remove(); };
+      function elUser(text) {
+        clearEmpty();
+        const m = document.createElement("div"); m.className = "msg user";
+        const b = document.createElement("div"); b.className = "bubble"; b.textContent = text;
+        m.appendChild(b); $("convo").appendChild(m); scrollBottom();
+      }
+      function elBot() {
+        const m = document.createElement("div"); m.className = "msg bot";
+        m.innerHTML = '<div class="botrow"><span class="spin"></span></div><div class="resp"></div><div class="acts" hidden></div>';
+        $("convo").appendChild(m); scrollBottom(); return m;
+      }
+      function botActions(m) {
+        const a = m.querySelector(".acts"); a.hidden = false; a.innerHTML = "";
+        const mk = (title, svg, fn) => { const b = document.createElement("button"); b.className = "iact"; b.title = title; b.innerHTML = svg; b.onclick = () => fn(b); a.appendChild(b); return b; };
+        mk("Copy", SVG_COPY, async (b) => { try { await navigator.clipboard.writeText(m.querySelector(".resp").textContent); b.innerHTML = SVG_OK; setTimeout(() => (b.innerHTML = SVG_COPY), 1200); } catch {} });
+        if (m === curBot) mk("Regenerate", SVG_REGEN, () => regenerate(m));
+      }
+
+      async function think() {
+        running = true; $("submit").disabled = true; $("teleport").disabled = true;
+        const resp = curBot.querySelector(".resp"), botrow = curBot.querySelector(".botrow");
+        if (botrow) spinStart(botrow.querySelector(".spin"));
+        const rep = MODELS[curModel].rep ?? 1.3;
+        // TTFT = wall time from submit to the FIRST generated token (prefill + 1
+        // token); tok/s = the STEADY decode rate measured AFTER the first token, so
+        // the prefill cost doesn't get smeared into the throughput number.
+        const tStart = performance.now();
+        genStats.ttft = 0; let first = true, decodeStart = 0, decodeTok = 0;
+        while (running && !handedOff && ids.length < CAP) {
+          const prevLen = ids.length;
+          try { ids = await gpu.generate(ids, first ? 1 : 6, rep); }
+          catch (e) { setStatus("error: " + e); break; }
+          const dn = ids.length - prevLen;
+          if (dn > 0) {
+            genStats.msExec = gpu.timing ? gpu.timing.exec : genStats.msExec;
+            if (first) { genStats.ttft = performance.now() - tStart; decodeStart = performance.now(); first = false; }
+            else { decodeTok += dn; const dt = performance.now() - decodeStart; if (dt > 0) genStats.tokps = decodeTok / (dt / 1000); }
+            if (!$("sysmon").hidden) renderMonitor();
+          }
+          const di = ids.slice(promptLen);
+          let txt = "";
+          try { txt = clean(JSON.parse(qvac_continue(JSON.stringify(di), 0, 0, 0, di.length)).text || ""); } catch {}
+          resp.textContent = txt; scrollBottom();
+          setStatus('<span class="gen">generating</span> · ' + kappaChip(fingerprint(ids)));   // live mind κ (blake3) as it thinks
+          if (ids.length <= prevLen) break;            // EOS / no progress
+          await new Promise((r) => setTimeout(r, 25));
+        }
+        running = false; spin(false); $("submit").disabled = false;
+        if (botrow) botrow.remove();
+        botActions(curBot);
+        liveOut = resp.textContent; liveK = fingerprint(ids); refreshCode();
+        setStatus(kappaChip(liveK) + ' <span style="color:var(--faint)">· this mind, addressed by content</span>');
+        $("teleport").disabled = ids.length === 0;
+      }
+
+      // Each turn APPENDS to the conversation; `ids` is the whole running mind.
+      // Qwen multi-turn ChatML: …<|im_end|>\n<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n
+      async function run() {
+        if (running || !gpu) return;
+        const p = promptText(); if (!p) return;
+        $("user").value = ""; autosize();
+        handedOff = false; role = "writer"; setStatus("");
+        elUser(p);
+        turnPrompt = p; turnCtxIds = ids.slice();        // the mind BEFORE this turn (the receipt's context)
+        const noThink = (MODELS[curModel] && MODELS[curModel].qwen3) ? "<think>\n\n</think>\n\n" : ""; // Qwen3: disable the thinking block for fast direct answers
+        const turn = isQwen()
+          ? (ids.length ? "<|im_end|>\n" : "") + `<|im_start|>user\n${p}<|im_end|>\n<|im_start|>assistant\n` + noThink
+          : "Question: " + p + "\nAnswer:";
+        let tk; try { tk = JSON.parse(qvac_tokenize(turn)).ids || []; } catch (e) { setStatus("tokenize error: " + e); return; }
+        turnIds = tk.slice();
+        ids = ids.concat(tk); promptLen = ids.length;
+        curBot = elBot();
+        // κ-memo: identical (context ⊕ prompt ⊕ model ⊕ params) → replay the cached answer in O(1), no decode (the hologram graph-memo, at the app layer)
+        try { const key = await memoKey(); if (memo.has(key)) { await replayMemo(memo.get(key)); return; } } catch {}
+        await think();
+        await afterTurn(false);
+      }
+      async function regenerate(m) {
+        if (running || m !== curBot) return;
+        const nx = m.nextElementSibling; if (nx && nx.classList.contains("receipt")) nx.remove();   // drop the stale receipt
+        ids = ids.slice(0, promptLen);                 // roll back to the last prompt
+        m.querySelector(".acts").hidden = true; m.querySelector(".resp").textContent = "";
+        if (!m.querySelector(".botrow")) { const br = document.createElement("div"); br.className = "botrow"; br.innerHTML = '<span class="spin"></span>'; m.insertBefore(br, m.querySelector(".resp")); }
+        await think();
+        await afterTurn(false);
+      }
+      function newChat() {
+        running = false; handedOff = false; ids = []; promptLen = 0; curBot = null;
+        $("convo").innerHTML = '<div class="empty" id="empty"><div class="eh">A mind that runs in your tab — and proves it</div><div class="es">No server ever sees your prompt. The model is a verified κ-disk on the substrate; every answer carries a re-derivable inference receipt (Law L5).</div></div>';
+        $("user").value = ""; autosize(); $("teleport").disabled = true;
+        liveOut = ""; liveK = ""; refreshCode(); setStatus(""); $("user").focus();
+      }
+      $("submit").onclick = run;
+      $("newchat").onclick = newChat;
+      $("modelbtn").onclick = async (e) => { e.stopPropagation(); const mm = $("modelmenu"); if (mm.hidden) { await refreshCached(); renderModelMenu(); } mm.hidden = !mm.hidden; };
+      $("modelmenu").onclick = (e) => e.stopPropagation();
+      $("user").addEventListener("input", () => { autosize(); refreshCode(); });
+      $("user").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(); } });
+
+      // the mind IS its tokens → pack them into a link anyone can open
+      const b64urlFromIds = (a) => { const b = idBytes(a); let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+      const idsFromB64url = (b) => { let s = b.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return Array.from(new Uint32Array(u.buffer)); };
+      const SHARE_DEF = { title: "A living AI mind · Holo Q", desc: "Open this link to continue the exact same AI mind — no server ever saw it, verified genuine by its κ-hash." };
+      const shareMeta = { title: SHARE_DEF.title, desc: SHARE_DEF.desc };
+      const mindUrl = () => {
+        let u = location.origin + location.pathname + "#m=" + b64urlFromIds(ids) + "&k=" + encodeURIComponent(fingerprint(ids));
+        if (shareMeta.title && shareMeta.title !== SHARE_DEF.title) u += "&t=" + encodeURIComponent(shareMeta.title);
+        if (shareMeta.desc && shareMeta.desc !== SHARE_DEF.desc) u += "&d=" + encodeURIComponent(shareMeta.desc);
+        return u;
+      };
+      function parseShareHash() {
+        const h = location.hash.replace(/^#/, ""); if (!h) return null;
+        const p = new URLSearchParams(h); const m = p.get("m"); if (!m) return null;
+        try { const got = idsFromB64url(m); if (!got.length) return null; return { type: "mind", ids: got, kappa: p.get("k") || fingerprint(got), text: "", title: p.get("t") || "", desc: p.get("d") || "" }; }
+        catch { return null; }
+      }
+      // editable Open Graph metadata, reflected live into the page's meta tags
+      function syncOgMeta() {
+        const t = shareMeta.title || SHARE_DEF.title, d = shareMeta.desc || SHARE_DEF.desc, set = (s, v) => { const e = document.querySelector(s); if (e) e.content = v; };
+        set('meta[property="og:title"]', t); set('meta[name="twitter:title"]', t);
+        set('meta[property="og:description"]', d); set('meta[name="twitter:description"]', d); set('meta[name="description"]', d);
+      }
+      function updateSheetPreview() {
+        shareMeta.title = $("sh-title").value.trim() || SHARE_DEF.title;
+        shareMeta.desc = $("sh-desc").value.trim() || SHARE_DEF.desc;
+        $("og-title-p").textContent = shareMeta.title;
+        $("og-desc-p").textContent = shareMeta.desc;
+        $("og-url").textContent = (location.host + location.pathname).toLowerCase();
+        $("og-k").textContent = fingerprint(ids).slice(0, 30) + "…";
+        $("sh-count").textContent = $("sh-desc").value.length + " / 200";
+        syncOgMeta();
+      }
+      function openShareSheet() {
+        if ($("teleport").disabled) return;
+        $("sh-title").value = shareMeta.title === SHARE_DEF.title ? "" : shareMeta.title;
+        $("sh-desc").value = shareMeta.desc === SHARE_DEF.desc ? "" : shareMeta.desc;
+        $("sh-copytxt").textContent = "Copy link";
+        updateSheetPreview();
+        $("shroud").hidden = false;
+        void $("shroud").offsetWidth; // commit opacity:0 so the transition runs (rAF-free, robust)
+        $("shroud").classList.add("in");
+        setTimeout(() => $("sh-title").focus(), 70);
+      }
+      function closeShareSheet() { $("shroud").classList.remove("in"); setTimeout(() => { $("shroud").hidden = true; }, 180); }
+      const lastBotText = () => { const r = $("convo").querySelectorAll(".msg.bot .resp"); return r.length ? r[r.length - 1].textContent : ""; };
+      async function doShare() {
+        const k = fingerprint(ids), url = mindUrl();
+        chan.postMessage({ type: "mind", ids: ids.slice(), kappa: k, text: lastBotText(), title: shareMeta.title, desc: shareMeta.desc }); // instant on this machine
+        const data = { title: shareMeta.title || SHARE_DEF.title, text: shareMeta.desc || SHARE_DEF.desc, url };
+        try {
+          if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+            await navigator.share(data);
+            closeShareSheet(); setRole("", "shared");
+            setStatus('Shared as ' + kappaChip(k) + ' <span style="color:var(--faint)">— whoever opens the link gets this exact mind</span>');
+            return;
+          }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(url); closeShareSheet(); setRole("", "link copied"); setStatus('<span class="ok">Link copied</span> · ' + kappaChip(k) + ' <span style="color:var(--faint)">— this exact mind</span>'); }
+        catch { closeShareSheet(); setStatus("Copy this link to share the mind: " + url); }
+      }
+      async function copyShareLink() {
+        try { await navigator.clipboard.writeText(mindUrl()); $("sh-copytxt").textContent = "Copied ✓"; setTimeout(() => ($("sh-copytxt").textContent = "Copy link"), 1400); }
+        catch { setStatus("Copy this link: " + mindUrl()); }
+      }
+      $("teleport").onclick = openShareSheet;
+      $("sheetx").onclick = closeShareSheet;
+      $("shroud").addEventListener("click", (e) => { if (e.target === $("shroud")) closeShareSheet(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("shroud").hidden) closeShareSheet(); });
+      $("sh-title").addEventListener("input", updateSheetPreview);
+      $("sh-desc").addEventListener("input", updateSheetPreview);
+      $("sh-share").onclick = doShare;
+      $("sh-copy").onclick = copyShareLink;
+      async function receiveMind(msg) {
+        running = false; handedOff = false; spin(false);
+        const genuine = fingerprint(msg.ids) === msg.kappa;
+        newChat(); ids = msg.ids.slice();
+        if (msg.title) { shareMeta.title = msg.title; document.title = msg.title; }
+        if (msg.desc) shareMeta.desc = msg.desc;
+        if (msg.title || msg.desc) syncOgMeta();
+        let txt = msg.text;
+        if (!txt) { try { txt = JSON.parse(qvac_continue(JSON.stringify(ids), 0, 0, 0, ids.length)).text || ""; } catch {} }
+        clearEmpty();
+        curBot = elBot();
+        curBot.querySelector(".resp").textContent = clean(txt);
+        curBot.querySelector(".botrow").remove();
+        botActions(curBot);
+        liveOut = clean(txt); liveK = fingerprint(ids); refreshCode();
+        $("teleport").disabled = !genuine;
+        setStatus(genuine
+          ? '<span class="ok">✓ Verified genuine</span> — re-derived κ, it matches. The same mind, continued here — no server ever saw it.'
+          : '<span class="bad">⚠ fingerprint mismatch — refused (forged mind)</span>');
+      }
+      chan.onmessage = (e) => {
+        const d = e.data || {};
+        if (d.type === "mind") receiveMind(d);
+      };
+
+      // ── model catalog ──  (https://ollama.com/library/qwen3)
+      // Only models that have been tested + fit the browser are enabled; the rest
+      // are shown for the full picture but disabled (untested, or beyond the wasm
+      // memory ceiling). Sizes are the Q4 download.
+      const MODELS = [
+        { fam: "Qwen3", name: "Qwen3-0.6B", size: "0.4 GB", disabled: true, note: "untested" },
+        { fam: "Qwen3", name: "Qwen3-1.7B", url: "./qwen3-1.7b-q4_0.gguf", size: "1.0 GB", fmt: "Q4", cap: 900, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, qwen3: true, rep: 1.05, stream: "opfs" },
+        { fam: "Qwen3", name: "Qwen3-4B", size: "2.4 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen3", name: "Qwen3-8B", size: "4.9 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen3", name: "Qwen3-14B", size: "8.5 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen3", name: "Qwen3-30B-A3B", size: "18 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen3", name: "Qwen3-32B", size: "19 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen3", name: "Qwen3-235B-A22B", size: "142 GB", disabled: true, note: "too large for browser" },
+        { fam: "Qwen2.5", name: "Qwen2.5-14B", url: "./qwen2.5-14b-instruct-q4_0.gguf", size: "8.5 GB", fmt: "Q4", cap: 320, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, stream: "layer", diskIngest: true, note: "streamed off disk (RAM-cached)" },
+        { fam: "Qwen2.5", name: "Qwen2.5-14B · served", framesUrl: "./qwen2.5-14b.qvf", size: "8.5 GB", fmt: "Q4", cap: 256, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, remote: true, note: "out-of-core (served disk, RAM-flat)" },
+        { fam: "Qwen2.5", name: "Qwen2.5-1.5B", url: "./qwen2.5-1.5b-instruct-q4_0.gguf", size: "1.0 GB", fmt: "Q4", cap: 900, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05 },
+        { fam: "Qwen2.5", name: "Qwen2.5-1.5B · served", framesUrl: "./qwen2.5-1.5b.qvf", size: "1.0 GB", fmt: "Q4", cap: 320, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, remote: true, note: "out-of-core (served disk)" },
+        { fam: "OLMoE", name: "OLMoE-1B-7B · served (MoE)", framesUrl: "./olmoe-1b-7b.qvf", size: "7B/1B", fmt: "Q4", cap: 320, gpu: true, q4: true, gpuOnly: true, chat: true, rep: 1.1, remote: true, note: "MoE: 8/64 experts streamed/token" },
+        { fam: "Qwen3", name: "Qwen3-30B-A3B · served (MoE)", framesUrl: "./qwen3-30b-a3b.qvf", size: "30B/3B", fmt: "Q4", cap: 256, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, qwen3: true, rep: 1.05, remote: true, note: "MoE: 8/128 experts/token — streamed off disk" },
+        { fam: "Qwen3", name: "Qwen3-30B-A3B · κ-disk (hologram)", kdiskUrl: "./qwen3-30b-a3b.kdisk.json", dataUrl: "./qwen3-30b-a3b.qvf", kdiskSources: ["http://127.0.0.1:8093","http://127.0.0.1:8094","http://127.0.0.1:8096"], size: "30B/3B", fmt: "Q4", cap: 256, gpu: true, q4: true, gpuOnly: true, chat: true, qwen: true, qwen3: true, rep: 1.05, kdisk: true, note: "multi-source κ-disk, verified by re-derivation" },
+        { fam: "Qwen2.5", name: "Qwen2.5-0.5B", url: "./qwen2.5-0.5b-instruct-q8_0.gguf", size: "640 MB", fmt: "Q8", cap: 900, gpu: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05 },
+      ];
+      // default to the SMALLEST usable model — lowest latency, fastest first answer (the picker offers the rest, up to the 30B κ-disk).
+      const _sizeGb = (s) => { const n = parseFloat(s) || 0; return /mb/i.test(s) ? n / 1024 : n; };
+      let curModel = (MODELS.map((m, i) => i).filter((i) => !MODELS[i].disabled).sort((a, b) => _sizeGb(MODELS[a].size) - _sizeGb(MODELS[b].size))[0]) ?? 0;
+
+      // ── model manager: predefined models cached in the browser (Cache API) ──
+      // "Get" downloads + stores a model; "Delete" frees that storage. Loading uses
+      // the cached copy (instant) or downloads on demand.
+      const MCACHE = "holo-q-models";
+      let cachedUrls = new Set();
+      const absUrl = (u) => new URL(u, location.href).href;
+      async function refreshCached() {
+        try { const c = await caches.open(MCACHE); cachedUrls = new Set((await c.keys()).map((r) => r.url)); }
+        catch { cachedUrls = new Set(); }
+      }
+      const isCached = (m) => !!m.url && cachedUrls.has(absUrl(m.url));
+      async function downloadBytes(i, onProg) {            // stream a model's bytes (no caching)
+        const m = MODELS[i];
+        const res = await fetch(m.url); if (!res.ok) throw new Error("HTTP " + res.status);
+        const total = +res.headers.get("content-length") || 0;
+        const reader = res.body.getReader();
+        let bytes = total ? new Uint8Array(total) : null, chunks = total ? null : [], recv = 0;
+        for (;;) { const { done, value } = await reader.read(); if (done) break; if (bytes) bytes.set(value, recv); else chunks.push(value); recv += value.length; if (onProg) onProg(recv, total); }
+        if (!bytes) { bytes = new Uint8Array(recv); let o = 0; for (const c of chunks) { bytes.set(c, o); o += c.length; } }
+        return bytes;
+      }
+      async function deleteCache(i) {
+        try { const c = await caches.open(MCACHE); await c.delete(MODELS[i].url); } catch {}
+        await refreshCached(); renderModelMenu();
+      }
+      async function modelBytes(i) {                       // load path: cached → instant, else fetch (NOT auto-cached, to avoid a 1 GB spike mid-load — use "Get" to cache)
+        const m = MODELS[i];
+        try { const c = await caches.open(MCACHE); const hit = await c.match(m.url); if (hit) return new Uint8Array(await hit.arrayBuffer()); } catch {}
+        setStatus(`Downloading ${m.name} (${m.size})…`);
+        const res = await fetch(m.url); if (!res.ok) { setStatus("download failed: HTTP " + res.status); return null; }
+        return new Uint8Array(await res.arrayBuffer());
+      }
+      const TRASH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+      function renderModelMenu() {
+        const menu = $("modelmenu"); if (!menu) return; menu.innerHTML = "";
+        const sizeGb = (s) => { const n = parseFloat(s) || 0; return /mb/i.test(s) ? n / 1024 : n; };
+        const order = MODELS.map((_, i) => i).sort((a, b) => sizeGb(MODELS[a].size) - sizeGb(MODELS[b].size));
+        order.forEach((i) => {
+          const m = MODELS[i];
+          const cached = isCached(m), active = i === curModel && !!gpu;
+          const row = document.createElement("div"); row.className = "mrow" + (active ? " active" : "") + (m.disabled ? " disabled" : "");
+          row.innerHTML = `<div class="minfo"><div class="mn">${m.name}</div><div class="md">${m.size}${m.disabled ? " · " + m.note : active ? " · active" : cached ? " · ready" : ""}</div><div class="prog" hidden><i></i></div></div><div class="mact"></div>`;
+          const info = row.querySelector(".minfo"), act = row.querySelector(".mact");
+          if (m.disabled) {
+            // shown for completeness; not selectable
+          } else {
+            info.style.cursor = "pointer";                 // clicking the name loads it (downloads on demand)
+            if (!active) info.onclick = () => { menu.hidden = true; selectModel(i); };
+            if (m.remote || m.kdisk) {
+              // served-disk / κ-disk: no browser download/cache; click the name to run.
+              const tag = document.createElement("span"); tag.className = "md"; tag.style.cssText = "font-size: var(--holo-text-sm, 1rem);color:var(--faint)"; tag.textContent = m.kdisk ? "κ-disk" : "stream";
+              act.appendChild(tag);
+            } else if (cached) {
+              const del = document.createElement("button"); del.className = "mdel"; del.title = "Delete · free space"; del.innerHTML = TRASH;
+              del.onclick = (e) => { e.stopPropagation(); deleteCache(i); };
+              act.appendChild(del);
+            } else {
+              const get = document.createElement("button"); get.className = "mget"; get.title = "Download + keep for instant reload"; get.textContent = "Get";
+              get.onclick = async (e) => { e.stopPropagation(); await getModelUI(i, row); };
+              act.appendChild(get);
+            }
+          }
+          menu.appendChild(row);
+        });
+        // load-direct: a pre-compiled 2-bit κ-object by URL (compile2bit.mjs output → serverless, verified)
+        const kr = document.createElement("div"); kr.className = "mrow";
+        kr.innerHTML = `<div class="minfo" style="width:100%"><div class="mn">Load 2-bit κ-object…</div><div class="md">paste a compiled κ-object dir URL · loads direct, no re-quant</div><div style="display:flex;gap:6px;margin-top:7px"><input id="kappaurl" placeholder="https://…/model.2bit" spellcheck="false" style="flex:1;min-width:0;background:#0e1112;border:1px solid var(--border);border-radius:8px;color:var(--fg,#eee);padding:6px 8px;font:inherit;font-size:.92em"><button id="kappago" style="background:var(--accent,#39a17a);border:0;border-radius:8px;color:#000;font:inherit;font-weight:600;padding:6px 13px;cursor:pointer">Load</button></div></div>`;
+        menu.appendChild(kr);
+        const go = async () => { const u = (kr.querySelector("#kappaurl").value || "").trim(); if (!u) return; menu.hidden = true; if (await loadKappa(u)) { newChat(); } renderModelMenu(); };
+        kr.querySelector("#kappago").onclick = (e) => { e.stopPropagation(); go(); };
+        kr.querySelector("#kappaurl").onclick = (e) => e.stopPropagation();
+        kr.querySelector("#kappaurl").onkeydown = (e) => { if (e.key === "Enter") { e.stopPropagation(); go(); } };
+      }
+      async function getModelUI(i, row) {
+        const m = MODELS[i], prog = row.querySelector(".prog"), bar = prog.querySelector("i"), md = row.querySelector(".md");
+        row.querySelector(".mact").innerHTML = ""; prog.hidden = false; md.textContent = m.size + " · downloading…";
+        // Stream the file into the Cache natively — `cache.put(url, fetch(url))`
+        // pipes the response straight to disk (no 8.5 GB array, and avoids Chrome's
+        // "can't put a JS-built stream" error). Progress comes from polling the
+        // storage estimate as the cache grows on disk.
+        try {
+          const head = await fetch(m.url, { method: "HEAD" });
+          const total = +head.headers.get("content-length") || 0;
+          const base = (await navigator.storage.estimate()).usage || 0;
+          let timer = setInterval(async () => {
+            try { const u = ((await navigator.storage.estimate()).usage || 0) - base; const pct = total ? Math.min(99, (u / total) * 100) : 0; bar.style.width = pct.toFixed(1) + "%"; md.textContent = `${(u / 1073741824).toFixed(2)} / ${(total / 1073741824).toFixed(2)} GB`; } catch {}
+          }, 500);
+          const c = await caches.open(MCACHE);
+          try { await c.put(m.url, await fetch(m.url)); }
+          finally { clearInterval(timer); }
+          bar.style.width = "100%";
+          await refreshCached(); renderModelMenu();
+        } catch (e) {
+          const quota = e && (e.name === "QuotaExceededError" || /quota|space/i.test(String(e)));
+          md.textContent = quota ? "⚠ not enough browser storage (8.5 GB) — use the name to stream it instead" : ("download failed: " + (e.message || e));
+          setTimeout(renderModelMenu, 4000);
+        }
+      }
+      async function selectModel(i) { if (i === curModel && gpu) return; if (await loadModel(i)) { await setModelKappa(MODELS[i]); newChat(); } renderModelMenu(); }
+      function unloadModel() {                              // "End" the active model → free its GPU memory
+        if (gpu) { try { gpu.destroy(); } catch {} gpu = null; }
+        ids = []; promptLen = 0; curBot = null; running = false;
+        $("modelmini").textContent = "· unloaded";
+        $("submit").disabled = true;
+        $("convo").innerHTML = '<div class="empty" id="empty"><div class="eh">Model unloaded · GPU freed</div><div class="es">Pick a model from the menu above to load it again.</div></div>';
+        renderModelMenu(); if (!$("sysmon").hidden) renderMonitor();
+      }
+      async function loadModel(i) {
+        const m = MODELS[i]; curModel = i; running = false; handedOff = false;
+        $("modelname").textContent = m.name; $("modelmini").textContent = "· loading…";
+        const bigNote = " — ~1 GB, one-time download…";
+        setStatus(`Loading ${m.name}${bigNote}`);
+        try {
+          if (m.gpuOnly && !navigator.gpu) { setStatus("This model needs WebGPU (not available here)."); return false; }
+          if (m.kdisk) return await loadModelKDisk(i);      // hologram: load through a content-addressed κ-disk, every sector verified by re-derivation
+          if (m.remote) return await loadModelRemote(i);    // out-of-core: stream a pre-built .qvf from the server per token (bound by disk, not RAM)
+          if (m.diskIngest) return await loadModelDisk(i);  // very large model: stream weights off disk, never through wasm
+          let gguf = await modelBytes(i);          // from browser cache, or fetched from the server
+          if (!gguf) { setStatus("could not load model"); return false; }
+          const bytes = gguf.length;
+          // GPU-only big models skip the CPU model build (the OOM source); others keep it.
+          const lr = JSON.parse(m.gpuOnly ? qvac_load_gpu(gguf) : qvac_load_model(gguf));
+          loadInfo = lr; gpuManifest = null;   // surface the real values in the code panel
+          gguf = null;   // free the JS file copy (wasm has its own) before the GPU export
+          if (lr.error) { setStatus("model error: " + lr.error); return false; }
+          BOS = lr.bos ?? 1; EOS = lr.eos ?? 2;
+          CAP = m.cap;
+          const mb = (bytes / 1048576).toFixed(2);
+          // build the WebGPU engine (weights resident on GPU) — falls back to CPU
+          gpu = null;
+          if (navigator.gpu && m.gpu) {   // GPU wins on the larger model; tiny ones are faster on CPU
+            try {
+              setStatus(`Uploading ${m.name} to the GPU…`);
+              const bits = m.q4 ? 4 : 8;
+              // streaming export: hand the manifest + a per-tensor fetcher; the full
+              // converted blob never exists in wasm (fits 1.7B+), then free the GGUF.
+              const manifest = JSON.parse(qvac_gpu_manifest(bits));
+              manifest.twoBit = !!window.__twoBit;   // native-2-bit path (ADR-0054): resident-dense, on-GPU 2-bit + runtime Hadamard
+              gpuManifest = manifest;          // real dims, shown in the code panel
+              const __qp = new URLSearchParams(location.search).get("stream"); // test lever: ?stream=resident|layer|frame|opfs
+              const __qmode = __qp === null ? undefined : (__qp === "resident" || __qp === "false" ? false : __qp);
+              const stream = __qmode ?? window.__stream ?? m.stream ?? false;   // false | "layer" | "frame" — store-as-memory granularity
+              // Atlas/E₈ compile-time fit: an optional weight hook can requantize each tensor (e.g. onto
+              // the E₈ lattice) before GPU upload, so the model runs "fitted to the atlas" with no kernel change.
+              const __ft = (name) => { const raw = qvac_gpu_tensor(name, bits); return window.__weightHook ? window.__weightHook(name, raw, bits, manifest) : raw; };
+              gpu = await createQvacGPU(manifest, __ft, Math.max(96, m.cap + 8), lr.eos ?? 2, stream);
+              window.__gpu = gpu;   // expose the engine handle (calibration / probes)
+              qvac_gpu_free();
+            } catch (e) { gpu = null; if (m.gpuOnly) { setStatus("GPU upload failed: " + e); return false; } }
+          }
+          $("modelmini").textContent = `· ${mb} MB · ${gpu ? m.fmt + " · ⚡ GPU" : m.fmt}`;
+          $("submit").disabled = false;
+          refreshCode(); setStatus(""); return true;
+        } catch (e) { setStatus("could not load model: " + e); return false; }
+      }
+
+      // Very-large-model path: the GGUF never enters wasm (it would blow the wasm32
+      // ~4 GB ceiling). We read only the HEADER into wasm (for the tokenizer +
+      // manifest), then stream each tensor straight off disk (HTTP Range), convert
+      // it in JS (qvac-ingest.mjs, byte-identical to the wasm converter), and write
+      // the engine's packed frames to OPFS. Inference then pages frames off disk.
+      async function loadModelDisk(i) {
+        const m = MODELS[i];
+        try {
+          const bits = m.q4 ? 4 : 8;
+          const ing = await import("./qvac-ingest.mjs");
+          // Prefer the cached copy if the user pressed "Get" (read ranges out of the
+          // cached Blob — lazy, off disk, no network); otherwise HTTP Range the server.
+          let read = ing.rangeReader();
+          try {
+            const cachedResp = await (await caches.open(MCACHE)).match(m.url);
+            if (cachedResp) { const blob = await cachedResp.blob(); read = async (_u, start, len) => new Uint8Array(await blob.slice(start, start + len).arrayBuffer()); }
+          } catch {}
+          setStatus(`Reading ${m.name} header…`);
+          const hdr = await ing.readHeader(m.url, read);
+          // header-only GGUF → wasm: builds the BPE tokenizer + lets us read the manifest
+          const lr = JSON.parse(qvac_load_gpu(hdr.headerBytes));
+          loadInfo = lr;
+          if (lr.error) { setStatus("model error: " + lr.error); return false; }
+          BOS = lr.bos ?? 1; EOS = lr.eos ?? 2; CAP = m.cap;
+          const manifest = JSON.parse(qvac_gpu_manifest(bits));
+          gpuManifest = manifest;
+          qvac_gpu_free();                 // drop the header GGUF; BPE + vocab persist for tokenize/detok
+          const fetchTensor = ing.makeDiskFetcher({ url: m.url, readRange: read, dataOffset: hdr.dataOffset, tensors: hdr.tensors, manifest, bits });
+          // "layer" = converted weights cached in RAM (off-heap ArrayBuffers, ~model
+          // size), one layer paged to GPU per token — no OPFS, so no storage-quota
+          // wall. "opfs" = frames cached on disk (quota-bound). Default layer.
+          const mode = m.stream || "layer";
+          setStatus(`Preparing ${m.name} (one-time, streamed off disk)…`);
+          const onProgress = (done, total) => { const pct = total ? Math.round((done / total) * 100) : 0; $("modelmini").textContent = `· streaming ${pct}% (${done}/${total} layers)`; setStatus(`Preparing ${m.name} — ${pct}% (${done}/${total} layers, streamed off disk)…`); };
+          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2, mode, onProgress);
+          $("modelmini").textContent = `· ${m.size} · ${m.fmt} · ⚡ GPU · streaming`;
+          $("submit").disabled = false;
+          refreshCode(); setStatus(""); return true;
+        } catch (e) { setStatus("could not load model: " + e); gpu = null; return false; }
+      }
+
+      // LOAD-DIRECT: a pre-compiled 2-bit κ-object (compile2bit.mjs output). Weights arrive ALREADY 2-bit
+      // (no re-quant at load); the tokenizer comes from the source GGUF's header only (qvac_load_gpu).
+      async function loadKappa(baseUrl) {
+        try {
+          setStatus("Loading κ-object manifest…");
+          const ld = await import("./holo-load2bit.mjs");
+          const { manifest, fetchTensor, info } = await ld.loadKappaObject(baseUrl.replace(/\/+$/, ""));
+          const ing = await import("./qvac-ingest.mjs");
+          setStatus("Building tokenizer (source header, no full download)…");
+          const hdr = await ing.readHeader(info.source, ing.rangeReader());
+          const lr = JSON.parse(qvac_load_gpu(hdr.headerBytes));   // header-only → BPE tokenizer + bos/eos
+          if (lr.error) { setStatus("tokenizer error: " + lr.error); return false; }
+          loadInfo = lr; BOS = lr.bos ?? 1; EOS = lr.eos ?? 2;
+          qvac_gpu_free();                                          // drop the header GGUF; tokenizer persists
+          const isQwen = /qwen/i.test(info.source || info.model || "");
+          const m = { name: (info.model || "model") + " · 2-bit κ", url: baseUrl, fam: isQwen ? "Qwen2.5" : "Llama", size: "2-bit κ-object", fmt: "2-bit", cap: 900, gpu: true, gpuOnly: true, chat: true, qwen: isQwen, rep: 1.05, kappa: true };
+          MODELS.push(m); curModel = MODELS.length - 1; CAP = m.cap; gpuManifest = manifest;
+          curModelDesc = { name: m.name, size: m.size, fmt: m.fmt, family: m.fam };           // receipts: the κ-object ROOT is the model's content address
+          curModelKappa = "did:holo:sha256:" + (info.root || "").replace(/^sha256:/, "");
+          $("modelname").textContent = m.name;
+          setStatus(`Building engine from κ-object (${info.mode}, ${info.incoherent ? "incoherent" : "LDLQ"}, no requant)…`);
+          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2);
+          window.__gpu = gpu;
+          $("modelmini").textContent = `· ${(gpu.gpuBytes / 1e6).toFixed(0)}MB · 2-bit · ⚡ resident · root ${info.root.slice(7, 19)}…`;
+          $("submit").disabled = false; refreshCode(); setStatus("");
+          return true;
+        } catch (e) { setStatus("κ-object load failed: " + e); gpu = null; return false; }
+      }
+      window.__loadKappa = loadKappa;
+
+      // Out-of-core: stream a PRE-BUILT .qvf frames file from the server, one layer
+      // per token via HTTP Range. Nothing but the working set is ever in RAM/VRAM,
+      // and the .qvf isn't in browser storage — so model size is bound by the
+      // server's disk (→ the substrate), not RAM or the OPFS quota. No conversion
+      // at load time (the Node converter did it once).
+      async function loadModelRemote(i) {
+        const m = MODELS[i];
+        try {
+          const bits = m.q4 ? 4 : 8;
+          setStatus(`Loading ${m.name} index…`);
+          const index = await (await fetch(m.framesUrl + ".json")).json();
+          const url = m.framesUrl;
+          const rr = async (off, len) => { const r = await fetch(url, { headers: { Range: `bytes=${off}-${off + len - 1}` } }); if (!r.ok && r.status !== 206) throw new Error("HTTP " + r.status); return new Uint8Array(await r.arrayBuffer()); };
+          // tokenizer: the GGUF header is bundled at the front of the .qvf
+          const header = await rr(index.headerOff, index.headerLen);
+          const lr = JSON.parse(qvac_load_gpu(header));
+          loadInfo = lr;
+          if (lr.error) { setStatus("model error: " + lr.error); return false; }
+          BOS = lr.bos ?? 1; EOS = lr.eos ?? 2; CAP = m.cap;
+          const manifest = index.manifest; gpuManifest = manifest;
+          qvac_gpu_free();
+          // singles (embed, lm_head, norms, biases) read by name from the .qvf index
+          const fetchTensor = async (name) => { const s = index.singles[name]; return s ? await rr(s.off, s.len) : new Uint8Array(0); };
+          // per-layer packed frames (attention); and for MoE, individual expert
+          // frames addressed by (layer, expert, role) — only the active ones are read.
+          const frameStore = {
+            ready: true,
+            read: (off, len) => rr(index.layersOff + off, len),
+            readExpert: (l, e, role) => { const ri = { gate: 0, up: 1, down: 2 }[role]; const off = index.expertsOff + ((l * index.nExperts + e) * 3 + ri) * index.expertBytes; return rr(off, index.expertBytes); },
+          };
+          const onProgress = (done, total) => { const pct = total ? Math.round((done / total) * 100) : 0; $("modelmini").textContent = `· remote ${pct}%`; setStatus(`Preparing ${m.name} — ${pct}% (served off disk)…`); };
+          setStatus(`Preparing ${m.name} (served off disk)…`);
+          // cacheBudget: bytes of layer frames to keep warm in RAM. Default caches
+          // the whole model up to a 12 GB cap → warm decode runs at the GPU floor
+          // (no re-streaming); a bigger-than-cap model streams the tail (RAM capped).
+          // window.__cacheGB overrides (0 = pure stream / RAM-flat).
+          const layersBytes = (index.packStride || 0) * (index.n_layers || 0)
+            + (manifest.moe ? (index.nExperts * 3 * index.expertBytes * index.n_layers) : 0); // MoE: include experts so they stay warm
+          const cacheBudget = window.__cacheGB != null ? window.__cacheGB * 1073741824 : Math.min(layersBytes, 12 * 1073741824);
+          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2, "remote", onProgress, frameStore, cacheBudget);
+          $("modelmini").textContent = `· ${m.size} · ${m.fmt} · ⚡ GPU · remote stream`;
+          $("submit").disabled = false;
+          refreshCode(); setStatus(""); return true;
+        } catch (e) { setStatus("could not load model: " + e); gpu = null; return false; }
+      }
+
+      // HOLOGRAM: load the model through a content-addressed κ-DISK. The weights are
+      // κ-addressed sectors in the substrate (KappaStore = the served .qvf addressed
+      // by sector κ); every sector read is VERIFIED by re-derivation (sha256==κ) and
+      // content-cached (Law L3). The model is one teleportable image_kappa; the peer
+      // realizes the matmuls on its GPU. Honors the holospaces laws — no parallel
+      // storage, store-is-memory, verify-by-re-derivation, peer-realizes.
+      async function loadModelKDisk(i) {
+        const m = MODELS[i];
+        try {
+          const bits = m.q4 ? 4 : 8;
+          setStatus(`Resolving ${m.name} κ-disk…`);
+          const index = await (await fetch(m.kdiskUrl)).json();
+          const { makeKDisk } = await import("./qvac-kdisk.mjs");
+          // Multi-source: pull verified sectors from several origins in parallel
+          // (aggregate bandwidth + failover). window.__kdiskSources overrides.
+          const bases = window.__kdiskSources || m.kdiskSources || [location.origin];
+          const sources = bases.map((b) => b.replace(/\/$/, "") + "/" + (index.dataFile || (m.dataUrl || "").replace(/^\.\//, "")));
+          const kd = makeKDisk({ index, sources });
+          window.__kd = kd;                                  // expose stats (kd.stats(), kd.imageKappa)
+          const iv = await kd.verifyImage();                 // the disk index re-derives to image_kappa
+          console.log(`κ-disk ${index.imageKappa} — index verifies: ${iv.ok}; ${index.sectorCount} sectors × ${index.sectorSize}B`);
+          if (!iv.ok) { setStatus("κ-disk image_kappa mismatch — refusing to load"); return false; }
+          const rr = kd.rr, qvf = index.qvf;
+          const header = await rr(qvf.headerOff, qvf.headerLen);   // tokenizer header, read+verified through the κ-disk
+          const lr = JSON.parse(qvac_load_gpu(header));
+          loadInfo = lr; if (lr.error) { setStatus("model error: " + lr.error); return false; }
+          BOS = lr.bos ?? 1; EOS = lr.eos ?? 2; CAP = m.cap;
+          const manifest = qvf.manifest; gpuManifest = manifest;
+          qvac_gpu_free();
+          const fetchTensor = async (name) => { const s = qvf.singles[name]; return s ? await rr(s.off, s.len) : new Uint8Array(0); };
+          const frameStore = {
+            ready: true,
+            read: (off, len) => rr(qvf.layersOff + off, len),
+            // An expert's gate/up/down are contiguous → read all 3 in ONE coalesced
+            // rr (caches the spanned sectors); the sibling role-calls are cache hits.
+            // Cuts expert fetches ~3× (key to staying under the browser's fetch ceiling).
+            readExpert: async (l, e, role) => { const ri = { gate: 0, up: 1, down: 2 }[role]; const blkOff = qvf.expertsOff + (l * qvf.nExperts + e) * 3 * qvf.expertBytes; const blk = await rr(blkOff, 3 * qvf.expertBytes); return blk.slice(ri * qvf.expertBytes, (ri + 1) * qvf.expertBytes); /* COPY, not a view — frees the 3-role block (was leaking ~2.8MB/fetch → renderer OOM) */ },
+          };
+          const layersBytes = (qvf.packStride || 0) * (qvf.n_layers || 0) + (manifest.moe ? (qvf.nExperts * 3 * qvf.expertBytes * qvf.n_layers) : 0);
+          // Engine expert-cache budget — MUST stay well under the browser renderer's
+          // ~4GB cap (12GB OOM'd it). 1GB of hot experts + the κ-disk sector cache +
+          // embed fits comfortably. window.__cacheGB overrides.
+          const cacheBudget = window.__cacheGB != null ? window.__cacheGB * 1073741824 : Math.min(layersBytes, 1024 * 1048576);
+          const onProgress = (done, total) => { const pct = total ? Math.round((done / total) * 100) : 0; $("modelmini").textContent = `· κ-disk ${pct}%`; setStatus(`Realizing ${m.name} — ${pct}% (verified off κ-disk)…`); };
+          setStatus(`Realizing ${m.name} (verified off κ-disk)…`);
+          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2, "remote", onProgress, frameStore, cacheBudget);
+          const st = kd.stats();
+          $("modelmini").textContent = `· ${m.size} · ${m.fmt} · ⚡ GPU · κ-disk ✓${st.verified}`;
+          $("submit").disabled = false;
+          refreshCode(); setStatus(`${index.imageKappa.slice(0, 22)}…  · ${st.verified} sectors verified`); return true;
+        } catch (e) { setStatus("could not load model: " + e); gpu = null; return false; }
+      }
+
+      // ── full screen ──
+      const FS_ENTER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+      const FS_EXIT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v3a2 2 0 0 1-2 2H3"/><path d="M16 5v3a2 2 0 0 0 2 2h3"/><path d="M8 19v-3a2 2 0 0 0-2-2H3"/><path d="M16 19v-3a2 2 0 0 1 2-2h3"/></svg>';
+      function updateFs() { const on = !!document.fullscreenElement; $("fsbtn").innerHTML = on ? FS_EXIT : FS_ENTER; $("fsbtn").title = on ? "Exit full screen (Esc)" : "Full screen"; }
+      $("fsbtn").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } };
+      document.addEventListener("fullscreenchange", updateFs);
+      updateFs();
+
+      // ── system monitor: what this browser tab has to run AI locally ──
+      let monTimer = null, monAdapter = null, monTried = false;
+      async function ensureAdapter() {
+        if (monTried) return; monTried = true;
+        if (!navigator.gpu) return;
+        try { monAdapter = await navigator.gpu.requestAdapter(); if (monAdapter && !monAdapter.info && monAdapter.requestAdapterInfo) { try { monAdapter._info = await monAdapter.requestAdapterInfo(); } catch {} } } catch {}
+      }
+      function openMonitor() {
+        $("sysmon").hidden = false; void $("sysmon").offsetWidth; $("sysmon").classList.add("in");
+        renderMonitor(); ensureAdapter().then(renderMonitor);
+        clearInterval(monTimer); monTimer = setInterval(renderMonitor, 1000);
+      }
+      function closeMonitor() { clearInterval(monTimer); monTimer = null; $("sysmon").classList.remove("in"); setTimeout(() => ($("sysmon").hidden = true), 220); }
+      async function renderMonitor() {
+        if ($("sysmon").hidden) return;
+        const gb = (b) => (b / 1073741824).toFixed(b >= 10 * 1073741824 ? 0 : (b >= 1073741824 ? 1 : 2));
+        const mb = (b) => Math.round(b / 1048576).toLocaleString();
+        const pct = (a, b) => (b ? Math.min(100, (a / b) * 100) : 0);
+        let gpuName = navigator.gpu ? "WebGPU device" : "not available", maxBuf = 0, wg = 0;
+        if (monAdapter) {
+          const info = monAdapter.info || monAdapter._info || {};
+          gpuName = info.description || [info.vendor, info.architecture].filter(Boolean).join(" — ") || "WebGPU device";
+          maxBuf = monAdapter.limits.maxBufferSize; wg = monAdapter.limits.maxComputeWorkgroupsPerDimension;
+        }
+        const cores = navigator.hardwareConcurrency || "?";
+        const ram = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "—";
+        const pm = performance.memory;
+        let est = { usage: 0, quota: 0 }; try { est = await navigator.storage.estimate(); } catch {}
+        // real measured numbers: throughput (steady decode tok/s) + TTFT (time to first token)
+        const fmtMs = (ms) => ms >= 1000 ? (ms / 1000).toFixed(ms >= 10000 ? 0 : 1) + " s" : Math.round(ms) + " ms";
+        const tokpsStr = genStats.tokps ? (genStats.tokps >= 1 ? genStats.tokps.toFixed(1) : genStats.tokps.toFixed(2)) : (gpu ? (running ? "…" : "—") : "—");
+        const ttftStr = genStats.ttft ? fmtMs(genStats.ttft) : (gpu ? (running ? "…" : "—") : "—");
+        const speedSub = genStats.msExec ? `${Math.round(genStats.msExec)} ms/token GPU compute` : "send a prompt to measure";
+        // ── "processes": what's actually holding memory, each with an End button ──
+        const fmtB = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : Math.round(b / 1048576).toLocaleString() + " MB");
+        const proc = (name, where, mem, act) => `<div class="proc"><div class="pinfo"><div class="pn">${eh(name)}</div><div class="pw">${where}</div></div><div class="pmem">${mem}</div><button class="pend" data-act="${act}" title="End · free this memory">✕</button></div>`;
+        let procs = "";
+        if (gpu) procs += proc(MODELS[curModel].name, gpu.streaming ? "GPU · streaming · 1 layer resident" : "GPU · all weights resident", fmtB(gpu.gpuBytes || 0), "model");
+        MODELS.forEach((mm, i) => { if (isCached(mm)) procs += proc(mm.name, "Browser storage · cached file", mm.size, "cache:" + i); });
+        if (!procs) procs = `<div class="pnone">Nothing is using memory. Load a model to start.</div>`;
+        $("smbody").innerHTML =
+          `<div class="smcard"><div class="smlabel"><span class="dot"></span>GPU · WebGPU</div><div class="smval">${eh(gpuName)}</div><div class="smsub">max buffer ${gb(maxBuf)} GB · ${wg.toLocaleString()} max dispatch</div></div>` +
+          `<div class="smgrid"><div class="smcard"><div class="smlabel">CPU</div><div class="smval">${cores} <span class="smu">cores</span></div></div><div class="smcard"><div class="smlabel">System RAM</div><div class="smval">${ram}</div></div></div>` +
+          `<div class="smgrid"><div class="smcard"><div class="smlabel">Throughput</div><div class="smval">${tokpsStr} <span class="smu">tok/s</span></div><div class="smsub">${speedSub}</div></div><div class="smcard"><div class="smlabel">TTFT · first token</div><div class="smval">${ttftStr}</div></div></div>` +
+          `<div class="smsec">Running · what's using memory</div><div class="procs">${procs}</div>` +
+          (pm ? `<div class="smcard"><div class="smlabel">Tab memory · JS heap</div><div class="smval">${mb(pm.usedJSHeapSize)} <span class="smu">/ ${mb(pm.jsHeapSizeLimit)} MB</span></div><div class="smbar"><i style="width:${pct(pm.usedJSHeapSize, pm.jsHeapSizeLimit)}%"></i></div></div>` : "") +
+          `<div class="smcard"><div class="smlabel">Browser storage · all sites</div><div class="smval">${gb(est.usage)} <span class="smu">/ ${gb(est.quota)} GB used</span></div><div class="smbar"><i style="width:${pct(est.usage, est.quota)}%"></i></div></div>`;
+      }
+      $("monbtn").onclick = (e) => { e.stopPropagation(); if ($("sysmon").hidden) openMonitor(); else closeMonitor(); };
+      $("smx").onclick = closeMonitor;
+      $("smbody").addEventListener("click", async (e) => {
+        const b = e.target.closest(".pend"); if (!b) return;
+        const act = b.dataset.act;
+        if (act === "model") unloadModel();
+        else if (act.startsWith("cache:")) { await deleteCache(+act.split(":")[1]); renderMonitor(); }
+      });
+
+      // ── Atlas Probe: fingerprint a model's embedding geometry against the native atlas-96 ──
+      // Extract the model's REAL token_embd tensor, measure its intrinsic dimension + toroidality
+      // (the T² Laplacian signature), compare to the Forge-compiled atlas-12288 torus, and seal a
+      // re-derivable κ-receipt. Identical model κ ⇒ memo hit (O(1), the content-addressed-compute idiom).
+      const PROBE_DEMO = "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q8_0.gguf";
+      const probeMemo = new Map(); let probeBusy = false;
+      const probeDefaultUrl = () => { const m = MODELS[curModel] || {}; return (m.url && /\.gguf(\?|$)/i.test(m.url) && !/^\.\//.test(m.url)) ? m.url : PROBE_DEMO; };
+      function openProbe() {
+        if (!$("probeurl").value) $("probeurl").value = probeDefaultUrl();
+        $("probenote").textContent = $("probeurl").value === PROBE_DEMO ? "demo model — or paste any GGUF URL" : "";
+        $("probe").hidden = false; void $("probe").offsetWidth; $("probe").classList.add("in");
+      }
+      function closeProbe() { $("probe").classList.remove("in"); setTimeout(() => ($("probe").hidden = true), 220); }
+      $("probebtn").onclick = (e) => { e.stopPropagation(); if ($("probe").hidden) { if (!$("sysmon").hidden) closeMonitor(); openProbe(); } else closeProbe(); };
+      $("probex").onclick = closeProbe;
+      function renderProbe(r, fromMemo) {
+        const fp = r.fp, ref = r.body["holo:reference"], yes = r.isTorus, U = r.body["prov:used"];
+        const max = Math.max(0.8, ref.atlasTorus), w = (v) => Math.max(0, Math.min(100, 100 * v / max));
+        const bar = `<div class="pbbar"><i style="width:${w(fp.toroidality).toFixed(0)}%"></i><div class="ref" style="left:${w(ref.atlasTorus).toFixed(0)}%"></div></div><div class="pbscale"><span>random ${ref.controlRandom}</span><span>▲ atlas torus ${ref.atlasTorus}</span></div>`;
+        $("proberesult").innerHTML =
+          `<div class="pbverdict ${yes ? "yes" : "no"}" style="margin-top:12px">
+             <div class="vtitle ${yes ? "yes" : "no"}">${yes ? "◉ Torus-like" : "○ Not the atlas torus"}${fromMemo ? '<span class="pbmemo">⚡ memo · O(1)</span>' : ""}</div>
+             <div class="vsub"><b>${U["holo:layer"] ? "Final-layer activations" : "Token embeddings"}</b> · ${eh(r.verdict)}. The thesis predicts a 2-torus (intrinsic dim ≈ 2, toroidality ≈ ${ref.atlasTorus}); this model reads ${fp.intrinsicDim == null ? "high-dim" : "dim ≈ " + fp.intrinsicDim}, toroidality ${fp.toroidality}.</div>
+             <div class="pbmetric">
+               <span class="mk">intrinsic dimension</span><span class="mv">${fp.intrinsicDim == null ? "≫ (high)" : fp.intrinsicDim}</span>
+               <span class="mk">toroidality</span><span class="mv">${fp.toroidality}</span>${bar}
+               <span class="mk">spectral gap</span><span class="mv">${fp.gap}</span>
+               <span class="mk">sampled</span><span class="mv">${fp.n} × ${fp.dim}</span>
+             </div>
+           </div>
+           <div class="receipt open" style="margin-top:12px">
+             <div class="rhead"><span class="rdot"></span><span class="rt">Atlas-probe receipt<span class="rsub"> · re-derives to its address</span></span><span class="rk">${eh(shortK(r.id))}</span></div>
+             <div class="rbody">
+               ${["model", "atlas", "method"].map((k) => `<div class="rrow"><div class="rlab">${k} κ</div><div class="rval k">${eh(shortK(U["holo:" + k]))}</div></div>`).join("")}
+               <div class="rrow"><div class="rlab">receipt κ</div><div class="rval k">${eh(r.id)}</div></div>
+               <div class="racts"><button class="rbtn go" id="pbverify">Verify receipt</button><button class="rbtn" id="pbcopy">Copy receipt</button></div>
+               <div class="rverdict" id="pbverdict"></div>
+             </div>
+           </div>`;
+        $("pbverify").onclick = async () => { const again = await window.__atlasDidHolo(r.body); const ok = again === r.id; const v = $("pbverdict"); v.className = "rverdict show " + (ok ? "ok" : "bad"); v.innerHTML = ok ? `<b>✓ Integrity verified.</b><small>did:holo re-computed from the body — byte-identical. Tamper any field and this fails (Law L5).</small>` : `<b>✗ Refused — address mismatch.</b><small>${eh(shortK(again))} ≠ ${eh(shortK(r.id))}</small>`; };
+        $("pbcopy").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ id: r.id, ...r.body }, null, 2)); } catch {} };
+      }
+      $("proberun").onclick = async () => {
+        if (probeBusy) return; const url = $("probeurl").value.trim(); if (!url) return;
+        if (probeMemo.has(url)) { renderProbe(probeMemo.get(url), true); return; }
+        probeBusy = true; $("proberun").disabled = true; $("proberesult").innerHTML = "";
+        const setP = (m) => ($("probestatus").innerHTML = m);
+        try {
+          setP("loading atlas reference…");
+          const probe = await import("./atlas-probe.mjs");
+          window.__atlasDidHolo = async (obj) => { const j = (v) => Array.isArray(v) ? "[" + v.map(j).join(",") + "]" : (v && typeof v === "object") ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + j(v[k])).join(",") + "}" : JSON.stringify(v); return "did:holo:sha256:" + await probe.sha256hex(new TextEncoder().encode(j(obj))); };
+          const lbl = (MODELS[curModel] && MODELS[curModel].name) || "model";
+          const r = await probe.probeModel({ url, atlasUrl: "./atlas12288.wasm" }, { label: lbl, onProgress: (a, b, p) => setP(`${p === "fetch" ? "streaming weights" : p === "header" ? "reading header" : p === "tensor" ? "reading token_embd" : p} ${b ? Math.round(100 * a / b) : 0}%`) });
+          setP(`done · ${r.fp.n} tokens sampled · vocab ${U_vocab(r)}`);
+          probeMemo.set(url, r); renderProbe(r, false);
+        } catch (e) { setP(`<span class="bad">probe failed: ${eh(String(e.message || e))}</span>`); }
+        finally { probeBusy = false; $("proberun").disabled = false; }
+      };
+      $("probeact").onclick = async () => {
+        if (probeBusy) return;
+        if (!gpu) { $("probenote").innerHTML = '<span class="bad">Load a model in the chat first — activations need a live forward pass.</span>'; return; }
+        const akey = "act:" + (curModelKappa || "loaded");
+        if (probeMemo.has(akey)) { renderProbe(probeMemo.get(akey), true); return; }
+        probeBusy = true; $("probeact").disabled = true; $("proberesult").innerHTML = ""; $("probenote").textContent = "";
+        const setP = (m) => ($("probestatus").innerHTML = m);
+        try {
+          setP("loading atlas reference…");
+          const probe = await import("./atlas-probe.mjs");
+          window.__atlasDidHolo = window.__atlasDidHolo || (async (obj) => { const j = (v) => Array.isArray(v) ? "[" + v.map(j).join(",") + "]" : (v && typeof v === "object") ? "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + j(v[k])).join(",") + "}" : JSON.stringify(v); return "did:holo:sha256:" + await probe.sha256hex(new TextEncoder().encode(j(obj))); });
+          const tokenize = (t) => JSON.parse(qvac_tokenize(t)).ids;
+          const mk = (curModelKappa || "sha256:loaded-model").replace(/^did:holo:/, "");
+          const r = await probe.probeActivations({ gpu, tokenize, modelKappa: mk, atlasUrl: "./atlas12288.wasm", label: (MODELS[curModel] && MODELS[curModel].name) || "model" }, (a) => setP(`forward pass · ${a} activations captured`));
+          setP(`done · ${r.fp.n} activations · final hidden layer`);
+          probeMemo.set(akey, r); renderProbe(r, false);
+        } catch (e) { setP(`<span class="bad">activations probe failed: ${eh(String(e.message || e))}</span>`); }
+        finally { probeBusy = false; $("probeact").disabled = false; }
+      };
+      const U_vocab = (r) => { try { return r.body["prov:used"]["holo:dims"].vocab; } catch { return "?"; } };
+
+      // ── boot ──
+      setCodeHidden(true);   // clean single-column chat by default (code behind the toggle)
+      autosize();
+      refreshCode();
+      await init();
+      try { qvac_panic_hook(); } catch {}
+      // Bind to the OS Constitution (ADR-033): self-verify the conscience gate. It
+      // re-derives each principle's κ with Web Crypto and seals shut on any mismatch
+      // (fail-closed) — so the answers Holo Q shows are judged by the SAME constitution
+      // the build gate proved consistent, with no server asked.
+      let gateOk = false; try { const r = await verifyConstitution(); gateOk = !!(r && r.ok); } catch {}
+      await refreshCached();
+      const shared = parseShareHash();
+      $("user").value = "";
+      refreshCode();
+      const noauto = new URLSearchParams(location.search).get("noauto"); // skip boot auto-load (dev/testing)
+      const booted = !noauto && await loadModel(curModel);
+      if (booted) {
+        await setModelKappa(MODELS[curModel]);
+        if (shared) {
+          history.replaceState(null, "", location.pathname); // clean the URL after capture
+          receiveMind(shared);
+        }
+        $("user").focus();   // chat waits for the user's prompt (no auto-run)
+      } else if (!noauto) {
+        // The smallest model's bytes aren't reachable in this environment — invite the
+        // user to pick/connect one (verified off the substrate). No scary error.
+        $("modelname").textContent = "Choose a mind"; $("modelmini").textContent = "· tap to pick";
+        const why = !navigator.gpu ? "This device has no WebGPU — Holo Q runs the model locally and needs it. " : "";
+        setStatus(why + 'Pick a mind from the menu above — it loads verified off the substrate. ' +
+          (gateOk ? '<span class="ok">Constitution ✓</span>' : '<span style="color:#f5c451">conscience: unsealed</span>'));
+      }
+      renderModelMenu();
+      // Holospace frame handshake — the Hologram OS desktop frame listens for this.
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "holo-q-ready", gate: gateOk }, "*"); } catch {}
+      window.__probe = async (p, n = 24) => {
+        const wrap = `<|im_start|>user\n${p}<|im_end|>\n<|im_start|>assistant\n` + (MODELS[curModel].qwen3 ? "<think>\n\n</think>\n\n" : "");
+        const ids = JSON.parse(qvac_tokenize(wrap)).ids;
+        const rep = MODELS[curModel].rep ?? 1.1;
+        gpu.reset();
+        const t0 = performance.now();
+        let seq = await gpu.generate(ids, 1, rep);          // prefill + 1 token = TTFT
+        const ttft = performance.now() - t0;
+        const tDec = performance.now();
+        if (n > 1) seq = await gpu.generate(seq, n - 1, rep);
+        const decMs = performance.now() - tDec, g = seq.slice(ids.length), dec = Math.max(0, g.length - 1), pm = performance.memory;
+        return { txt: clean(JSON.parse(qvac_continue(JSON.stringify(g), 0, 0, 0, g.length)).text || "").slice(0, 48), ttftMs: Math.round(ttft), tokps: dec > 0 ? +(dec / (decMs / 1000)).toFixed(2) : 0, gpuMB: Math.round(gpu.gpuBytes / 1048576), jsHeapMB: pm ? Math.round(pm.usedJSHeapSize / 1048576) : null, gran: gpu.gran };
+      };
+      window.__loadModel = loadModel; window.__MODELS = MODELS;
+      // raw completion (no chat template) + token inspection — for debugging forward correctness
+      window.__rawgen = async (text, n = 12) => { const ids = JSON.parse(qvac_tokenize(text)).ids; gpu.reset(); const out = await gpu.generate(ids, n, MODELS[curModel].rep ?? 1.1); const g = out.slice(ids.length); return { inTokens: ids.length, ids0: ids.slice(0, 8), outIds: g.slice(0, 8), txt: clean(JSON.parse(qvac_continue(JSON.stringify(g), 0, 0, 0, g.length)).text || "") }; };
+      window.__tok = (t) => JSON.parse(qvac_tokenize(t)).ids;
+      window.__ready = true;
+    </script>
+  </body>
+</html>

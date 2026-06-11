@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Holo Wallet — Hologram OS</title>
+    <meta name="description" content="Holo Wallet — Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it — agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
+    <script src="coi-serviceworker.min.js"></script>
+    <link rel="stylesheet" href="/.holo/sha256/0ba3ebd1302739f090b62077d092844fe33644d862985311bad4fdd3fe7dd0c4.css" data-holo-shared="holo-theme.css" />
+    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <style>
+      :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --ink: var(--holo-ink); --line: var(--holo-border);
+        --acc: var(--holo-accent); --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink)); --good: var(--holo-ok); --bad: var(--holo-danger); --warn: var(--holo-warn); }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: radial-gradient(120% 90% at 50% -10%, #131a2e 0%, #0a0c14 45%, var(--bg) 100%);
+        color: var(--ink); display: flex; flex-direction: column; overflow: hidden;
+        font: var(--holo-text-sm, 1rem)/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+      a { color: var(--acc); text-decoration: none; } a:hover { text-decoration: underline; }
+      .mono { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+
+      /* chrome */
+      #bar { flex: 0 0 auto; display: flex; align-items: center; gap: 0.7rem; z-index: 50;
+        padding: 0.35rem 0.85rem; background: #0d1117cc; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+        font: var(--holo-text-sm, 1rem) ui-monospace, monospace; user-select: none; }
+      #bar .name { color: var(--ink); font-weight: 700; letter-spacing: 0.02em; } #bar .name b { color: var(--acc); }
+      #bar .tag { color: var(--dim); }
+      #bar .k { color: var(--acc); max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+      #bar .ver { color: var(--dim); } #bar .ver.ok { color: var(--good); } #bar .ver.bad { color: var(--bad); }
+      #bar .sp { margin-left: auto; }
+      #bar button { font: inherit; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 0.2rem 0.55rem; cursor: pointer; }
+      #bar button:hover { color: var(--ink); border-color: #30363d; }
+
+      main { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; }
+      .wrap { width: 100%; max-width: 46rem; padding: 1.1rem 1rem 4rem; }
+      .center { min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 1.1rem; padding: 2rem 1rem; }
+
+      h1 { font-size: 1.5rem; margin: 0; } h2 { font-size: 1.05rem; margin: 0 0 .6rem; } h3 { font: 600 .8rem ui-sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 .5rem; }
+      .lede { color: var(--dim); max-width: 28rem; }
+      .grad { background: linear-gradient(90deg, var(--acc), #14f195 60%, #f7931a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+      .btn { font: 600 .95rem ui-sans-serif; color: #07101f; background: var(--acc); border: 1px solid var(--acc2); border-radius: 10px; padding: .7rem 1.2rem; cursor: pointer; }
+      .btn:hover { filter: brightness(1.08); } .btn.ghost { color: var(--ink); background: transparent; border-color: var(--line); } .btn.ghost:hover { border-color: var(--acc); }
+      .btn.wide { width: 100%; } .btn:disabled { opacity: .5; cursor: not-allowed; }
+      .row { display: flex; gap: .6rem; align-items: center; } .row.wrapr { flex-wrap: wrap; } .spread { justify-content: space-between; }
+      input, textarea, select { font: inherit; color: var(--ink); background: #0d1117; border: 1px solid var(--line); border-radius: var(--holo-radius-sm, 8px); padding: .6rem .7rem; width: 100%; }
+      textarea { resize: vertical; min-height: 4.5rem; } label { display: block; font-size: .82rem; color: var(--dim); margin: .7rem 0 .25rem; }
+
+      .card { background: #0d1117aa; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: .8rem; }
+      .pill { display: inline-flex; align-items: center; gap: .35rem; font: 600 .72rem ui-sans-serif; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+      .tabs { display: flex; gap: .4rem; justify-content: center; padding: .5rem 0 1rem; flex-wrap: wrap; }
+      .tab { font: 600 .85rem ui-sans-serif; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: .35rem 1rem; cursor: pointer; }
+      .tab:hover { color: var(--ink); } .tab.on { color: #07101f; background: var(--acc); border-color: var(--acc2); }
+
+      /* seed words */
+      .seedgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .8rem 0; }
+      .seedgrid .w { background: #0d1117; border: 1px solid var(--line); border-radius: var(--holo-radius-sm, 8px); padding: .5rem .6rem; font: 600 .9rem ui-monospace; }
+      .seedgrid .w i { color: var(--dim); font-style: normal; margin-right: .4rem; user-select: none; }
+      .warn { color: var(--warn); font-size: .85rem; }
+
+      /* chain rows */
+      .chain { display: flex; align-items: center; gap: .8rem; padding: .7rem .2rem; border-bottom: 1px solid var(--line); }
+      .chain:last-child { border-bottom: 0; }
+      .dot { width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; color: #07101f; font-size: .8rem; }
+      .chain .meta { min-width: 0; flex: 1 1 auto; } .chain .meta b { display: block; } .chain .meta .addr { color: var(--dim); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+      .chain .bal { text-align: right; white-space: nowrap; } .chain .bal .usd { color: var(--dim); font-size: .8rem; }
+
+      .qrbox { display: grid; place-items: center; background: #fff; border-radius: var(--holo-radius, 12px); padding: .8rem; width: 224px; height: 224px; margin: .4rem auto; }
+      .qrbox svg { width: 100%; height: 100%; }
+      .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: #0d1117; border: 1px solid var(--line); border-radius: 10px; padding: .55rem .9rem; color: var(--ink); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 80; }
+      .toast.on { opacity: 1; }
+
+      /* gate / consent modal */
+      .scrim { position: fixed; inset: 0; background: #05070cdd; backdrop-filter: blur(4px); display: none; place-items: center; z-index: 90; padding: 1rem; }
+      .scrim.on { display: grid; }
+      .modal { background: #0d1117; border: 1px solid var(--line); border-radius: var(--holo-radius-lg, 16px); padding: 1.2rem; max-width: 26rem; width: 100%; }
+      .modal .kv { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+      .modal .kv span:first-child { color: var(--dim); } .modal .kv .mono { word-break: break-all; text-align: right; }
+      .modal h2 { display: flex; align-items: center; gap: .5rem; }
+      .agentlane .tool { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+      .agentlane .tool code { color: var(--acc); } .agentlane .tool.gated code { color: var(--warn); }
+      .muted { color: var(--dim); font-size: .85rem; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <span class="name">Holo <b>◈</b> Wallet</span>
+      <span class="tag">· holospace</span>
+      <span class="k" id="kid" title="your identity — one Ed25519 did:key derived from the seed (click to copy)">did:key —</span>
+      <span class="ver" id="ver" title="Law L5: every address is re-derived from the seed (BIP-44 / SLIP-0010)">κ —</span>
+      <span class="sp"></span>
+      <button id="lockBtn" class="hidden" title="lock the wallet">lock</button>
+      <button id="fsBtn" title="fullscreen (f)">⛶</button>
+    </div>
+
+    <main>
+      <!-- ── ONBOARDING ── -->
+      <section id="view-welcome" class="center hidden">
+        <div class="pill">Tether WDK · hologram-native</div>
+        <h1>One seed. <span class="grad">Every chain.</span></h1>
+        <p class="lede">A self-custodial, multi-chain wallet for humans <b>and</b> AI agents. Your recovery phrase deterministically projects to Ethereum, every EVM network, Bitcoin and Solana — and is your one Hologram identity. Nothing is stored on a server; your keys never leave this device.</p>
+        <div class="row" style="gap:.6rem">
+          <button class="btn" id="createBtn">Create a new wallet</button>
+          <button class="btn ghost" id="importBtn">I have a recovery phrase</button>
+        </div>
+        <p class="muted">Powered by the audited <span class="mono">@scure/@noble</span> crypto WDK is built on. <a id="agentsHint" href="#">For AI agents →</a></p>
+      </section>
+
+      <!-- ── CREATE: show seed ── -->
+      <section id="view-create" class="wrap hidden">
+        <h2>Your recovery phrase</h2>
+        <p class="muted">Write these 12 words down in order and keep them offline. Anyone with them controls the wallet. They are the <b>only</b> backup — there is no server and no reset.</p>
+        <div class="seedgrid" id="seedgrid"></div>
+        <p class="warn">⚠ Never share these. Holo Wallet will never ask for them.</p>
+        <label>Set a passphrase to encrypt the wallet on this device (min 12 chars)</label>
+        <input id="newpass" type="password" placeholder="a long passphrase you'll remember" autocomplete="new-password" />
+        <div class="row" style="margin-top:1rem">
+          <label class="row" style="margin:0; gap:.5rem"><input type="checkbox" id="wroteit" style="width:auto" /> I’ve written my phrase down</label>
+          <span class="sp" style="margin-left:auto"></span>
+          <button class="btn" id="finishCreate" disabled>Open wallet</button>
+        </div>
+      </section>
+
+      <!-- ── IMPORT ── -->
+      <section id="view-import" class="wrap hidden">
+        <h2>Restore from a recovery phrase</h2>
+        <label>12 or 24 words, separated by spaces — or a <span class="mono">holo://</span> vault link</label>
+        <textarea id="importwords" placeholder="abandon abandon abandon … about"></textarea>
+        <label>Passphrase to encrypt it on this device (min 12 chars)</label>
+        <input id="importpass" type="password" placeholder="a long passphrase" autocomplete="new-password" />
+        <div class="row" style="margin-top:1rem"><button class="btn ghost" id="importBack">Back</button><span class="sp" style="margin-left:auto"></span><button class="btn" id="finishImport">Restore</button></div>
+        <p class="muted" id="importErr"></p>
+      </section>
+
+      <!-- ── UNLOCK ── -->
+      <section id="view-unlock" class="center hidden">
+        <h1>Welcome back</h1>
+        <p class="lede mono" id="unlockDid">did:key —</p>
+        <input id="unlockpass" type="password" placeholder="passphrase" autocomplete="current-password" style="max-width:20rem" />
+        <div class="row"><button class="btn" id="doUnlock">Unlock</button></div>
+        <p class="muted" id="unlockErr"></p>
+        <a href="#" id="forgot" class="muted">Restore from recovery phrase instead</a>
+      </section>
+
+      <!-- ── WALLET ── -->
+      <section id="view-wallet" class="wrap hidden">
+        <div class="card row spread" style="align-items:flex-start">
+          <div>
+            <h3>Total balance</h3>
+            <div style="font-size:1.7rem; font-weight:800" id="totalUsd">$—</div>
+            <div class="muted mono" id="walletDid" title="your Hologram identity (click to copy)">did:key —</div>
+          </div>
+          <div style="text-align:right">
+            <button class="btn ghost" id="backupBtn" title="copy a one-link content-addressed backup">⧉ Backup link</button>
+            <div class="muted" style="margin-top:.4rem">account #<span id="acctIdx">0</span></div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab on" data-view="portfolio">Portfolio</button>
+          <button class="tab" data-view="receive">Receive</button>
+          <button class="tab" data-view="send">Send</button>
+          <button class="tab" data-view="swap">Swap</button>
+          <button class="tab" data-view="activity">Activity</button>
+          <button class="tab" data-view="agents">Agents</button>
+        </div>
+
+        <div id="pane-portfolio">
+          <div class="row spread"><h3 style="margin:0">Assets</h3><button class="btn ghost" id="refreshBtn" style="padding:.3rem .7rem">↻ Refresh</button></div>
+          <div class="card" id="chainList" style="margin-top:.5rem"></div>
+          <p class="muted">Balances read live from public RPC/Esplora. Every address is re-derived from your seed in this tab (Law L5) — trust nothing, verify locally.</p>
+        </div>
+
+        <div id="pane-receive" class="hidden">
+          <h3>Receive</h3>
+          <label>Asset</label><select id="recvChain"></select>
+          <div class="qrbox" id="recvQr"></div>
+          <div class="card mono" id="recvAddr" style="text-align:center; cursor:pointer; word-break:break-all" title="click to copy">—</div>
+          <p class="muted">Only send the matching asset to this address.</p>
+        </div>
+
+        <div id="pane-send" class="hidden">
+          <h3>Send</h3>
+          <label>Asset</label><select id="sendChain"></select>
+          <label>Recipient address</label><input id="sendTo" class="mono" placeholder="0x… / bc1… / Solana address" />
+          <label>Amount (<span id="sendSym">—</span>)</label><input id="sendAmt" inputmode="decimal" placeholder="0.0" />
+          <div class="row" style="margin-top:1rem"><button class="btn wide" id="reviewSend">Review &amp; send</button></div>
+          <p class="muted">Every spend opens a consent gate — your wallet signs <b>only</b> after you approve. The same gate protects spends requested by AI agents and other holospaces.</p>
+        </div>
+
+        <div id="pane-swap" class="hidden">
+          <h3>Swap &amp; bridge — WDK Swidge</h3>
+          <p class="muted">Swidge is WDK's unified swap/bridge/lend aggregator interface. Holo Wallet ships the faithful protocol surface; a routing provider registers per-account at runtime.</p>
+          <div class="card">
+            <label>From</label><select id="swapFrom"></select>
+            <label>To</label><select id="swapTo"></select>
+            <label>Amount</label><input id="swapAmt" inputmode="decimal" placeholder="0.0" />
+            <div class="row" style="margin-top:.8rem"><button class="btn wide ghost" id="swapQuote">Quote route</button></div>
+            <p class="muted" id="swapOut">No swidge provider registered in this build — quotes route through a registered <span class="mono">SwidgeProtocol</span>. The interface, types and gate are live.</p>
+          </div>
+        </div>
+
+        <div id="pane-activity" class="hidden">
+          <h3>Activity</h3>
+          <div class="card" id="activityList"><p class="muted">Select an asset in Portfolio and refresh to load recent transactions (network-permitting).</p></div>
+        </div>
+
+        <div id="pane-agents" class="hidden agentlane">
+          <h3>AI agents</h3>
+          <p class="muted">Holo Wallet is reachable over MCP, so an AI agent can use it — but it can never spend without you. Reads are open; every write routes through the same consent gate a human sees.</p>
+          <div class="card" id="toolList"></div>
+          <p class="muted">Exposed by <span class="mono">mcp/holo-wallet-mcp.mjs</span>, declared in the app manifest's <span class="mono">tools</span>, served by the Hologram OS MCP server.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- consent gate -->
+    <div class="scrim" id="gate">
+      <div class="modal">
+        <h2>◈ Approve signature</h2>
+        <p class="muted" id="gateWho">A request to sign with your wallet.</p>
+        <div id="gateRows"></div>
+        <div class="row" style="margin-top:1rem"><button class="btn ghost wide" id="gateDeny">Deny</button><button class="btn wide" id="gateApprove">Approve &amp; sign</button></div>
+        <p class="muted" style="margin:.6rem 0 0">Default-deny — nothing is signed unless you approve. This is the one signing seam for the whole OS.</p>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
+    <script type="module">
+      import { HoloWallet, CHAINS, deriveAddress } from "../../_shared/holo-wdk.js";
+      import { qrSvg } from "../../_shared/btc-wallet/wallet.js";
+
+      const $ = (id) => document.getElementById(id);
+      const show = (id) => { for (const s of document.querySelectorAll("main > section")) s.classList.add("hidden"); $(id).classList.remove("hidden"); };
+      const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1800); };
+      const copy = (s) => { navigator.clipboard?.writeText(s).then(() => toast("copied")); };
+      const short = (s, n = 6) => s && s.length > 2 * n + 3 ? s.slice(0, n) + "…" + s.slice(-n) : s;
+      const fmt = (v, d, p = 5) => { const n = Number(v) / 10 ** d; return n === 0 ? "0" : n.toLocaleString(undefined, { maximumFractionDigits: p }); };
+
+      // localStorage-backed κ vault store
+      const store = { async get(k) { return localStorage.getItem("hw:" + k); }, async set(k, v) { localStorage.setItem("hw:" + k, v); }, async del(k) { localStorage.removeItem("hw:" + k); } };
+
+      // ── the human-approval gate: returns a promise resolved by Approve/Deny ──
+      let gateResolve = null;
+      function gate(req) {
+        return new Promise((resolve) => {
+          gateResolve = resolve;
+          $("gateWho").textContent = req._who || "A request to sign with your wallet.";
+          const rows = {
+            Action: req.type, Asset: (CHAINS[req.chain]?.name || req.chain),
+            ...(req.to ? { To: short(req.to, 8) } : {}),
+            ...(req.amount ? { Amount: req.amount + " " + (CHAINS[req.chain]?.symbol || "") } : {}),
+            ...(req.message ? { Message: req.message } : {}),
+            From: short(req.address, 8),
+          };
+          $("gateRows").innerHTML = Object.entries(rows).map(([k, v]) => `<div class="kv"><span>${k}</span><span class="mono">${v}</span></div>`).join("");
+          $("gate").classList.add("on");
+        });
+      }
+      const closeGate = (ok) => { $("gate").classList.remove("on"); const r = gateResolve; gateResolve = null; if (r) r(ok); };
+      $("gateApprove").onclick = () => closeGate(true);
+      $("gateDeny").onclick = () => closeGate(false);
+
+      const wallet = new HoloWallet({ store, gate });
+
+      // ── boot: decide which view to show ──
+      async function boot() {
+        if (await wallet.hasVault()) { $("unlockDid").textContent = "encrypted vault on this device"; show("view-unlock"); }
+        else show("view-welcome");
+      }
+
+      function setIdentityBar() {
+        const did = wallet.did; $("kid").textContent = did ? short(did, 10) : "did:key —"; $("kid").onclick = () => copy(did);
+        $("ver").textContent = "κ ✓"; $("ver").classList.add("ok");
+        $("walletDid").textContent = did; $("walletDid").onclick = () => copy(did);
+        $("lockBtn").classList.remove("hidden");
+        if (window.HoloTeleport && did) HoloTeleport.stamp(did);
+      }
+
+      // ── populate chain selects ──
+      function fillChainSelects() {
+        const opts = Object.entries(CHAINS).map(([k, c]) => `<option value="${k}">${c.name} (${c.symbol})</option>`).join("");
+        for (const id of ["recvChain", "sendChain", "swapFrom", "swapTo"]) $(id).innerHTML = opts;
+        $("swapTo").selectedIndex = 1;
+      }
+
+      // ── price cache (coingecko, best-effort) ──
+      let prices = {};
+      async function loadPrices() {
+        try { const ids = [...new Set(Object.values(CHAINS).map((c) => c.coingecko))].join(",");
+          const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd", { signal: AbortSignal.timeout(5000) }); prices = await r.json(); } catch { prices = {}; }
+      }
+      const usdOf = (chainKey, baseUnits) => { const c = CHAINS[chainKey]; const p = prices[c.coingecko]?.usd; if (p == null) return null; return (Number(baseUnits) / 10 ** c.decimals) * p; };
+
+      // ── render the portfolio ──
+      let addresses = {};
+      async function renderChains() {
+        addresses = await wallet.addresses(0);
+        const el = $("chainList"); el.innerHTML = "";
+        let total = 0, haveAny = false;
+        for (const [k, c] of Object.entries(CHAINS)) {
+          const row = document.createElement("div"); row.className = "chain";
+          row.innerHTML = `<div class="dot" style="background:${c.accent}">${c.symbol[0]}</div>
+            <div class="meta"><b>${c.name}</b><div class="addr mono" title="click to copy">${short(addresses[k], 10)}</div></div>
+            <div class="bal"><b id="bal-${k}">…</b><div class="usd" id="usd-${k}"></div></div>`;
+          row.querySelector(".addr").onclick = () => copy(addresses[k]);
+          el.appendChild(row);
+        }
+        // fetch balances independently (network-permitting)
+        for (const [k, c] of Object.entries(CHAINS)) {
+          wallet.balance(k, 0).then((bal) => {
+            $("bal-" + k).textContent = fmt(bal, c.decimals) + " " + c.symbol;
+            const u = usdOf(k, bal); if (u != null) { $("usd-" + k).textContent = "$" + u.toFixed(2); }
+          }).catch(() => { $("bal-" + k).textContent = "—"; });
+        }
+      }
+
+      // ── receive ──
+      function renderReceive() {
+        const k = $("recvChain").value, addr = addresses[k] || "";
+        $("recvAddr").textContent = addr || "—"; $("recvAddr").onclick = () => copy(addr);
+        try { $("recvQr").innerHTML = qrSvg(addr); } catch { $("recvQr").textContent = ""; }
+      }
+      $("recvChain").onchange = renderReceive;
+      $("recvAddr") && ($("recvAddr").onclick = () => copy($("recvAddr").textContent));
+
+      // ── send (gated) ──
+      $("sendChain").onchange = () => { $("sendSym").textContent = CHAINS[$("sendChain").value].symbol; };
+      $("reviewSend").onclick = async () => {
+        const chain = $("sendChain").value, to = $("sendTo").value.trim(), amt = $("sendAmt").value.trim();
+        if (!to || !amt) return toast("recipient and amount required");
+        try {
+          const r = await wallet.send({ chain, to, amount: amt, index: 0 });
+          toast("sent · " + short(r.hash, 8)); $("sendTo").value = ""; $("sendAmt").value = "";
+        } catch (e) { toast(/denied/i.test(e.message) ? "signature denied" : ("failed: " + e.message)); }
+      };
+
+      // ── swap (faithful Swidge interface) ──
+      $("swapQuote").onclick = () => { $("swapOut").textContent = `Route ${CHAINS[$("swapFrom").value].symbol} → ${CHAINS[$("swapTo").value].symbol} for ${$("swapAmt").value || 0}: register a SwidgeProtocol provider to fetch a live quote. The WDK interface (quote, supportedTokens, status) and the consent gate are wired.`; };
+
+      // ── agents lane ──
+      const TOOLS = [
+        ["wallet_list_chains", "list supported chains + your addresses", false],
+        ["wallet_get_address", "the wallet address for a chain", false],
+        ["wallet_get_balance", "native + token balances", false],
+        ["wallet_get_portfolio", "balances across every chain", false],
+        ["wallet_quote", "quote a send / swap (no signing)", false],
+        ["wallet_sign_message", "sign a message — gated by your tap", true],
+        ["wallet_send", "send / transfer value — gated by your tap", true],
+      ];
+      $("toolList").innerHTML = TOOLS.map(([n, d, g]) => `<div class="tool ${g ? "gated" : ""}"><code>${n}</code><span class="muted">${d}</span><span class="sp" style="margin-left:auto"></span><span class="pill">${g ? "needs approval" : "read"}</span></div>`).join("");
+
+      // ── wallet tab switching ──
+      for (const t of document.querySelectorAll('#view-wallet .tab')) t.onclick = () => {
+        document.querySelectorAll('#view-wallet .tab').forEach((x) => x.classList.toggle("on", x === t));
+        for (const p of document.querySelectorAll('#view-wallet [id^="pane-"]')) p.classList.add("hidden");
+        $("pane-" + t.dataset.view).classList.remove("hidden");
+        if (t.dataset.view === "receive") renderReceive();
+      };
+
+      async function enterWallet() {
+        setIdentityBar(); fillChainSelects(); $("sendSym").textContent = CHAINS[$("sendChain").value].symbol; show("view-wallet");
+        await renderChains(); renderReceive();          // addresses are local — render immediately, never block on network
+        loadPrices().then(renderChains).catch(() => {}); // prices fill in USD when they arrive (best-effort)
+      }
+
+      // ── onboarding actions ──
+      let pendingMnemonic = null;
+      $("createBtn").onclick = () => {
+        pendingMnemonic = HoloWallet.generateMnemonic(12);
+        $("seedgrid").innerHTML = pendingMnemonic.split(" ").map((w, i) => `<div class="w"><i>${i + 1}</i>${w}</div>`).join("");
+        $("wroteit").checked = false; $("finishCreate").disabled = true; $("newpass").value = ""; show("view-create");
+      };
+      const gateCreate = () => { $("finishCreate").disabled = !($("wroteit").checked && $("newpass").value.length >= 12); };
+      $("wroteit").onchange = gateCreate; $("newpass").oninput = gateCreate;
+      $("finishCreate").onclick = async () => { try { await wallet.create($("newpass").value, pendingMnemonic); pendingMnemonic = null; await enterWallet(); } catch (e) { toast(e.message); } };
+
+      $("importBtn").onclick = () => show("view-import");
+      $("agentsHint").onclick = (e) => { e.preventDefault(); enterWallet().then(() => document.querySelector('[data-view="agents"]').click()).catch(() => toast("create or unlock a wallet first")); };
+      $("importBack").onclick = () => show("view-welcome");
+      $("forgot").onclick = (e) => { e.preventDefault(); show("view-import"); };
+      $("finishImport").onclick = async () => {
+        const words = $("importwords").value.trim().replace(/\s+/g, " ");
+        const pass = $("importpass").value;
+        if (pass.length < 12) return ($("importErr").textContent = "passphrase must be at least 12 characters");
+        if (!HoloWallet.validateMnemonic(words)) return ($("importErr").textContent = "that doesn't look like a valid BIP-39 phrase");
+        try { await wallet.create(pass, words); await enterWallet(); } catch (e) { $("importErr").textContent = e.message; }
+      };
+
+      // ── unlock ──
+      $("doUnlock").onclick = async () => { try { await wallet.unlock($("unlockpass").value); await enterWallet(); } catch (e) { $("unlockErr").textContent = "wrong passphrase"; } };
+      $("unlockpass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("doUnlock").click(); });
+      $("lockBtn").onclick = () => { wallet.lock(); $("lockBtn").classList.add("hidden"); $("ver").textContent = "κ —"; boot(); };
+      $("backupBtn").onclick = () => { const l = wallet.vaultLinkValue; if (l) copy(l); toast("backup link copied — restore it anywhere"); };
+
+      // ── the OS-wide signing seam: any holospace/agent requests a signature; we gate + reply ──
+      // Default-deny — nothing signs without your tap. Two transports reach the gate: postMessage
+      // (a nested/parent holospace) and a same-origin BroadcastChannel (holo-wallet-bridge.js).
+      async function handleSignRequest(d, reply) {
+        if (!d || d.type !== "holo-wallet:sign-request") return;
+        if (!wallet.unlocked) return reply({ error: "wallet locked — open Holo Wallet and unlock" });
+        try {
+          const req = d.request || {};
+          if (req.kind === "sign") reply({ ok: true, signature: await wallet.signMessage({ chain: req.chain, message: req.message }) });
+          else { const r = await wallet.send({ chain: req.chain, to: req.to, amount: req.amount, token: req.token }); reply({ ok: true, hash: r.hash }); }
+        } catch (err) { reply({ error: err.message }); }
+      }
+      window.addEventListener("message", (e) => handleSignRequest(e.data, (p) => e.source && e.source.postMessage({ type: "holo-wallet:sign-result", id: e.data?.id, ...p }, "*")));
+      const seamBus = new BroadcastChannel("holo-wallet");
+      seamBus.addEventListener("message", (e) => handleSignRequest(e.data, (p) => seamBus.postMessage({ type: "holo-wallet:sign-result", id: e.data?.id, ...p })));
+
+      $("fsBtn").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+      addEventListener("keydown", (e) => { if (e.key === "f" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) $("fsBtn").click(); });
+      $("refreshBtn").onclick = () => { loadPrices().then(renderChains); };
+
+      boot();
+      window.__holoWallet = wallet; // for the browser witness
+    </script>
+    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+  </body>
+</html>

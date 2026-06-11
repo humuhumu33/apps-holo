@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Holo Player — Hologram OS</title>
+    <meta name="description" content="Holo Player — a lean, content-addressed media library for Hologram OS. Jellyfin-modeled browse/detail/play; plays through Holo Video (WebGPU, HLS+DASH, κ-verified). The κ-store is the library." />
+    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <style>
+      :root { color-scheme: dark; --bg: var(--holo-bg); --panel: var(--holo-surface); --line: var(--holo-border); --dim: var(--holo-ink-dim); --acc: var(--holo-accent); --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink)); }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: var(--bg); color: #e6edf3; display: flex; flex-direction: column;
+        font: var(--holo-text-sm, 1rem)/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+
+      /* Chrome — identity · κ-address · search · source. */
+      #bar { flex: 0 0 auto; display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.9rem;
+        background: var(--panel); border-bottom: 1px solid var(--line); font-size: var(--holo-text-sm, 1rem); user-select: none; }
+      #bar .brand { font-weight: 700; letter-spacing: 0.02em; }
+      #bar .brand b { color: var(--acc2); }
+      #bar .tag { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, Menlo, Consolas, monospace; }
+      #bar .k { color: var(--acc); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #bar .sp { margin-left: auto; }
+      #search { background: #0b0f14; color: #e6edf3; border: 1px solid var(--line); border-radius: 999px;
+        padding: 0.32rem 0.8rem; font: inherit; width: 16rem; max-width: 38vw; outline: none; }
+      #search:focus { border-color: var(--acc); }
+      #bar button { font: inherit; color: var(--dim); background: transparent; border: 1px solid var(--line);
+        border-radius: 6px; padding: 0.22rem 0.6rem; cursor: pointer; }
+      #bar button:hover { color: #e6edf3; border-color: #30363d; }
+      .src { font: var(--holo-text-sm, 1rem) ui-monospace, monospace; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+      .src.native { color: #7ee787; border-color: #2ea043; } .src.jellyfin { color: var(--acc2); border-color: #8957e5; }
+
+      main { flex: 1 1 auto; min-height: 0; position: relative; }
+      .view { position: absolute; inset: 0; overflow: auto; }
+      .view[hidden] { display: none; }
+
+      /* Library grid — responsive poster cards (16:9). */
+      #library { padding: 1.1rem 1.1rem 3rem; }
+      .section-h { font-size: 1.05rem; font-weight: 600; margin: 0.2rem 0.2rem 0.8rem; color: #e6edf3; }
+      .section-h small { color: var(--dim); font-weight: 400; font-size: 0.8rem; margin-left: 0.5rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 1rem; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; overflow: hidden;
+        cursor: pointer; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; outline: none; }
+      .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--acc); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+      .card:focus-visible { border-color: var(--acc2); }
+      .thumb { position: relative; aspect-ratio: 16/9; background: #05070a center/cover no-repeat; }
+      .thumb .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: opacity 0.12s; background: rgba(2,6,12,0.35); font-size: 2.2rem; color: #fff; }
+      .card:hover .thumb .play, .card:focus-visible .thumb .play { opacity: 1; }
+      .thumb .dur { position: absolute; right: 0.4rem; bottom: 0.4rem; background: rgba(2,6,12,0.8); color: #c9d1d9;
+        font: var(--holo-text-sm, 1rem) ui-monospace, monospace; padding: 0.05rem 0.35rem; border-radius: 4px; }
+      .thumb .resume { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.15); }
+      .thumb .resume i { display: block; height: 100%; background: var(--acc); }
+      .meta { padding: 0.55rem 0.65rem 0.7rem; }
+      .meta .t { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .meta .s { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .empty { color: var(--dim); padding: 3rem 1rem; text-align: center; }
+
+      /* Detail — Jellyfin item page. */
+      #detail { padding: 0; }
+      #detail .back, #player .back { position: sticky; top: 0; z-index: 4; display: inline-flex; align-items: center; gap: 0.4rem;
+        margin: 0.8rem; padding: 0.35rem 0.8rem; background: #0d1117cc; backdrop-filter: blur(6px); border: 1px solid var(--line);
+        border-radius: 999px; color: #e6edf3; cursor: pointer; font: inherit; }
+      #detail .back:hover, #player .back:hover { border-color: var(--acc); }
+      .hero { display: flex; gap: 1.5rem; padding: 0 1.5rem 1.5rem; flex-wrap: wrap; }
+      .hero .poster { width: min(420px, 60vw); aspect-ratio: 16/9; border-radius: var(--holo-radius, 12px); background: #05070a center/cover no-repeat;
+        border: 1px solid var(--line); flex: 0 0 auto; }
+      .hero .info { flex: 1 1 16rem; min-width: 14rem; }
+      .hero h1 { font-size: 1.6rem; margin: 0.2rem 0 0.5rem; }
+      .hero .row { color: var(--dim); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; margin-bottom: 0.9rem; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
+      .hero .ov { color: #c9d1d9; max-width: 46rem; margin-bottom: 1.2rem; }
+      .hero .ka { color: var(--acc); font: var(--holo-text-sm, 1rem) ui-monospace, monospace; word-break: break-all; }
+      .btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+      .btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.1rem; border-radius: 9px;
+        font: 600 var(--holo-text-sm, 1rem)/1 inherit; cursor: pointer; border: 1px solid var(--line); background: #161b22; color: #e6edf3; }
+      .btn.primary { background: var(--acc); border-color: var(--acc); color: #06101f; }
+      .btn:hover { filter: brightness(1.08); }
+
+      /* Player — nested Holo Video. */
+      #player { background: #000; }
+      #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      #player .back { position: absolute; }
+
+      #toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #161b22; border: 1px solid #30363d;
+        border-radius: var(--holo-radius-sm, 8px); padding: 0.5rem 0.9rem; font-size: var(--holo-text-sm, 1rem); opacity: 0; transition: opacity 0.2s; z-index: 9; pointer-events: none; }
+      #toast.show { opacity: 1; }
+      dialog { background: var(--panel); color: #e6edf3; border: 1px solid var(--line); border-radius: var(--holo-radius, 12px); padding: 1.2rem 1.3rem; width: min(26rem, 92vw); }
+      dialog::backdrop { background: rgba(0,0,0,0.55); }
+      dialog h3 { margin: 0 0 0.8rem; } dialog label { display: block; color: var(--dim); font-size: var(--holo-text-sm, 1rem); margin: 0.6rem 0 0.2rem; }
+      dialog input { width: 100%; background: #0b0f14; color: #e6edf3; border: 1px solid var(--line); border-radius: 7px; padding: 0.45rem 0.6rem; font: inherit; }
+      dialog .row { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+      dialog .opt { display: flex; align-items: center; gap: 0.5rem; color: var(--dim); margin-top: 0.7rem; font-size: var(--holo-text-sm, 1rem); }
+      dialog .opt input { width: auto; }
+      #addBtn { color: #06101f; background: var(--acc2); border-color: var(--acc2); font-weight: 700; }
+      #addBtn:hover { filter: brightness(1.08); color: #06101f; }
+
+      /* The "developing card": you watch a URL become a content-addressed κ-card. */
+      .card.developing { border-color: var(--acc2); cursor: default; }
+      .card.developing .thumb { display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(110deg, #0d1117 25%, #1b2230 50%, #0d1117 75%); background-size: 220% 100%; animation: shimmer 1.5s linear infinite; }
+      @keyframes shimmer { to { background-position: -220% 0; } }
+      .dev { width: 86%; text-align: center; }
+      .dev .stage { font: var(--holo-text-sm, 1rem) ui-monospace, Menlo, monospace; color: var(--acc2); margin-bottom: 0.55rem; min-height: 1.2em; }
+      .dev .bar { height: 4px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+      .dev .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width 0.35s ease; }
+      .dev .kap { font: var(--holo-text-sm, 1rem) ui-monospace, monospace; color: var(--acc); margin-top: 0.5rem; word-break: break-all; opacity: 0; transition: opacity 0.3s; }
+      .dev .kap.on { opacity: 1; }
+      .card.pulse { animation: pulse 1.3s ease; }
+      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(210,168,255,0.6); } 100% { box-shadow: 0 0 0 20px rgba(210,168,255,0); } }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <span class="brand">Holo <b>Player</b></span>
+      <span class="tag">· holospace</span>
+      <span class="k" id="kaddr" title="content address of the library / item">holo://library</span>
+      <span class="sp"></span>
+      <input id="search" type="search" placeholder="Search…" spellcheck="false" autocomplete="off" aria-label="search the library" />
+      <span class="src native" id="srcChip">κ-store</span>
+      <button id="addBtn" title="add a video by URL — watch it become a content-addressed card">＋ Add</button>
+      <button id="connectBtn" title="connect to a Jellyfin server (its API)">Server</button>
+    </div>
+
+    <main>
+      <section id="library" class="view">
+        <div class="section-h" id="secHead">Library <small id="secSub"></small></div>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden>No items yet — hit <b>＋ Add</b> and paste a video URL. It becomes a content-addressed card.</div>
+      </section>
+
+      <section id="detail" class="view" hidden>
+        <button class="back" data-back>‹ Library</button>
+        <div class="hero">
+          <div class="poster" id="dPoster"></div>
+          <div class="info">
+            <h1 id="dTitle"></h1>
+            <div class="row" id="dRow"></div>
+            <div class="ov" id="dOverview"></div>
+            <div class="btns">
+              <button class="btn primary" id="dPlay">▶ Play</button>
+              <button class="btn" id="dDash" title="play the same κ-segments via MPEG-DASH">DASH</button>
+            </div>
+            <p class="ka" id="dKappa" title="Law L5: the bytes re-derive to this κ"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="player" class="view" hidden>
+        <button class="back" data-back>‹ Library</button>
+        <iframe id="vframe" title="Holo Video" allow="autoplay; fullscreen; clipboard-read; clipboard-write"></iframe>
+      </section>
+    </main>
+    <div id="toast"></div>
+
+    <dialog id="addDialog">
+      <h3>Add a video</h3>
+      <label>Paste a YouTube (or any video) URL</label>
+      <input id="addUrl" placeholder="https://www.youtube.com/watch?v=…" />
+      <label class="opt"><input type="checkbox" id="addFull" /> Full video (slower) — default is a fast 60-second clip</label>
+      <div class="row"><button class="btn" id="addCancel">Cancel</button><button class="btn primary" id="addGo">⚡ Add</button></div>
+    </dialog>
+
+    <dialog id="jfDialog">
+      <h3>Connect to a Jellyfin server</h3>
+      <label>Server URL</label><input id="jfUrl" placeholder="http://localhost:8096" />
+      <label>Username</label><input id="jfUser" placeholder="user" />
+      <label>Password</label><input id="jfPass" type="password" placeholder="(optional)" />
+      <div class="row"><button class="btn" id="jfCancel">Cancel</button><button class="btn primary" id="jfConnect">Connect</button></div>
+    </dialog>
+
+    <script src="/.holo/sha256/6e0ad52eeab97acfceb43932e5e1f6a3783807fa52e8bf8890908076e88c44dd.js" data-holo-shared="holo-jellyfin.js"></script>
+    <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      let toastT; const toast = (m) => { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2000); };
+      const fmtDur = (s) => { s = Math.round(s); const m = Math.floor(s / 60), ss = s % 60; return s >= 3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(ss).padStart(2,"0")}` : `${m}:${String(ss).padStart(2,"0")}`; };
+      const RESUME = (k) => "holoplayer.resume." + k;
+      const getResume = (it) => { try { return JSON.parse(localStorage.getItem(RESUME(it.holoKappa)) || "null"); } catch { return null; } };
+      const setResume = (it, pos, dur) => { try { localStorage.setItem(RESUME(it.holoKappa), JSON.stringify({ pos, dur, at: Date.now() })); } catch {} };
+
+      let items = [], filtered = [], focus = 0, current = null;
+
+      // ── views ────────────────────────────────────────────────────────────────
+      const views = { library: $("library"), detail: $("detail"), player: $("player") };
+      function show(name) {
+        for (const k in views) views[k].hidden = k !== name;
+        if (name !== "player") tearDownPlayer();
+      }
+
+      // ── library grid ───────────────────────────────────────────────────────────
+      function renderGrid() {
+        const q = $("search").value.trim().toLowerCase();
+        filtered = q ? items.filter((it) => it.name.toLowerCase().includes(q)) : items.slice();
+        $("secSub").textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}${q ? ` matching “${q}”` : ""}`;
+        $("empty").hidden = items.length > 0;
+        const grid = $("grid"); grid.innerHTML = "";
+        filtered.forEach((it, i) => {
+          const r = getResume(it), pct = r && r.dur ? Math.min(100, 100 * r.pos / r.dur) : 0;
+          const card = document.createElement("div");
+          card.className = "card"; card.tabIndex = 0; card.dataset.i = i;
+          card.innerHTML = `
+            <div class="thumb" style="${it.posterUrl ? `background-image:url('${it.posterUrl}')` : ""}">
+              <div class="play">▶</div>
+              <div class="dur">${fmtDur(it.runtimeSec)}</div>
+              ${pct > 1 ? `<div class="resume"><i style="width:${pct}%"></i></div>` : ""}
+            </div>
+            <div class="meta"><div class="t">${esc(it.name)}</div><div class="s">${it.source === "native" ? "κ " + (it.kappa || "").slice(7, 19) + "…" : "jellyfin"}</div></div>`;
+          card.addEventListener("click", () => openDetail(it));
+          card.addEventListener("focus", () => (focus = i));
+          grid.appendChild(card);
+        });
+      }
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+      // ── detail ───────────────────────────────────────────────────────────────
+      function openDetail(it) {
+        current = it; show("detail");
+        $("dPoster").style.backgroundImage = it.posterUrl ? `url('${it.posterUrl}')` : "";
+        $("dTitle").textContent = it.name;
+        const r = getResume(it);
+        $("dRow").innerHTML = [it.year, fmtDur(it.runtimeSec), it.source === "native" ? "content-addressed" : "jellyfin", it.dashSrc ? "HLS · DASH" : "HLS"].filter(Boolean).map((x) => `<span>${esc(String(x))}</span>`).join("");
+        $("dOverview").textContent = it.overview || "";
+        $("dKappa").textContent = it.kappa ? "holo://" + it.kappa : "(remote source — not content-addressed)";
+        $("dPlay").textContent = r && r.pos > 5 ? `▶ Resume ${fmtDur(r.pos)}` : "▶ Play";
+        $("dDash").style.display = it.dashSrc ? "" : "none";
+        $("kaddr").textContent = it.kappa ? "holo://" + it.kappa.slice(7, 27) + "…" : "jellyfin://" + it.id;
+        $("dPlay").onclick = () => play(it, it.playSrc, it.playType);
+        $("dDash").onclick = () => play(it, it.dashSrc, "application/dash+xml");
+      }
+
+      // ── player: nest Holo Video, hand it the source over postMessage ───────────
+      let frameReady = false, pendingPlay = null, saveT = 0;
+      function play(it, src, type) {
+        current = it; show("player"); frameReady = false; pendingPlay = { it };
+        // Hand the source to Holo Video through its own URL contract (?src + ?k): a
+        // deterministic, κ-verified initial load (no postMessage race). The "holo-video"
+        // protocol is then used only for control (resume seek) + status (save position).
+        const q = new URLSearchParams({ gpu: "1", src });
+        if (it.kappa) q.set("k", it.kappa);
+        if (type === "application/dash+xml") q.set("type", type);
+        $("vframe").src = "video.html?" + q.toString();
+      }
+      function tearDownPlayer() { const f = $("vframe"); if (f.src) f.src = "about:blank"; frameReady = false; pendingPlay = null; }
+      function postToFrame(msg) { try { $("vframe").contentWindow.postMessage(msg, "*"); } catch {} }
+
+      addEventListener("message", (e) => {
+        const m = e.data; if (!m || typeof m !== "object") return;
+        if (m.type === "holo-video-ready" && pendingPlay) {
+          frameReady = true;
+          const { it } = pendingPlay;
+          // Resume where we left off (Jellyfin UserData), via the holo-video control protocol.
+          const r = getResume(it);
+          if (r && r.pos > 5 && (!it.runtimeSec || r.pos < it.runtimeSec - 5)) setTimeout(() => postToFrame({ type: "holo-video-control", action: "seek", time: r.pos }), 1000);
+        } else if (m.type === "holo-video-status" && current) {
+          if (m.currentTime > 0 && Date.now() - saveT > 1500) { saveT = Date.now(); setResume(current, m.currentTime, m.duration || current.runtimeSec); }
+        }
+      });
+
+      // ── keyboard: arrows move focus · Enter opens · Esc backs out ───────────────
+      addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" && e.key !== "Escape") return;
+        if (!views.library.hidden) {
+          const cards = [...document.querySelectorAll(".card")];
+          if (!cards.length) return;
+          const cols = Math.max(1, Math.floor($("grid").clientWidth / 224));
+          if (e.key === "ArrowRight") focus = Math.min(cards.length - 1, focus + 1);
+          else if (e.key === "ArrowLeft") focus = Math.max(0, focus - 1);
+          else if (e.key === "ArrowDown") focus = Math.min(cards.length - 1, focus + cols);
+          else if (e.key === "ArrowUp") focus = Math.max(0, focus - cols);
+          else if (e.key === "Enter") { cards[focus]?.click(); return; }
+          else if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
+          else return;
+          e.preventDefault(); cards[focus]?.focus();
+        } else if (e.key === "Escape") { show("library"); $("kaddr").textContent = libKaddr; }
+      });
+      for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", () => { show("library"); $("kaddr").textContent = libKaddr; renderGrid(); });
+      $("search").addEventListener("input", renderGrid);
+
+      // ── sources: native κ-store (default) + optional Jellyfin server ───────────
+      let libKaddr = "holo://library";
+      async function loadNative() {
+        try {
+          const lib = await HoloJellyfin.native();
+          items = lib.items; $("srcChip").className = "src native"; $("srcChip").textContent = "κ-store";
+          try { const man = await (await fetch("player/library-manifest.json", { cache: "no-store" })).json();
+            libKaddr = "holo://" + (man["library.json"] || "library").slice(7, 27) + "…"; } catch {}
+          $("kaddr").textContent = libKaddr; renderGrid();
+          if (window.HoloTeleport && items[0]) HoloTeleport.stamp("");
+        } catch (err) { toast("library load failed: " + err.message); $("empty").hidden = false; }
+      }
+      // ── ＋ Add: a URL becomes a content-addressed card, live ───────────────────
+      // POST /ingest streams newline-JSON progress; a "developing card" fills in as the
+      // server resolves → downloads → transcodes → pins → verifies. Dedup is instant.
+      $("addBtn").addEventListener("click", () => { $("addUrl").value = ""; $("addDialog").showModal(); setTimeout(() => $("addUrl").focus(), 50); });
+      $("addCancel").addEventListener("click", () => $("addDialog").close());
+      $("addUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("addGo").click(); } });
+      $("addGo").addEventListener("click", () => {
+        const url = $("addUrl").value.trim(); if (!/^https?:\/\//i.test(url)) { toast("enter a valid http(s) URL"); return; }
+        const seconds = $("addFull").checked ? 0 : 60;
+        $("addDialog").close(); show("library"); startAdd(url, seconds);
+      });
+      // Paste a URL anywhere → prefilled Add.
+      document.addEventListener("paste", (e) => {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        const t = (e.clipboardData?.getData("text") || "").trim();
+        if (/^https?:\/\/[^\s]+$/i.test(t)) { $("addUrl").value = t; $("addDialog").showModal(); }
+      });
+
+      function devCard(url) {
+        const c = document.createElement("div"); c.className = "card developing";
+        c.innerHTML = `<div class="thumb"><div class="dev"><div class="stage">starting…</div><div class="bar"><i></i></div><div class="kap"></div></div></div><div class="meta"><div class="t">Adding…</div><div class="s url"></div></div>`;
+        c.querySelector(".url").textContent = url.replace(/^https?:\/\//, "").slice(0, 42);
+        $("empty").hidden = true; $("grid").prepend(c); c.scrollIntoView({ block: "nearest" });
+        return c;
+      }
+      async function startAdd(url, seconds) {
+        const card = devCard(url);
+        const stage = card.querySelector(".stage"), bar = card.querySelector(".bar i"),
+          kap = card.querySelector(".kap"), title = card.querySelector(".t");
+        const set = (s, pct) => { stage.textContent = s; if (pct != null) bar.style.width = pct + "%"; };
+        const fail = (msg) => { set("✗ " + msg, 100); card.style.borderColor = "#f85149"; setTimeout(() => card.remove(), 4500); toast("add failed: " + msg); };
+        let newId = "";
+        const onEvent = (e) => {
+          switch (e.stage) {
+            case "resolving": set("resolving…", 6); break;
+            case "resolved": newId = e.id; title.textContent = e.title || "Adding…"; break;
+            case "dedup": set("already in your κ-store ⚡", 92); break;
+            case "downloading": set(e.pct != null ? `downloading… ${e.pct.toFixed(0)}%` : "downloading…", e.pct != null ? 8 + e.pct * 0.47 : 12); break;
+            case "transcoding": set("transcoding → CMAF…", 60); break;
+            case "pinned": set("content-addressing…", 86); kap.textContent = "κ " + (e.kappa || "").slice(7, 27) + "…"; kap.classList.add("on"); break;
+            case "scanning": set("adding to library…", 95); break;
+            case "done": set("✓ verified", 100); finishAdd(newId || e.id); break;
+            case "error": fail(e.message || "failed"); break;
+          }
+        };
+        try {
+          const res = await fetch("/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, seconds }) });
+          if (!res.ok || !res.body) throw new Error((await res.text().catch(() => "")) || "HTTP " + res.status);
+          const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+          for (;;) {
+            const { value, done } = await reader.read(); if (done) break;
+            buf += dec.decode(value, { stream: true }); let i;
+            while ((i = buf.indexOf("\n")) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (ln.trim()) { try { onEvent(JSON.parse(ln)); } catch {} } }
+          }
+        } catch (err) { fail(err.message); }
+      }
+      async function finishAdd(id) {
+        await loadNative();                       // re-fetch the catalog; the dev card is replaced by the real one
+        setTimeout(() => {
+          const idx = filtered.findIndex((it) => it.id === id);
+          const el = [...document.querySelectorAll(".card")][idx >= 0 ? idx : 0];
+          if (el) { el.classList.add("pulse"); el.focus({ preventScroll: false }); el.scrollIntoView({ behavior: "smooth", block: "center" }); focus = idx >= 0 ? idx : 0; }
+          toast("✓ added · " + (items.find((it) => it.id === id)?.name || "ready"));
+        }, 80);
+      }
+
+      $("connectBtn").addEventListener("click", () => $("jfDialog").showModal());
+      $("jfCancel").addEventListener("click", () => $("jfDialog").close());
+      $("jfConnect").addEventListener("click", async () => {
+        $("jfDialog").close();
+        try {
+          toast("connecting…");
+          const lib = await HoloJellyfin.server($("jfUrl").value, $("jfUser").value, $("jfPass").value);
+          items = lib.items; $("srcChip").className = "src jellyfin"; $("srcChip").textContent = lib.name || "jellyfin";
+          libKaddr = "jellyfin://" + ($("jfUrl").value || "").replace(/^https?:\/\//, ""); $("kaddr").textContent = libKaddr;
+          renderGrid(); toast(`connected · ${items.length} items`);
+        } catch (err) { toast("connect failed: " + err.message); }
+      });
+
+      // public handle for the witness / automation
+      window.holoPlayer = { get items() { return items; }, openDetail, play, show, loadNative };
+      loadNative();
+    </script>
+      <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+  </body>
+</html>

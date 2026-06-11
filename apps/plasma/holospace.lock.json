@@ -1,0 +1,47 @@
+{
+  "@context": {
+    "dcterms": "http://purl.org/dc/terms/"
+  },
+  "root": "did:holo:sha256:e37e0157561c8a77dc5f3f7f5591ceac126f9144212169b657ebdfbca3d74b2a",
+  "identifier": "org.kde.PlasmaDesktop",
+  "algo": "sha256",
+  "files": 6,
+  "closure": {
+    "apps/plasma/holospace.json": {
+      "kappa": "did:holo:sha256:5e2a1839ce151f032a9d6089608f77ec177a0359e1bcf724a57a4ae598a25b1b",
+      "sri": "sha256-XioYOc4VHwMqnWCJYI937Bd6A1nhvPckpXpK5ZiiWxs=",
+      "multibase": "uEiBeKhg5zhUfAyqdYIlgj3fsF3oDWeG89ySlekrlmKJbGw",
+      "bytes": 2090
+    },
+    "apps/plasma/icon.svg": {
+      "kappa": "did:holo:sha256:9267a06d7d784073bebb9946c6f01b625beef0805cdb8af9dca841c593e4ec19",
+      "sri": "sha256-kmegbX14QHO+u5lGxvAbYlvu8IBc24r53KhBxZPk7Bk=",
+      "multibase": "uEiCSZ6BtfXhAc767mUbG8BtiW-7wgFzbivncqEHFk-TsGQ",
+      "bytes": 460
+    },
+    "apps/plasma/index.html": {
+      "kappa": "did:holo:sha256:e71a7f205a8b66ddbba4b580b5685c013a3e3c1ac8bc9e819e790ac7c7d621d8",
+      "sri": "sha256-5xp/IFqLZt27pLWAtWhcATo+PBrIvJ6BnnkKx8fWIdg=",
+      "multibase": "uEiDnGn8gWotm3buktYC1aFwBOj48Gsi8noGeeQrHx9Yh2A",
+      "bytes": 3542
+    },
+    "_shared/holo-mobile.css": {
+      "kappa": "did:holo:sha256:590dedd73cbdd94a82bf83b0bb2a4b2d3cb062cd7b7ef5ed6039e8460c8568a8",
+      "sri": "sha256-WQ3t1zy92UqCv4OwuypLLTywYs17fvXtYDnoRgyFaKg=",
+      "multibase": "uEiBZDe3XPL3ZSoK_g7C7KkstPLBizXt-9e1gOehGDIVoqA",
+      "bytes": 5187
+    },
+    "_shared/holo-theme.js": {
+      "kappa": "did:holo:sha256:293a9ac28f6139046ef0300a444579adbee5eb7fb2e3f86f9305507cacc497c0",
+      "sri": "sha256-KTqawo9hOQRu8DAKREV5rb7l63+y4/hvkwVQfKzEl8A=",
+      "multibase": "uEiApOprCj2E5BG7wMApERXmtvuXrf7Lj-G-TBVB8rMSXwA",
+      "bytes": 40976
+    },
+    "_shared/holo-conscience.js": {
+      "kappa": "did:holo:sha256:7be6f57e82f90eb55b0d4bc74e18cff9a944d9ba88d1d5ceccaf32d2bf4cf2b7",
+      "sri": "sha256-e+b1foL5DrVbDUvHThjP+alE2bqI0dXOzK8y0r9M8rc=",
+      "multibase": "uEiB75vV-gvkOtVsNS8dOGM_5qUTZuojR1c7MrzLSv0zytw",
+      "bytes": 18905
+    }
+  }
+}

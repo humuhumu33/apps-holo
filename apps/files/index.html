@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Holo Files — the native explorer for Hologram OS</title>
+<link rel="icon" href="icon.svg" />
+<link rel="stylesheet" href="_shared/holo-mobile.css" />
+<!-- Holo UI (theme/look engine) + Holo UX (device-tier profile) — every object wears the one design
+     system, and the host's native feel is resolved from holo-platform. No framework, no CDN (Law L4). -->
+<script src="_shared/holo-ui-kernel.js"></script>
+<script type="module" src="_shared/holo-ux.js"></script>
+<script type="module" src="_shared/holo-object.js"></script>
+<!-- Holo Cloud's data layer (HoloWebDAV, classic global) — so Files mounts the SAME content-addressed
+     OPFS κ-store the Holo Cloud app uses: a file sent here appears there and vice versa. -->
+<script src="_shared/holo-webdav.js"></script>
+<style>
+  :root{
+    color-scheme: dark;
+    --accent:#3aa0ff; --accent-ink:#fff;
+    --bg:#0b0f17; --chrome:#0e131dF2; --panel:#121826; --panel2:#161d2c; --hover:#1b2433; --sel:#1f3553;
+    --line:#222c3d; --line2:#2c3850; --ink:#e6ecf5; --dim:#9aa7bd; --faint:#6b7890;
+    --ok:#34d399; --bad:#fb6f7d; --warn:#f5b545;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --r:10px; --side-w:236px; --details-w:300px; --row-h:30px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font:var(--holo-text-sm, 1rem)/1.5 var(--sys);-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;user-select:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  ::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:#33415a;border:3px solid transparent;background-clip:content-box;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background:#46587a;background-clip:content-box}
+
+  /* ── command bar (the toolbar + breadcrumb address bar) ─────────────────────────────── */
+  #bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--chrome);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(14px);flex:0 0 auto;height:46px}
+  .nav{display:flex;gap:2px}
+  .ico{width:30px;height:30px;border-radius: var(--holo-radius-sm, 8px);display:grid;place-items:center;color:var(--dim)}
+  .ico:hover{background:var(--hover);color:var(--ink)} .ico:disabled{opacity:.32;background:none;cursor:default}
+  .ico svg{width:17px;height:17px}
+  #crumbs{flex:1;display:flex;align-items:center;gap:1px;min-width:0;height:30px;padding:0 6px;background:var(--panel);
+    border:1px solid var(--line);border-radius: var(--holo-radius-sm, 8px);overflow:hidden}
+  .crumb{display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;color:var(--ink);white-space:nowrap;font-size: var(--holo-text-sm, 1rem)}
+  .crumb:hover{background:var(--hover)} .crumb .sep{color:var(--faint);margin:0 -2px} .crumb.root{color:var(--dim)}
+  .crumb svg{width:14px;height:14px;opacity:.85}
+  #search{display:flex;align-items:center;gap:6px;width:200px;height:30px;padding:0 9px;background:var(--panel);
+    border:1px solid var(--line);border-radius: var(--holo-radius-sm, 8px);color:var(--dim);transition:width .15s,border-color .15s}
+  #search:focus-within{border-color:var(--accent);width:240px} #search input{flex:1;background:none;border:0;color:var(--ink);outline:none;font:inherit;min-width:0}
+  #search svg{width:15px;height:15px}
+  .views{display:flex;gap:1px;background:var(--panel);border:1px solid var(--line);border-radius: var(--holo-radius-sm, 8px);padding:2px}
+  .vbtn{width:28px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--dim)}
+  .vbtn:hover{color:var(--ink)} .vbtn.on{background:var(--accent);color:var(--accent-ink)} .vbtn svg{width:15px;height:15px}
+
+  /* ── body: sidebar · main · details ─────────────────────────────────────────────────── */
+  #body{flex:1;display:flex;min-height:0}
+  #side{width:var(--side-w);flex:0 0 auto;background:var(--chrome);border-right:1px solid var(--line);overflow-y:auto;padding:8px 8px 20px}
+  .sgroup{margin:6px 4px 4px;font:600 var(--holo-text-sm, 1rem) var(--sys);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .sitem{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius: var(--holo-radius-sm, 8px);color:var(--ink);cursor:pointer;font-size: var(--holo-text-sm, 1rem)}
+  .sitem:hover{background:var(--hover)} .sitem.on{background:var(--sel)} .sitem.on .si-ico{color:var(--accent)}
+  .si-ico{width:18px;height:18px;flex:0 0 auto;color:var(--dim);display:grid;place-items:center} .si-ico svg{width:18px;height:18px}
+  .sitem small{margin-left:auto;color:var(--faint);font:var(--holo-text-sm, 1rem) var(--mono)}
+
+  #main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+  #list{flex:1;overflow:auto;position:relative}
+
+  /* table / details view */
+  table.det{width:100%;border-collapse:collapse;font-size: var(--holo-text-sm, 1rem)}
+  table.det thead th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--faint);font-weight:600;
+    padding:7px 10px;border-bottom:1px solid var(--line);z-index:2;font-size: var(--holo-text-sm, 1rem);cursor:pointer;white-space:nowrap}
+  table.det thead th:hover{color:var(--ink)}
+  table.det td{padding:0 10px;height:var(--row-h);border-bottom:1px solid #ffffff08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+  table.det tr{cursor:default} table.det tbody tr:hover{background:var(--hover)} table.det tr.sel{background:var(--sel)!important}
+  .nm{display:flex;align-items:center;gap:9px;min-width:0} .nm .gl{width:18px;height:18px;flex:0 0 auto}
+  .nm .t{overflow:hidden;text-overflow:ellipsis} .kcell{font:var(--holo-text-sm, 1rem) var(--mono);color:var(--accent);opacity:.85}
+  .vchip{display:inline-flex;align-items:center;gap:4px;font:var(--holo-text-sm, 1rem) var(--mono);color:var(--faint)}
+  .vchip.ok{color:var(--ok)} .vchip.bad{color:var(--bad)} .vchip svg{width:12px;height:12px}
+
+  /* list (compact) */
+  .listv{padding:6px} .lrow{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:7px;cursor:default}
+  .lrow:hover{background:var(--hover)} .lrow.sel{background:var(--sel)} .lrow .meta{margin-left:auto;color:var(--faint);font:var(--holo-text-sm, 1rem) var(--mono)}
+
+  /* grid / tiles */
+  .grid{display:grid;gap:10px;padding:14px}
+  .grid.icons{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+  .grid.tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .cell{border-radius:11px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:default;text-align:center;border:1px solid transparent}
+  .cell:hover{background:var(--hover)} .cell.sel{background:var(--sel);border-color:var(--line2)}
+  .cell .gl{width:46px;height:46px} .cell .cn{font-size: var(--holo-text-sm, 1rem);line-height:1.3;word-break:break-word;max-width:100%}
+  .grid.tiles .cell{flex-direction:row;align-items:center;text-align:left;padding:12px} .grid.tiles .gl{width:38px;height:38px;flex:0 0 auto}
+  .grid.tiles .ct{min-width:0} .grid.tiles .cn{font-size: var(--holo-text-sm, 1rem)} .grid.tiles .csub{font:var(--holo-text-sm, 1rem) var(--mono);color:var(--accent);opacity:.8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* columns (Finder miller view) */
+  .cols{display:flex;height:100%;overflow-x:auto}
+  .col{width:240px;flex:0 0 auto;border-right:1px solid var(--line);overflow-y:auto;padding:5px}
+  .col .lrow.sel{background:var(--sel)}
+  .col .chev{margin-left:auto;color:var(--faint)}
+
+  /* ── Home landing page (the Files "Home" tab) ───────────────────────────────────────── */
+  #homepg{padding:26px 30px;overflow:auto;height:100%}
+  .hhead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+  .hhead img{width:40px;height:40px} .hhead h1{font-size:20px;margin:0;font-weight:650}
+  .hsub{color:var(--dim);margin:2px 0 22px;font-size: var(--holo-text-sm, 1rem)}
+  .qsec{font:600 var(--holo-text-sm, 1rem) var(--sys);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:18px 0 10px}
+  .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .qcard{display:flex;align-items:center;gap:13px;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:13px;cursor:pointer;transition:transform .1s,border-color .1s,background .1s}
+  .qcard:hover{transform:translateY(-1px);border-color:var(--line2);background:var(--panel2)}
+  .qcard .qi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#0c1220;border:1px solid var(--line);color:var(--accent)} .qcard .qi svg{width:21px;height:21px}
+  .qcard .qn{font-weight:600;font-size: var(--holo-text-sm, 1rem)} .qcard .qd{color:var(--faint);font-size: var(--holo-text-sm, 1rem);margin-top:2px}
+  .qcard .qx{margin-left:auto;color:var(--faint);font:var(--holo-text-sm, 1rem) var(--mono)}
+
+  /* ── details pane ───────────────────────────────────────────────────────────────────── */
+  #details{width:var(--details-w);flex:0 0 auto;background:var(--chrome);border-left:1px solid var(--line);overflow-y:auto;display:none}
+  #details.on{display:block} body.nodet #details{display:none}
+  .dprev{height:172px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0,#15203400,#0a0e16);border-bottom:1px solid var(--line);overflow:hidden}
+  .dprev .gl{width:74px;height:74px} .dprev img,.dprev .codeprev{max-width:100%;max-height:100%}
+  .codeprev{font:var(--holo-text-sm, 1rem)/1.45 var(--mono);color:var(--dim);padding:12px;white-space:pre;overflow:hidden;width:100%;height:100%}
+  .dpad{padding:16px} .dname{font-size: var(--holo-text-sm, 1rem);font-weight:650;word-break:break-word;display:flex;align-items:center;gap:8px}
+  .dmeta{margin-top:14px;display:grid;gap:10px}
+  .drow{display:grid;gap:3px} .drow .l{font:600 var(--holo-text-sm, 1rem) var(--sys);text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+  .drow .v{font-size: var(--holo-text-sm, 1rem);word-break:break-all} .drow .v.k{font:var(--holo-text-sm, 1rem) var(--mono);color:var(--accent)}
+  .vbtnbig{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:10px;
+    background:var(--accent);color:var(--accent-ink);font-weight:600;border:1px solid var(--accent)}
+  .vbtnbig:hover{filter:brightness(1.08)} .vbtnbig.ok{background:#0e2c22;border-color:var(--ok);color:var(--ok)} .vbtnbig.bad{background:#2c1014;border-color:var(--bad);color:var(--bad)}
+  .vbtnbig svg{width:16px;height:16px}
+  .lawnote{margin-top:10px;font-size: var(--holo-text-sm, 1rem);color:var(--faint);line-height:1.5}
+
+  /* the κ re-derive ripple — a little magic when verifying (Law L5) */
+  @keyframes ripple{0%{transform:scale(.4);opacity:.55}100%{transform:scale(2.4);opacity:0}}
+  .ripple{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:ripple .9s ease-out forwards}
+
+  /* ── status bar ─────────────────────────────────────────────────────────────────────── */
+  #status{flex:0 0 auto;display:flex;align-items:center;gap:14px;height:26px;padding:0 12px;background:var(--chrome);
+    border-top:1px solid var(--line);color:var(--faint);font:var(--holo-text-sm, 1rem) var(--sys)}
+  #status .sp{margin-left:auto} #status b{color:var(--dim);font-weight:600} #status .k{color:var(--accent);font-family:var(--mono)}
+  #status .badge{display:inline-flex;align-items:center;gap:5px;color:var(--ok)} #status .badge svg{width:12px;height:12px}
+
+  /* empty + toast + context menu */
+  .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--faint);gap:14px;padding:30px}
+  .empty .ebtn{display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+  #toast{position:fixed;left:50%;bottom:42px;transform:translate(-50%,12px);background:#0d1220f5;border:1px solid var(--line2);border-radius:99px;
+    padding:8px 16px;font-size: var(--holo-text-sm, 1rem);opacity:0;pointer-events:none;transition:.18s;z-index:60;box-shadow:0 10px 30px #0008}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #ctx{position:fixed;z-index:70;min-width:188px;background:#0e1422f7;border:1px solid var(--line2);border-radius:10px;padding:5px;
+    box-shadow:0 16px 50px #000a;backdrop-filter:blur(12px);display:none}
+  #ctx.on{display:block} .mi{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:7px;font-size: var(--holo-text-sm, 1rem);cursor:pointer}
+  .mi:hover{background:var(--accent);color:var(--accent-ink)} .mi.sepb{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+  .mi svg{width:15px;height:15px;opacity:.85} .mi.danger{color:var(--bad)} .mi.danger:hover{background:var(--bad);color:#fff}
+
+  /* ── per-OS skins — the same model, the host's native chrome ────────────────────────── */
+  html[data-os="macos"], html[data-os="ios"], html[data-os="ipados"]{ --r:9px }
+  html[data-os="macos"] #bar, html[data-os="ipados"] #bar{justify-content:flex-start} /* Finder toolbar feel */
+  html[data-os="macos"] #crumbs, html[data-os="ipados"] #crumbs{background:transparent;border-color:transparent}
+  html[data-os="macos"] #side, html[data-os="ios"] #side, html[data-os="ipados"] #side{background:#10141cd9}
+  html[data-os="windows"] .views .vbtn.on{border-radius:6px} /* Fluent */
+  html[data-os="windows"] #crumbs{border-radius:5px} html[data-os="windows"] #search{border-radius:5px}
+  html[data-os="android"] #bar, html[data-os="ios"] #bar{height:52px}
+  html[data-os="android"] .sitem, html[data-os="ios"] .sitem{padding:11px 10px;font-size: var(--holo-text-sm, 1rem)} /* bigger touch targets */
+  html[data-os="android"] table.det td, html[data-os="ios"] table.det td{height:42px}
+  html[data-os="linux"] #crumbs .crumb{background:var(--panel2);border:1px solid var(--line);margin-right:3px;border-radius:7px} /* Adwaita pathbar pills */
+  html[data-touch="1"] ::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body class="nodet">
+  <!-- tab strip -->
+  <div id="tabs">
+    <div class="tabstrip" id="tabstrip"></div>
+    <button class="ico tabadd" id="tabadd" title="New tab">{i:plus}</button>
+  </div>
+  <!-- command bar -->
+  <div id="bar">
+    <div class="nav">
+      <button class="ico" id="back" title="Back" disabled>{i:back}</button>
+      <button class="ico" id="fwd" title="Forward" disabled>{i:fwd}</button>
+      <button class="ico" id="up" title="Up" disabled>{i:up}</button>
+      <button class="ico" id="refresh" title="Refresh">{i:refresh}</button>
+    </div>
+    <div id="crumbs"></div>
+    <button class="ico" id="newfolder" title="New folder" style="display:none">{i:newfolder}</button>
+    <div id="search"><span>{i:search}</span><input id="q" placeholder="Search" autocomplete="off" spellcheck="false"/></div>
+    <div class="views" id="views">
+      <button class="vbtn" data-v="details" title="Details">{i:vdetails}</button>
+      <button class="vbtn" data-v="list" title="List">{i:vlist}</button>
+      <button class="vbtn" data-v="tiles" title="Tiles">{i:vtiles}</button>
+      <button class="vbtn" data-v="grid" title="Icons">{i:vgrid}</button>
+      <button class="vbtn" data-v="columns" title="Columns">{i:vcolumns}</button>
+    </div>
+    <button class="ico" id="dualToggle" title="Dual pane">{i:splitpane}</button>
+    <button class="ico" id="detailsToggle" title="Details pane">{i:info}</button>
+  </div>
+
+  <div id="body">
+    <!-- sidebar -->
+    <nav id="side" aria-label="Locations"></nav>
+    <!-- main -->
+    <div id="main">
+      <div id="list"></div>
+    </div>
+    <!-- second pane (dual-pane) -->
+    <div id="pane2" aria-label="Second pane">
+      <div id="p2bar">
+        <button class="ico" id="p2back" title="Back">{i:back}</button>
+        <button class="ico" id="p2up" title="Up">{i:up}</button>
+        <div id="p2crumbs"></div>
+        <button class="ico" id="p2close" title="Close pane">{i:x}</button>
+      </div>
+      <div id="p2list"></div>
+    </div>
+    <!-- details -->
+    <aside id="details" aria-label="Details"></aside>
+  </div>
+
+  <!-- status -->
+  <div id="status">
+    <span id="st-count">—</span>
+    <span id="st-sel"></span>
+    <span class="sp"></span>
+    <span class="badge">{i:shield}<span>content-addressed</span></span>
+    <span>on <b id="st-os">…</b></span>
+  </div>
+
+  <div id="toast"></div>
+  <div id="ctx"></div>
+
+<script type="module">
+import HoloFiles, { fmtBytes, kindOf, extOf } from "./_shared/holo-files.js";
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+
+/* ── inline icon set (content-light, no CDN) — file glyphs + chrome glyphs ───────────── */
+const I = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  fwd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0020.5 15"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  newfolder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M12 11v4M10 13h4"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  vdetails:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  vlist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  vtiles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>',
+  vgrid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  vcolumns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M12 4v16M20 4v16"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  // file-type glyphs (filled, accent-tinted)
+  folder:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>',
+  app:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l4-6-4-6M8 6l-4 6 4 6"/></svg>',
+  data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+  text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13a0 0 0 01 0 0H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v6h6M9 13h6M9 17h6"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5L5 20"/></svg>',
+  audio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+  binary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h1v6M14 9h1v6"/></svg>',
+  archive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M11 13h2"/></svg>',
+  font:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20l5-14 5 14M7 14h6M16 20l3-9 3 9M17.5 17h3"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v6h6"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  drive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 11h18"/><circle cx="7.5" cy="15" r="1" fill="currentColor"/></svg>',
+  apps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M6 8.5v7M18 8.5v7M8.5 18h7"/></svg>',
+  chip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>',
+  verified:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 9l-6 6M9 9l6 6"/><circle cx="12" cy="12" r="9"/></svg>',
+  open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>',
+  rename:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 00.5-8.97A6 6 0 006 9.5 4.5 4.5 0 006.5 19z"/></svg>',
+  cloudup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 00.5-8.97A6 6 0 006 9.5 4.5 4.5 0 006.5 19"/><path d="M12 19v-7M9 14l3-3 3 3"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>',
+  info2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  splitpane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>',
+};
+// inflate {i:name} placeholders in the static HTML
+document.body.innerHTML = document.body.innerHTML.replace(/\{i:(\w+)\}/g, (_, n) => I[n] || "");
+const glyphFor = (n) => n.kind === "dir" ? I.folder : n.kind === "app" ? I.app : n.kind === "location" ? (I[n.glyph]||I.drive) : I[kindOf(n.name)] || I.file;
+
+/* ── native-OS adaptation (the same shell, tuned to the host) ───────────────────────── */
+const P = HoloFiles.platform();
+const SKIN = HoloFiles.skinFor(P);
+root.setAttribute("data-os", P.os);
+root.setAttribute("data-touch", P.touch ? "1" : "0");
+root.style.setProperty("--accent", P.accent || "#3aa0ff");
+if (P.font) root.style.setProperty("--sys", P.font);
+$("#st-os").textContent = `${P.label} · ${SKIN.name}`;
+document.title = `${SKIN.name} — Holo Files`;
+const mod = (e) => P.apple ? e.metaKey : e.ctrlKey;
+
+/* ── state + history ────────────────────────────────────────────────────────────────── */
+let view = localStorage.getItem("holo.files.view") || SKIN.defaultView || "details";
+let trail = [];                 // breadcrumb stack of nodes (trail[0] = a location)
+let items = [];                 // current listing
+let sel = null;                 // selected node
+let sortKey = "name", sortDir = 1;
+let histBack = [], histFwd = [];
+let selSet = new Set();          // multi-select: node ids
+let anchorIdx = -1;              // shift-range anchor
+let tabs = [], activeTab = 0;    // each tab owns its trail/history/view/selection
+let dragSrc = null;              // drag-and-drop: the node(s) being dragged
+let dragFromPane = null;         // which pane a drag started in ('a' = main, 'b' = second pane)
+let dualOn = false;              // dual-pane on?
+let p2 = { trail:[], hist:[], items:[], sel:null };   // the second pane's independent state
+const listCache = new Map();    // node.id → children (for columns + speed)
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._); toast._ = setTimeout(() => t.classList.remove("show"), 1900); };
+
+async function childrenOf(n){ if(listCache.has(n.id)) return listCache.get(n.id); const c = await HoloFiles.list(n); listCache.set(n.id, c); return c; }
+
+/* ── sidebar ────────────────────────────────────────────────────────────────────────── */
+const LOCS = HoloFiles.ROOTS();
+/* ── file tags — colored + persisted; content files follow their κ (tag once → tagged everywhere) ── */
+const TAGS=[{id:"red",name:"Red",color:"#ff5f57"},{id:"orange",name:"Orange",color:"#febc2e"},{id:"yellow",name:"Yellow",color:"#f5d90a"},{id:"green",name:"Green",color:"#34d399"},{id:"blue",name:"Blue",color:"#3aa0ff"},{id:"purple",name:"Purple",color:"#a78bfa"},{id:"gray",name:"Gray",color:"#9aa7bd"}];
+const TAGMAP=Object.fromEntries(TAGS.map(t=>[t.id,t]));
+let tagStore=(()=>{ try{ return JSON.parse(localStorage.getItem("holo.files.tags")||"{}")||{}; }catch{ return {}; } })();
+const saveTags=()=>{ try{ localStorage.setItem("holo.files.tags",JSON.stringify(tagStore)); }catch{} };
+const tagKey=(n)=> n&&n.did?("κ:"+String(n.did).split(":").pop()):((n&&n.path)||(n&&n.name)||"");
+const tagsOf=(n)=> tagStore[tagKey(n)]||[];
+function toggleTag(n,id){ const k=tagKey(n); const s=new Set(tagStore[k]||[]); s.has(id)?s.delete(id):s.add(id); if(s.size) tagStore[k]=[...s]; else delete tagStore[k]; saveTags(); }
+const tagDots=(n)=>{ const t=tagsOf(n); return t.length?`<span class="tagdots">${t.slice(0,4).map(id=>`<i class="td" style="background:${(TAGMAP[id]||{}).color||'#888'}"></i>`).join("")}</span>`:""; };
+function refreshTags(){ if(!searchMode && !isHome() && view!=="columns"){ try{ renderListing(); markSelection(); }catch{} } renderSide(); if(sel) renderDetails(sel); }
+async function filterByTag(id){
+  searchMode=true; sel=null; const list=$("#list"); list.innerHTML=`<div class="empty">Gathering tagged objects…</div>`;
+  const out=[];
+  for(const k in tagStore){ if(!tagStore[k].includes(id)) continue;
+    if(k.startsWith("κ:")){ try{ const r=await HoloFiles.resolveInput("holo://"+k.slice(2)); if(r&&r.kind==="node") out.push(r.node); }catch{} }
+    else if(k.startsWith("/")){ out.push({ id:"tag:"+k, name:k.split("/").pop(), path:k, kind:"file", source:"opfs", did:"", bytes:null, mime:HoloFiles.mimeOf(k) }); }
+  }
+  items=out; const t=TAGMAP[id]||{name:id,color:"#888"};
+  list.innerHTML=`<div class="srhead"><span><i class="td" style="display:inline-block;width:10px;height:10px;background:${t.color};vertical-align:middle"></i> ${out.length} object${out.length===1?"":"s"} tagged <b>${esc(t.name)}</b></span></div>`+(out.length?`<div class="listv">`+out.map((n,i)=>rowList(n,i)).join("")+`</div>`:`<div class="empty" style="position:static;padding:30px">No objects with this tag yet.</div>`);
+  wireRows(); setStatus();
+}
+
+function renderSide(){
+  const side = $("#side");
+  const used={}; for(const k in tagStore) for(const id of tagStore[k]) used[id]=(used[id]||0)+1;
+  const tagItems = TAGS.filter(t=>used[t.id]);
+  side.innerHTML = `<div class="sgroup">Locations</div>` + LOCS.map((l,i)=>
+    `<div class="sitem" data-loc="${i}"><span class="si-ico">${I[l.glyph]||I.drive}</span><span>${l.name}</span></div>`).join("")
+    + (tagItems.length?`<div class="sgroup">Tags</div>`+tagItems.map(t=>`<div class="sitem tagitem" data-tag="${t.id}"><span class="si-ico"><i class="td" style="background:${t.color};width:11px;height:11px"></i></span><span>${t.name}</span><small>${used[t.id]}</small></div>`).join(""):"")
+    + `<div class="sgroup">Pinned</div>` + LOCS.slice(0,3).map((l,i)=>
+    `<div class="sitem" data-loc="${i}" style="opacity:.85"><span class="si-ico">${I[l.glyph]||I.drive}</span><span>${l.name}</span></div>`).join("");
+  $$("#side .sitem[data-loc]").forEach(el=> el.onclick = ()=> openLocation(LOCS[+el.dataset.loc]));
+  $$("#side .tagitem").forEach(el=> el.onclick = ()=> filterByTag(el.dataset.tag));
+  markSide();
+}
+function markSide(){ const cur = trail[0]; $$("#side .sitem").forEach(el=> el.classList.toggle("on", cur && LOCS[+el.dataset.loc] && LOCS[+el.dataset.loc].source===cur.source && LOCS[+el.dataset.loc].path===cur.path)); }
+
+/* ── navigation ─────────────────────────────────────────────────────────────────────── */
+function openLocation(loc, push=true){ if(push) pushHist(); trail = [loc]; sel=null; selSet.clear(); anchorIdx=-1; render(); }
+async function drillInto(n, push=true){
+  if(n.kind==="file"){ select(n); return; }
+  if(push) pushHist();
+  trail = [...trail, n]; sel=null; selSet.clear(); anchorIdx=-1; render();
+}
+function crumbTo(i){ pushHist(); trail = trail.slice(0, i+1); sel=null; selSet.clear(); anchorIdx=-1; render(); }
+function up(){ if(trail.length>1){ pushHist(); trail.pop(); sel=null; selSet.clear(); anchorIdx=-1; render(); } }
+function pushHist(){ histBack.push(trail.slice()); histFwd.length=0; }
+function back(){ if(!histBack.length) return; histFwd.push(trail.slice()); trail = histBack.pop(); sel=null; selSet.clear(); anchorIdx=-1; render(); }
+function fwd(){ if(!histFwd.length) return; histBack.push(trail.slice()); trail = histFwd.pop(); sel=null; selSet.clear(); anchorIdx=-1; render(); }
+
+const cur = () => trail[trail.length-1];
+const isHome = () => trail.length===0;
+
+/* ── render ─────────────────────────────────────────────────────────────────────────── */
+async function render(){
+  if(searchMode){ searchMode=false; const q=$("#q"); if(q && q.value) q.value=""; }   // navigating exits search
+  if(tabs[activeTab]) tabs[activeTab].trail=trail; renderTabs();                       // keep the active tab label live
+  $("#back").disabled = !histBack.length; $("#fwd").disabled = !histFwd.length; $("#up").disabled = trail.length<=1;
+  markSide(); renderCrumbs();
+  const list = $("#list");
+  if(isHome()){ renderHome(); $("#newfolder").style.display="none"; setStatus(); return; }
+  const node = cur();
+  $("#newfolder").style.display = (node.source==="opfs") ? "" : "none";
+  list.innerHTML = `<div class="empty">Loading…</div>`;
+  let kids; try{ kids = await childrenOf(node); }catch(e){ list.innerHTML = `<div class="empty">Couldn't read this location.<div style="color:var(--faint);font:var(--holo-text-sm, 1rem) var(--mono)">${(e.message||e)}</div></div>`; return; }
+  items = sortItems(applyFilter(kids));
+  if(view==="columns") renderColumns(); else { renderListing(); markSelection(); }
+  setStatus(); if(sel) renderDetails(sel);
+}
+function renderCrumbs(){
+  const c = $("#crumbs");
+  if(isHome()){ c.innerHTML = `<span class="crumb root">${I.home}<span>Home</span></span>`; return; }
+  c.innerHTML = trail.map((n,i)=>{
+    const g = n.kind==="location" ? (I[n.glyph]||I.drive) : "";
+    return `<span class="crumb${i===0?' root':''}" data-i="${i}">${g}<span>${esc(n.name)}</span></span>${i<trail.length-1?`<span class="sep">${I.chev.replace(/width="2"/, 'width="1.6"')}</span>`:""}`;
+  }).join("");
+  $$("#crumbs .crumb").forEach(el=> el.dataset.i!=null && (el.onclick = ()=> crumbTo(+el.dataset.i)));
+}
+
+function renderListing(){
+  const list = $("#list");
+  if(!items.length){ list.innerHTML = emptyState(); wireEmpty(); return; }
+  if(view==="details") list.innerHTML = tableView();
+  else if(view==="list") list.innerHTML = `<div class="listv">`+items.map((n,i)=>rowList(n,i)).join("")+`</div>`;
+  else list.innerHTML = `<div class="grid ${view==="tiles"?"tiles":"icons"}">`+items.map((n,i)=>cellView(n,i,view)).join("")+`</div>`;
+  wireRows();
+}
+function tableView(){
+  const h = (k,l)=>`<th data-k="${k}">${l}${sortKey===k?(sortDir>0?" ▲":" ▼"):""}</th>`;
+  return `<table class="det"><thead><tr>${h("name","Name")}${h("did","Content address (κ)")}${h("bytes","Size")}${h("kind","Type")}<th>Verified</th></tr></thead><tbody>`
+    + items.map((n,i)=>`<tr data-i="${i}" class="${sel&&sel.id===n.id?'sel':''}">
+        <td><div class="nm"><span class="gl" style="color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${tagDots(n)}</div></td>
+        <td class="kcell">${kshort(n.did)}</td>
+        <td style="color:var(--dim)">${n.bytes!=null?fmtBytes(n.bytes):""}</td>
+        <td style="color:var(--dim)">${typeLabel(n)}</td>
+        <td><span class="vchip" data-v="${n.id}">${n.did?'κ pinned':n.kind==='dir'||n.kind==='app'?'—':''}</span></td>
+      </tr>`).join("") + `</tbody></table>`;
+}
+const rowList = (n,i)=>`<div class="lrow ${sel&&sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="width:18px;height:18px;color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${tagDots(n)}<span class="meta">${n.did?kshort(n.did):(n.role||"")} ${n.bytes!=null?'· '+fmtBytes(n.bytes):''}</span></div>`;
+const cellView = (n,i,v)=> v==="tiles"
+  ? `<div class="cell sel-${sel&&sel.id===n.id} ${sel&&sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="color:${tint(n)}">${glyphFor(n)}</span><div class="ct"><div class="cn">${esc(n.name)}</div><div class="csub">${n.did?kshort(n.did):typeLabel(n)}</div></div></div>`
+  : `<div class="cell ${sel&&sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="color:${tint(n)}">${glyphFor(n)}</span><div class="cn">${esc(n.name)}${tagDots(n)}</div></div>`;
+
+async function renderColumns(){
+  const list = $("#list");
+  // build a column per trail level by listing each level's children, highlighting the next-in-trail
+  const cols = [];
+  for(let i=0;i<trail.length;i++){
+    let kids=[]; try{ kids = await childrenOf(trail[i]); }catch{}
+    kids = sortItems(kids);
+    const nextSel = trail[i+1];
+    cols.push(`<div class="col" data-level="${i}">`+kids.map((n,j)=>{
+      const on = nextSel && nextSel.id===n.id || (sel && i===trail.length-1 && sel.id===n.id);
+      return `<div class="lrow ${on?'sel':''}" data-level="${i}" data-name="${esc(n.name)}"><span class="gl" style="width:16px;height:16px;color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${(n.kind==='dir'||n.kind==='app')?`<span class="chev">${I.chev}</span>`:""}</div>`;
+    }).join("")+`</div>`);
+    columnCache[i]=kids;
+  }
+  list.innerHTML = `<div class="cols">`+cols.join("")+`</div>`;
+  $$(".cols .col").forEach(col=>{ const lvl=+col.dataset.level; $$(".lrow",col).forEach((r,j)=>{ r.onclick=()=>{ const n=columnCache[lvl][j]; trail=trail.slice(0,lvl+1); if(n.kind==='dir'||n.kind==='app') drillInto(n,true); else { trail=trail.slice(0,lvl+1); select(n);} }; }); });
+  const c = list.querySelector(".cols"); if(c) c.scrollLeft = c.scrollWidth;
+}
+const columnCache = {};
+
+function wireRows(){
+  $$("#list [data-i]").forEach(el=>{
+    const n = items[+el.dataset.i];
+    el.onclick = (e)=>{ select(n, e); };
+    el.ondblclick = ()=>{ (n.kind==="dir"||n.kind==="app") ? drillInto(n) : openFile(n); };
+    el.oncontextmenu = (e)=>{ e.preventDefault(); if(!selSet.has(n.id)) select(n); openCtx(e, n); };
+    // drag-and-drop: every FILE drags OUT carrying its holo://κ (paste anywhere) + the real bytes
+    // (drop onto the desktop / another app). Home files are also internal-move sources; Home folders
+    // accept drops (move). A κ link dropped IN materializes (handled on #main).
+    if(n.kind==="file" || n.source==="opfs"){
+      el.setAttribute("draggable","true");
+      el.addEventListener("dragstart",(e)=>{
+        dragSrc = (selSet.has(n.id)&&selSet.size>1) ? selectedNodes() : [n]; dragFromPane="a";
+        el.classList.add("dragging");
+        try{
+          const link = holoLinkOf(n);                                  // holo://<hex> — sync if the κ is known/prewarmed
+          if(link){ e.dataTransfer.setData("text/uri-list", link+"\r\n"); e.dataTransfer.setData("text/plain", link); }
+          const warm = dragBlobs.get(n.id);                            // the real bytes → a droppable file on the OS
+          if(warm) e.dataTransfer.setData("DownloadURL", `${warm.mime}:${n.name}:${warm.url}`);
+          e.dataTransfer.effectAllowed = "copyMove";
+        }catch{}
+      });
+      el.addEventListener("dragend",()=>{ el.classList.remove("dragging"); dragSrc=null; dragFromPane=null; $$(".dropok").forEach(x=>x.classList.remove("dropok")); });
+      if(n.source==="opfs" && n.kind==="dir"){
+        el.addEventListener("dragover",(e)=>{ if(dragSrc){ e.preventDefault(); e.stopPropagation(); el.classList.add("dropok"); } });
+        el.addEventListener("dragleave",()=> el.classList.remove("dropok"));
+        el.addEventListener("drop", async (e)=>{ if(!dragSrc) return; e.preventDefault(); e.stopPropagation(); el.classList.remove("dropok"); const srcs=dragSrc; dragSrc=null; await dropAcross(n.path, srcs); });
+      }
+    }
+  });
+  $$("table.det thead th[data-k]").forEach(th=> th.onclick = ()=>{ const k=th.dataset.k; if(sortKey===k) sortDir=-sortDir; else {sortKey=k;sortDir=1;} render(); });
+}
+function select(n, e){
+  const idx = items.indexOf(n);
+  if(e && (e.metaKey||e.ctrlKey)){                              // toggle one
+    if(selSet.has(n.id)){ selSet.delete(n.id); if(sel&&sel.id===n.id) sel=lastSel(); }
+    else { selSet.add(n.id); sel=n; }
+    anchorIdx=idx;
+  } else if(e && e.shiftKey && anchorIdx>=0){                   // range
+    const a=Math.min(anchorIdx,idx), b=Math.max(anchorIdx,idx);
+    selSet=new Set(items.slice(a,b+1).map(x=>x.id)); sel=n;
+  } else { selSet=new Set([n.id]); anchorIdx=idx; sel=n; }      // single
+  markSelection();
+  if(sel){ document.body.classList.toggle("nodet",false); $("#details").classList.add("on"); renderDetails(sel); if(sel.kind==="file") prewarmDrag(sel); }
+  setStatus();
+}
+function lastSel(){ let id=null; for(const x of selSet) id=x; return items.find(n=>n.id===id)||null; }
+function markSelection(){ $$("#list [data-i]").forEach(el=>{ const it=items[+el.dataset.i]; el.classList.toggle("sel", !!(it && selSet.has(it.id))); }); }
+function selectedNodes(){ return items.filter(n=>selSet.has(n.id)); }
+
+/* ── drag-out-as-κ: a selected file is pre-warmed into a blob (the real bytes) + its holo://κ, so
+   dragging it OUT lands a droppable file on the desktop AND a content-address link in any text field. */
+const dragBlobs = new Map();          // node.id → { url, mime, link }
+function holoLinkOf(n){ const w=dragBlobs.get(n.id); if(w&&w.link) return w.link; if(n.did) return "holo://"+String(n.did).split(":").pop(); return ""; }
+async function prewarmDrag(n){
+  if(!n || n.kind!=="file" || dragBlobs.has(n.id)) return;
+  if(n.bytes!=null && n.bytes>32*1024*1024) return;          // cap pre-warm to keep selection snappy
+  try{ const {bytes,mime}=await HoloFiles.read(n,32*1024*1024); const url=URL.createObjectURL(new Blob([bytes],{type:mime||"application/octet-stream"})); const hex=n.did?String(n.did).split(":").pop():await sha256hexLocal(bytes); dragBlobs.set(n.id,{ url, mime:mime||"application/octet-stream", link:"holo://"+hex }); }catch{}
+}
+
+/* ── details pane + Law-L5 verify ───────────────────────────────────────────────────── */
+async function renderDetails(n){
+  const d = $("#details");
+  d.innerHTML = `
+    <div class="dprev" id="dprev"><span class="gl" style="width:74px;height:74px;color:${tint(n)}">${glyphFor(n)}</span></div>
+    <div class="dpad">
+      <div class="dname">${esc(n.name)}</div>
+      <div class="dmeta">
+        <div class="drow"><span class="l">Where</span><span class="v">${esc(prettyPath(n))}</span></div>
+        <div class="drow"><span class="l">Kind</span><span class="v">${typeLabel(n)}</span></div>
+        ${n.bytes!=null?`<div class="drow"><span class="l">Size</span><span class="v">${fmtBytes(n.bytes)}</span></div>`:""}
+        ${n.role?`<div class="drow"><span class="l">Role</span><span class="v" style="color:var(--dim)">${esc(n.role)}</span></div>`:""}
+        ${n.did?`<div class="drow"><span class="l">Content address · did:holo</span><span class="v k">${esc(n.did)}</span></div>`:""}
+        ${n.kind==="file"?`<div class="drow"><span class="l">Tags</span><span class="v"><span class="tagpick">${TAGS.map(t=>`<i class="dtd ${tagsOf(n).includes(t.id)?'on':''}" data-tag="${t.id}" style="--c:${t.color}" title="${t.name}"></i>`).join("")}</span></span></div>`:""}
+      </div>
+      ${(n.did||n.source==="opfs"||n.source==="fhs")?`<button class="vbtnbig" id="verify">${I.shield}<span>Verify · re-derive κ (Law L5)</span></button>`:""}
+      <div class="lawnote">Law L5 — trust by re-derivation. The bytes are re-hashed locally; if the result doesn't match the pinned content address, the object is refused. Nothing leaves your device.</div>
+    </div>`;
+  const vb = $("#verify"); if(vb) vb.onclick = ()=> doVerify(n, vb);
+  $$("#details .dtd").forEach(el=> el.onclick=()=>{ toggleTag(n, el.dataset.tag); el.classList.toggle("on"); refreshTags(); });
+  // light preview for text/image
+  preview(n).catch(()=>{});
+}
+async function preview(n){
+  if(n.kind!=="file") return;
+  const k = kindOf(n.name); const box = $("#dprev"); if(!box) return;
+  if(k==="image"){ try{ const {bytes,mime}=await HoloFiles.read(n, 1<<20); const url=URL.createObjectURL(new Blob([bytes],{type:mime})); box.innerHTML=`<img src="${url}" alt="">`; }catch{} }
+  else if(k==="code"||k==="text"||k==="data"){ try{ const {bytes}=await HoloFiles.read(n, 4096); const t=new TextDecoder().decode(bytes); box.innerHTML=`<div class="codeprev">${esc(t.slice(0,1200))}</div>`; }catch{} }
+}
+async function doVerify(n, btn){
+  btn.disabled=true; const box=$("#dprev"); const rip=document.createElement("div"); rip.className="ripple"; box&&box.appendChild(rip); setTimeout(()=>rip.remove(),900);
+  btn.innerHTML = I.shield+"<span>Re-deriving…</span>";
+  let r; try{ r = await HoloFiles.verify(n); }catch(e){ r={ok:false, reason:e.message||String(e)}; }
+  btn.disabled=false;
+  if(r.ok===true){ btn.className="vbtnbig ok"; btn.innerHTML=I.verified+"<span>Verified — κ re-derives (Law L5)</span>"; toast("✓ "+n.name+" re-derives to its content address"); }
+  else if(r.ok===false){ btn.className="vbtnbig bad"; btn.innerHTML=I.x+"<span>Refused — bytes do not match κ</span>"; toast("✗ "+(r.reason||"content address mismatch")); }
+  else { btn.className="vbtnbig"; btn.innerHTML=I.shield+"<span>"+(r.reason||"no pinned κ")+"</span>"; toast(r.reason||"no pinned κ to check"); }
+}
+
+/* ── Home landing page ──────────────────────────────────────────────────────────────── */
+async function renderHome(){
+  const list = $("#list");
+  let count="";
+  list.innerHTML = `<div id="homepg">
+    <div class="hhead"><img src="icon.svg" alt=""><h1>Holo Files</h1></div>
+    <div class="hsub">One window onto Hologram OS — every object self-verifying by its content address (κ), your Home fully private and writable. Running natively on <b style="color:var(--ink)">${P.label}</b>.</div>
+    <div class="qsec">Quick access</div>
+    <div class="qgrid" id="qgrid">${LOCS.map((l,i)=>`
+      <div class="qcard" data-loc="${i}">
+        <span class="qi">${I[l.glyph]||I.drive}</span>
+        <div><div class="qn">${l.name}</div><div class="qd">${esc(l.role||"")}</div></div>
+        <span class="qx" data-c="${l.source}"></span>
+      </div>`).join("")}</div>
+    <div class="qsec">Storage</div>
+    <div id="freewrap"><div class="freebar"><i style="width:0%"></i></div><div class="freelbl">Measuring…</div></div>
+  </div>`;
+  $$("#qgrid .qcard").forEach(el=> el.onclick = ()=> openLocation(LOCS[+el.dataset.loc]));
+  // live count for Holospaces (a safe Apps-repo read)
+  try{ const cat = await HoloFiles.list(LOCS[2]); const x = $('#qgrid .qx[data-c="holospaces"]'); if(x) x.textContent = cat.length+" apps"; }catch{}
+  // private storage usage (W3C StorageManager) — Home + Cloud live in this OPFS namespace
+  try{ const f = await HoloFiles.freeSpace(); if(f && f.quota){ const pct=Math.min(100,Math.round(f.usage/f.quota*100)); const bar=$("#freewrap .freebar > i"); if(bar) bar.style.width=(pct||0.5)+"%"; const lbl=$("#freewrap .freelbl"); if(lbl) lbl.textContent=`${fmtBytes(f.usage)} used of ${fmtBytes(f.quota)} private storage · ${fmtBytes(f.quota-f.usage)} free`; } else { const lbl=$("#freewrap .freelbl"); if(lbl) lbl.textContent="Private OPFS storage"; } }catch{}
+}
+
+/* ── file open → launch holospaces via the shell; preview others ────────────────────── */
+function openFile(n){
+  if(n.kind==="app" || n._appId){ launchHolospace(n._appId || n.role); return; }
+  select(n); toast("Selected · use Verify to re-derive its κ");
+}
+function launchHolospace(id){ if(!id) return; try{ parent.postMessage({ type:"holo-open", id }, "*"); }catch{} toast("Opening "+id+" …"); }
+
+/* ── new folder / rename / delete (Home only) ───────────────────────────────────────── */
+$("#newfolder").onclick = async ()=>{ const n=cur(); if(n.source!=="opfs") return; const name = prompt("New folder name","untitled folder"); if(!name) return; try{ await HoloFiles.mkdir(n.path, name); listCache.delete(n.id); render(); toast("Created "+name); }catch(e){ toast("Couldn't create: "+(e.message||e)); } };
+async function renameSel(){ const n=sel; if(!n||n.source!=="opfs") return; const name=prompt("Rename",n.name); if(!name||name===n.name) return; const parent=cur(); try{ await HoloFiles.rename(parent.path, n.name, name); listCache.delete(parent.id); sel=null; selSet.clear(); anchorIdx=-1; render(); }catch(e){ toast("Rename failed: "+(e.message||e)); } }
+async function deleteSel(){ const sn=(selSet.size>1?selectedNodes():(sel?[sel]:[])).filter(n=>n.source==="opfs"); if(!sn.length) return; if(!confirm(`Delete ${sn.length===1?sn[0].name:sn.length+" items"}? This cannot be undone.`)) return; const parent=cur(); let ok=0; for(const n of sn){ try{ await HoloFiles.remove(parent.path, n.name); ok++; }catch{} } listCache.delete(parent.id); sel=null; selSet.clear(); render(); toast(`Deleted ${ok} item${ok===1?"":"s"}`); }
+
+/* ── context menu ───────────────────────────────────────────────────────────────────── */
+function openCtx(e,n,pane='a'){
+  const m=$("#ctx"); const writable = n.source==="opfs" && pane==='a';     // destructive ops only in the primary pane
+  const drill = pane==='b'?drillP2:drillInto, pick = pane==='b'?selectP2:select;
+  const cloudable = n.kind==="file" && (n.source==="opfs"||n.did||n._realPath) && n.source!=="cloud";
+  const addressable = n.did||n.source==="opfs"||n.source==="cloud";
+  const mi=(ic,label,fn,cls="")=>({ic,label,fn,cls});
+  const items=[
+    mi(I.open, (n.kind==="dir"||n.kind==="app")?"Open":"Select", ()=> (n.kind==="dir"||n.kind==="app")?drill(n):pick(n)),
+    ...(n._appId||n.kind==="app"?[mi(I.open,"Launch holospace ↗",()=>launchHolospace(n._appId||n.role))]:[]),
+    mi(I.info2,"Get info / preview",()=>{ pick(n); openProperties(n); }),
+    ...(addressable?[mi(I.shield,"Verify · re-derive κ",()=>{pick(n);setTimeout(()=>$("#verify")&&$("#verify").click(),60);}),mi(I.copy,"Copy holo://κ",()=>copyKappa(n))]:[]),
+    ...(cloudable?[mi(I.cloudup,"Send to Holo Cloud",()=>sendToCloud(n),"sepb")]:[]),
+    mi(I.cloud,"Open Holo Cloud ↗",()=>openInCloud(),cloudable?"":"sepb"),
+    ...(writable?[mi(I.rename,"Rename…",renameSel,"sepb"),mi(I.trash,"Delete",deleteSel,"danger")]:[]),
+  ];
+  const tagBar = n.kind==="file" ? `<div class="ctxtags">${TAGS.map(t=>`<i class="ctd ${tagsOf(n).includes(t.id)?'on':''}" data-tag="${t.id}" style="--c:${t.color}" title="${t.name}"></i>`).join("")}</div><div class="mi sep0"></div>` : "";
+  m.innerHTML = tagBar + items.map((it,i)=>`<div class="mi ${it.cls}" data-i="${i}">${it.ic}<span>${it.label}</span></div>`).join("");
+  $$("#ctx .ctd").forEach(el=> el.onclick=(ev)=>{ ev.stopPropagation(); toggleTag(n, el.dataset.tag); el.classList.toggle("on"); refreshTags(); });
+  $$("#ctx .mi[data-i]").forEach((el,i)=> el.onclick=()=>{ closeCtx(); items[i].fn(); });
+  m.style.left=Math.min(e.clientX,innerWidth-200)+"px"; m.style.top=Math.min(e.clientY,innerHeight-200)+"px"; m.classList.add("on");
+}
+const closeCtx=()=>$("#ctx").classList.remove("on");
+addEventListener("click",closeCtx); addEventListener("scroll",closeCtx,true);
+
+/* ── status + helpers ───────────────────────────────────────────────────────────────── */
+function setStatus(){
+  if(isHome()){ $("#st-count").textContent=""; $("#st-sel").textContent=""; return; }
+  const dirs=items.filter(n=>n.kind==="dir"||n.kind==="app").length, files=items.length-dirs;
+  $("#st-count").innerHTML = `<b>${items.length}</b> items · ${dirs} folders · ${files} files`;
+  if(selSet.size>1){ const sn=selectedNodes(); const tot=sn.reduce((a,n)=>a+(n.bytes||0),0); $("#st-sel").innerHTML = `<b>${selSet.size}</b> selected${tot?` · ${fmtBytes(tot)}`:""}`; }
+  else $("#st-sel").innerHTML = sel ? `selected <b>${esc(sel.name)}</b>${sel.did?` · <span class="k">${kshort(sel.did)}</span>`:""}` : "";
+}
+function applyFilter(list){ const q=$("#q").value.trim().toLowerCase(); return q?list.filter(n=>n.name.toLowerCase().includes(q)):list; }
+function sortItems(list){
+  const key=sortKey; const dir=(n)=> n.kind==="dir"||n.kind==="app"?0:1;
+  return list.slice().sort((a,b)=> dir(a)-dir(b) || cmp(a,b)*sortDir );
+  function cmp(a,b){ if(key==="bytes") return (a.bytes||0)-(b.bytes||0); if(key==="kind") return typeLabel(a).localeCompare(typeLabel(b)); if(key==="did") return (a.did||"").localeCompare(b.did||""); return a.name.localeCompare(b.name,undefined,{numeric:true}); }
+}
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kshort=(d)=>{ const h=String(d||"").split(":").pop(); return h?h.slice(0,10)+"…":""; };
+const typeLabel=(n)=> n.kind==="dir"?"Folder":n.kind==="app"?"Holospace":n.kind==="location"?"Location":(extOf(n.name)?extOf(n.name).toUpperCase()+" file":"File");
+const tint=(n)=> n.kind==="dir"||n.kind==="location"?"var(--accent)":n.kind==="app"?"#2dd4bf": kindOf(n.name)==="image"?"#f59e7a":kindOf(n.name)==="code"?"#7cc4ff":kindOf(n.name)==="data"?"#a78bfa":"var(--dim)";
+const prettyPath=(n)=> n._realPath ? n._realPath : n.path.startsWith("holospace:")?"Holospaces / "+n.path.slice("holospace:".length).replace(/\//g," / "): n.path.startsWith("os:")?"OS Runtime / "+n.path.slice("os:".length).replace(/\//g," / "): n.path;
+function emptyState(){ const w=cur().source==="opfs"; return `<div class="empty"><div>${cur().source==="opfs"?"This folder is empty":"Nothing here"}</div>${w?`<button class="ebtn" id="emk">${I.newfolder}<span>New folder</span></button>`:""}</div>`; }
+function wireEmpty(){ const b=$("#emk"); if(b) b.onclick=()=>$("#newfolder").click(); }
+
+/* ── chrome wiring ──────────────────────────────────────────────────────────────────── */
+$("#back").onclick=back; $("#fwd").onclick=fwd; $("#up").onclick=up; $("#refresh").onclick=()=>{ listCache.clear(); render(); };
+$("#detailsToggle").onclick=()=>{ const on=$("#details").classList.toggle("on"); document.body.classList.toggle("nodet",!on); };
+let searchMode=false, searchTimer=null;
+$("#q").addEventListener("input",()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(runLocalSearch,170); });
+$("#q").addEventListener("keydown",(e)=>{ if(e.key==="Enter"){ e.preventDefault(); runEnter(); } else if(e.key==="Escape"){ $("#q").value=""; searchMode=false; render(); } });
+function setView(v){ view=v; localStorage.setItem("holo.files.view",v); $$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); searchMode?runLocalSearch():render(); }
+$$("#views .vbtn").forEach(b=> b.onclick=()=>setView(b.dataset.v));
+
+addEventListener("keydown",(e)=>{
+  if($("#ql").classList.contains("on")){ if(e.key==="Escape"||e.key===" ") { e.preventDefault(); closeQL(); } return; }
+  if(e.target.tagName==="INPUT") { if(e.key==="Escape"){e.target.blur();} return; }
+  if(e.key===" " && sel){ e.preventDefault(); openProperties(sel); return; }   // QuickLook
+  if(e.key==="Backspace"){ e.preventDefault(); up(); }
+  else if(e.key==="Enter" && sel){ (sel.kind==="dir"||sel.kind==="app")?drillInto(sel):openFile(sel); }
+  else if(e.key==="F2"){ renameSel(); }
+  else if(e.key==="Delete"){ deleteSel(); }
+  else if((e.key==="ArrowDown"||e.key==="ArrowUp") && items.length){ e.preventDefault(); const i=Math.max(0,Math.min(items.length-1,(sel?items.indexOf(sel):-1)+(e.key==="ArrowDown"?1:-1))); select(items[i]); $(`#list [data-i="${i}"]`)?.scrollIntoView({block:"nearest"}); }
+  else if(mod(e) && e.key.toLowerCase()==="f"){ e.preventDefault(); $("#q").focus(); }
+  else if(mod(e) && e.key.toLowerCase()==="r"){ e.preventDefault(); listCache.clear(); render(); }
+  else if(mod(e) && e.key.toLowerCase()==="a" && !isHome()){ e.preventDefault(); if(items.length){ selSet=new Set(items.map(n=>n.id)); sel=items[items.length-1]; anchorIdx=items.length-1; markSelection(); document.body.classList.remove("nodet"); $("#details").classList.add("on"); renderDetails(sel); setStatus(); } }
+  else if(e.ctrlKey && e.key==="Tab"){ e.preventDefault(); loadTab((activeTab + (e.shiftKey?tabs.length-1:1)) % tabs.length); }
+});
+
+/* ── Holo Search — the unified omnibox: local substrate · identifier resolve · open web ── */
+async function runLocalSearch(){
+  const q=$("#q").value.trim();
+  if(!q){ searchMode=false; render(); return; }
+  searchMode=true; $("#list").innerHTML=`<div class="empty">Searching the substrate…</div>`;
+  let res=[]; try{ res=await HoloFiles.searchAll(q); }catch{}
+  if($("#q").value.trim()!==q) return;                 // a newer keystroke won
+  items=res; sel=null; renderSearchResults(q,res); setStatus();
+}
+async function runEnter(){
+  const q=$("#q").value.trim(); if(!q) return;
+  let r=null; try{ r=await HoloFiles.resolveInput(q); }catch{}
+  if(r && r.kind==="node"){ openLocation(LOCS[3]); $("#q").value=""; searchMode=false; setTimeout(()=>select(r.node),60); toast("Resolved κ → "+r.node.name); return; }
+  await runWebSearch(q);
+}
+async function runWebSearch(q){
+  searchMode=true; $("#list").innerHTML=`<div class="empty">Searching the open web — no AI, every fact re-derivable…</div>`;
+  let web; try{ web=await HoloFiles.webSearch(q); }catch(e){ $("#list").innerHTML=`<div class="empty"><div>Open-web search needs a connection.</div><div style="color:var(--faint);font:var(--holo-text-sm,1rem) var(--mono)">${esc(e.message||e)}</div></div>`; return; }
+  renderWeb(q,web);
+}
+function renderSearchResults(q,res){
+  const list=$("#list");
+  if(!res.length){ list.innerHTML=`<div class="empty"><div>No local matches for “${esc(q)}”.</div><button class="ebtn" id="goweb">${I.globe}<span>Search the open web for “${esc(q)}”</span></button></div>`; const b=$("#goweb"); if(b) b.onclick=()=>runWebSearch(q); return; }
+  const groups={}; res.forEach((n,i)=>{ (groups[n._where]=groups[n._where]||[]).push(i); });
+  let html=`<div class="srhead"><span>${res.length} match${res.length===1?"":"es"} for <b>${esc(q)}</b> across Home · Cloud · Holospaces · OS Runtime</span><a id="goweb">${I.globe} search the open web ↵</a></div>`;
+  for(const g of Object.keys(groups)) html+=`<div class="sgrp">${esc(g)}</div><div class="listv">`+groups[g].map(i=>rowList(res[i],i)).join("")+`</div>`;
+  list.innerHTML=html; wireRows(); const b=$("#goweb"); if(b) b.onclick=()=>runWebSearch(q);
+}
+function renderWeb(q,web){
+  const a=(web&&web.answer)||{}; const ans=a.answer||(a.facts&&a.facts.characterization)||""; const results=(web&&web.results)||[];
+  let html=`<div class="srhead"><span>${I.globe} Open web · <b>${esc(q)}</b> <span style="color:var(--faint)">· ${esc((web&&web.mode)||"")} · no AI · re-derivable</span></span><a id="openSearch">open in Holo Search ↗</a></div>`;
+  if(ans) html+=`<div class="anscard"><div class="anstitle">${esc(a.entity||a.reconciledTo||q)}</div><div class="ansbody">${esc(String(ans).slice(0,600))}</div>${a.reconciledTo?`<div class="ansk">reconciled → ${esc(a.reconciledTo)}</div>`:""}</div>`;
+  html+=`<div class="sgrp">Sources</div><div class="listv">`+results.slice(0,18).map((r)=>`<div class="lrow webrow" data-u="${esc(r.url||"")}"><span class="gl" style="width:18px;height:18px;color:#7cc4ff">${I.open}</span><div class="t"><div>${esc(r.name||r.title||r.url||"")}</div><div class="wsub">${esc(String(r.description||"").slice(0,130))}</div></div><span class="meta">${esc(String(r.foundBy||(r.sources&&r.sources.join(", "))||""))}</span></div>`).join("")+`</div>`;
+  if(!results.length && !ans) html+=`<div class="empty" style="position:static;padding:30px">No web results.</div>`;
+  list_set(html);
+  const os=$("#openSearch"); if(os) os.onclick=()=>launchHolospace("search");
+  $$("#list .webrow").forEach(el=> el.onclick=()=>{ const u=el.dataset.u; if(!u) return; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied — "+u),()=>toast(u)); });
+}
+const list_set=(h)=>{ $("#list").innerHTML=h; };
+
+/* ── Holo Cloud actions ─────────────────────────────────────────────────────────────── */
+async function sendToCloud(n){
+  if(!window.HoloWebDAV){ toast("Holo Cloud unavailable"); return; }
+  const sn=(selSet.size>1&&selSet.has(n.id))?selectedNodes().filter(x=>x.kind==="file"):[n];
+  toast(`Sending ${sn.length===1?n.name:sn.length+" files"} to Holo Cloud…`);
+  let ok=0,last=null; for(const x of sn){ try{ last=await HoloFiles.sendToCloud(x); ok++; }catch{} }
+  listCache.clear(); toast(`✓ ${ok} in Holo Cloud${(ok===1&&last)?` · ${kshort(last.did)}`:""}`);
+}
+async function copyKappa(n){
+  let did=n.did;
+  if(!did){ try{ const {bytes}=await HoloFiles.read(n,64*1024*1024); did="did:holo:sha256:"+await sha256hexLocal(bytes); }catch{} }
+  if(!did){ toast("No content address"); return; }
+  const link="holo://"+String(did).split(":").pop();
+  (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast("Copied "+link),()=>toast(link));
+}
+async function sha256hexLocal(bytes){ const b=await crypto.subtle.digest("SHA-256",bytes); return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join(""); }
+function openInCloud(){ launchHolospace("cloud"); toast("Opening Holo Cloud…"); }
+
+/* ── QuickLook / Properties overlay (Space) ─────────────────────────────────────────── */
+async function openProperties(n){
+  if(!n) return; const ql=$("#ql");
+  const cloudable=n.kind==="file" && (n.source==="opfs"||n.did||n._realPath) && n.source!=="cloud";
+  ql.innerHTML=`<div class="qlcard">
+    <div class="qlprev" id="qlprev"><span class="gl" style="width:88px;height:88px;color:${tint(n)}">${glyphFor(n)}</span></div>
+    <div class="qlmeta">
+      <div class="drow"><span class="l">Name</span><span class="v">${esc(n.name)}</span></div>
+      <div class="drow"><span class="l">Where</span><span class="v">${esc(prettyPath(n))}</span></div>
+      <div class="drow"><span class="l">Kind</span><span class="v">${typeLabel(n)}</span></div>
+      ${n.bytes!=null?`<div class="drow"><span class="l">Size</span><span class="v">${fmtBytes(n.bytes)}</span></div>`:""}
+      ${n.did?`<div class="drow"><span class="l">Content address · did:holo</span><span class="v k">${esc(n.did)}</span></div>`:""}
+    </div>
+    <div class="qlbar">
+      <button id="qlverify" class="primary">${I.shield}<span>Verify κ (Law L5)</span></button>
+      ${cloudable?`<button id="qlcloud">${I.cloudup}<span>Send to Cloud</span></button>`:""}
+      <button id="qlcopy">${I.copy}<span>Copy holo://κ</span></button>
+      ${(n.kind==="app"||n._appId)?`<button id="qllaunch">${I.open}<span>Launch</span></button>`:""}
+      <button id="qlclose" style="margin-left:auto">Close</button>
+    </div></div>`;
+  ql.classList.add("on");
+  $("#qlclose").onclick=closeQL; ql.onclick=(e)=>{ if(e.target===ql) closeQL(); };
+  const vb=$("#qlverify"); if(vb) vb.onclick=()=>doVerify(n,vb);
+  const cb=$("#qlcloud"); if(cb) cb.onclick=()=>sendToCloud(n);
+  const cp=$("#qlcopy"); if(cp) cp.onclick=()=>copyKappa(n);
+  const lb=$("#qllaunch"); if(lb) lb.onclick=()=>launchHolospace(n._appId||n.role);
+  try{ const k=kindOf(n.name), box=$("#qlprev");
+    if(k==="image"){ const {bytes,mime}=await HoloFiles.read(n,1<<20); box.innerHTML=`<img src="${URL.createObjectURL(new Blob([bytes],{type:mime}))}" alt="">`; }
+    else if(k==="code"||k==="text"||k==="data"){ const {bytes}=await HoloFiles.read(n,8192); box.innerHTML=`<pre>${esc(new TextDecoder().decode(bytes).slice(0,3000))}</pre>`; }
+  }catch{}
+}
+function closeQL(){ $("#ql").classList.remove("on"); }
+
+/* inject v2 styles + the QuickLook overlay node */
+document.head.insertAdjacentHTML("beforeend", `<style>
+.srhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);font-size:var(--holo-text-sm,1rem);flex-wrap:wrap}
+.srhead a{margin-left:auto;color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap} .srhead a svg{width:14px;height:14px}
+.sgrp{padding:10px 14px 4px;font:600 var(--holo-text-sm,1rem) var(--sys);text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.lrow .t{display:flex;flex-direction:column;min-width:0} .lrow .t > div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .wsub{color:var(--faint);font-size:var(--holo-text-sm,1rem)}
+.anscard{margin:12px 14px;padding:15px 17px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:13px}
+.anstitle{font-weight:650;font-size: var(--holo-text-sm, 1rem);margin-bottom:6px} .ansbody{color:var(--dim);line-height:1.55} .ansk{margin-top:9px;font:var(--holo-text-sm,1rem) var(--mono);color:var(--accent)}
+.webrow{cursor:pointer}
+#ql{position:fixed;inset:0;z-index:80;background:#06080cdd;backdrop-filter:blur(7px);display:none;place-items:center;padding:5vh 5vw}
+#ql.on{display:grid}
+.qlcard{width:min(820px,92vw);max-height:88vh;background:var(--panel);border:1px solid var(--line2);border-radius: var(--holo-radius-lg, 16px);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px #000b}
+.qlprev{flex:1;min-height:220px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0,#15203400,#070a10);overflow:auto;padding:16px}
+.qlprev img{max-width:100%;max-height:60vh;border-radius: var(--holo-radius-sm, 8px)} .qlprev pre{margin:0;font:var(--holo-text-sm,1rem)/1.5 var(--mono);color:var(--dim);white-space:pre-wrap;width:100%;max-height:60vh;overflow:auto}
+.qlmeta{padding:14px 18px;display:grid;gap:9px;border-top:1px solid var(--line)} .qlmeta .l{font:600 var(--holo-text-sm,1rem) var(--sys);text-transform:uppercase;letter-spacing:.05em;color:var(--faint)} .qlmeta .v{word-break:break-all} .qlmeta .v.k{font:var(--holo-text-sm,1rem) var(--mono);color:var(--accent)}
+.qlbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.qlbar button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)} .qlbar button svg{width:15px;height:15px} .qlbar button:hover{background:var(--hover)} .qlbar button.primary{background:var(--accent);border-color:var(--accent);color:#fff} .qlbar button.ok{background:#0e2c22;border-color:var(--ok);color:var(--ok)} .qlbar button.bad{background:#2c1014;border-color:var(--bad);color:var(--bad)}
+.freebar{margin-top:14px;height:7px;border-radius:99px;background:var(--line);overflow:hidden;max-width:440px} .freebar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#2dd4bf)} .freelbl{margin-top:6px;color:var(--faint);font-size:var(--holo-text-sm,1rem)}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="ql"></div>`);
+
+/* ── tabs — each owns its trail/history/view/selection ──────────────────────────────── */
+function makeTab(loc){ return { trail: loc?[loc]:[], histBack:[], histFwd:[], view, sel:null, selSet:new Set(), sortKey, sortDir }; }
+function snapshotTab(){ if(tabs[activeTab]) tabs[activeTab]={ trail, histBack, histFwd, view, sel, selSet, sortKey, sortDir }; }
+function applyTab(){ const t=tabs[activeTab]; if(!t) return; trail=t.trail; histBack=t.histBack; histFwd=t.histFwd; view=t.view; sel=t.sel; selSet=t.selSet; sortKey=t.sortKey; sortDir=t.sortDir; $$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===view)); }
+function loadTab(i){ if(i===activeTab||i<0||i>=tabs.length) return; snapshotTab(); activeTab=i; applyTab(); searchMode=false; const q=$("#q"); if(q) q.value=""; render(); }
+function newTab(loc){ snapshotTab(); tabs.push(makeTab(loc)); activeTab=tabs.length-1; applyTab(); searchMode=false; const q=$("#q"); if(q) q.value=""; render(); }
+function closeTab(i){ if(tabs.length<=1) return; snapshotTab(); tabs.splice(i,1); if(activeTab>i) activeTab--; else if(activeTab===i) activeTab=Math.min(i,tabs.length-1); applyTab(); render(); }
+function renderTabs(){
+  const strip=$("#tabstrip"); if(!strip) return;
+  strip.innerHTML = tabs.map((t,i)=>{ const loc=t.trail[0], last=t.trail[t.trail.length-1]; const label=last?last.name:"Home"; const g=loc?(I[loc.glyph]||I.drive):I.home; return `<div class="tab${i===activeTab?' on':''}" data-i="${i}" title="${esc(label)}"><span class="ti">${g}</span><span class="tl">${esc(label)}</span>${tabs.length>1?`<button class="tx" data-x="${i}" title="Close tab">×</button>`:""}</div>`; }).join("");
+  $$("#tabstrip .tab").forEach(el=>{ el.onclick=(e)=>{ if(e.target.closest(".tx")) return; loadTab(+el.dataset.i); }; el.onauxclick=(e)=>{ if(e.button===1){ e.preventDefault(); closeTab(+el.dataset.i); } }; });
+  $$("#tabstrip .tx").forEach(el=> el.onclick=(e)=>{ e.stopPropagation(); closeTab(+el.dataset.x); });
+}
+$("#tabadd").onclick=()=>newTab(cur());
+
+/* ── drag-and-drop: drop OS files onto the explorer → upload into the current Home folder ── */
+function setupDnD(){
+  const main=$("#main"), dz=$("#dropz");
+  const writableHere=()=> cur() && cur().source==="opfs";
+  const hasDrop=(dt)=>{ if(!dt) return false; const t=[...(dt.types||[])]; return t.includes("Files")||t.includes("text/uri-list")||t.includes("text/plain"); };
+  main.addEventListener("dragover",(e)=>{ if(dragSrc){ if(dragFromPane==="b" && writableHere()){ e.preventDefault(); dz.classList.add("on"); } return; } if(!writableHere()) return; if(!hasDrop(e.dataTransfer)) return; e.preventDefault(); dz.classList.add("on"); });
+  main.addEventListener("dragleave",(e)=>{ if(!main.contains(e.relatedTarget)) dz.classList.remove("on"); });
+  main.addEventListener("drop", async (e)=>{
+    dz.classList.remove("on"); if(dragSrc){ if(dragFromPane==="b" && writableHere()){ e.preventDefault(); const srcs=dragSrc; dragSrc=null; await dropAcross(cur().path, srcs); } return; } if(!writableHere()) return; const dt=e.dataTransfer; if(!dt) return;
+    if(dt.files && dt.files.length){ e.preventDefault(); const files=[...dt.files], dest=cur().path; toast(`Uploading ${files.length} file${files.length===1?"":"s"}…`); let ok=0; for(const f of files){ try{ await HoloFiles.createFile(dest, f.name, await f.arrayBuffer()); ok++; }catch{} } listCache.delete(cur().id); render(); toast(`Uploaded ${ok} file${ok===1?"":"s"} to ${cur().name}`); return; }
+    const txt=(dt.getData("text/uri-list")||dt.getData("text/plain")||"").trim();        // a κ / holo:// link dropped in → materialize
+    if(/holo:\/\/|did:holo:|\b[0-9a-f]{64}\b/i.test(txt)){ e.preventDefault(); try{ const r=await HoloFiles.materialize(txt, cur().path); listCache.delete(cur().id); render(); toast("✨ Materialized "+r.name+" from κ"); }catch(err){ toast("Couldn't materialize: "+(err.message||err)); } }
+  });
+}
+
+/* inject tabs + drag-drop styles + the drop overlay */
+document.head.insertAdjacentHTML("beforeend", `<style>
+#tabs{display:flex;align-items:center;gap:4px;padding:6px 8px 0;background:var(--chrome);border-bottom:1px solid var(--line)}
+.tabstrip{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:none} .tabstrip::-webkit-scrollbar{height:0}
+.tab{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px 9px 0 0;background:transparent;color:var(--dim);cursor:default;max-width:200px;min-width:92px;white-space:nowrap;border:1px solid transparent;border-bottom:0}
+.tab:hover{background:var(--hover)} .tab.on{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.tab .ti{width:15px;height:15px;flex:0 0 auto;opacity:.85} .tab .ti svg{width:15px;height:15px} .tab .tl{overflow:hidden;text-overflow:ellipsis;flex:1}
+.tab .tx{width:17px;height:17px;border-radius:5px;display:grid;place-items:center;color:var(--faint);font-size: var(--holo-text-sm, 1rem);line-height:1;flex:0 0 auto} .tab .tx:hover{background:var(--line2);color:var(--ink)}
+.tabadd{width:28px;height:28px;flex:0 0 auto;align-self:center}
+.dragging{opacity:.45}
+.tagdots{display:inline-flex;gap:3px;margin-left:8px;align-items:center;vertical-align:middle} .td{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.ctxtags{display:flex;gap:9px;padding:9px 12px 7px} .ctd{width:16px;height:16px;border-radius:50%;background:var(--c);cursor:pointer;border:2px solid transparent;box-sizing:border-box;opacity:.4} .ctd.on{opacity:1;box-shadow:0 0 0 2px var(--c)} .ctd:hover{opacity:.8}
+.mi.sep0{height:0;padding:0;border-top:1px solid var(--line);margin:3px 0;pointer-events:none}
+.tagpick{display:inline-flex;gap:6px} .dtd{width:15px;height:15px;border-radius:50%;background:var(--c);cursor:pointer;opacity:.4;border:0;box-sizing:border-box} .dtd.on{opacity:1;box-shadow:0 0 0 2px var(--c)} .dtd:hover{opacity:.8}
+.sitem.tagitem small{margin-left:auto;color:var(--faint);font:var(--holo-text-sm,1rem) var(--mono)} .sitem.tagitem .td{width:11px;height:11px}
+.lrow.dropok,table.det tr.dropok,.cell.dropok{outline:2px solid var(--accent);outline-offset:-2px;background:var(--sel)!important;border-radius:7px}
+#dropz{position:fixed;inset:0;z-index:75;display:none;place-items:center;background:#0a1530cc;backdrop-filter:blur(3px)}
+#dropz.on{display:grid} #dropz .dzc{border:2px dashed var(--accent);border-radius:18px;padding:42px 64px;color:var(--ink);font:650 16px var(--sys);background:#0d1424ee;text-align:center;pointer-events:none} #dropz .dzc svg{width:30px;height:30px;opacity:.85}
+</style>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="dropz"><div class="dzc">${I.cloudup}<div style="margin-top:10px">Drop files — or a <b>holo://κ</b> link — to add here</div></div></div>`);
+
+/* ── dual-pane — a second, independent pane; drag across to copy/move ───────────────── */
+function toggleDual(){ dualOn=!dualOn; document.body.classList.toggle("dual",dualOn); $("#dualToggle").classList.toggle("on",dualOn); if(dualOn){ p2.trail.length?renderP2():openP2(LOCS[0]); } }
+function openP2(loc){ p2.trail=[loc]; p2.hist=[]; p2.sel=null; renderP2(); }
+const curP2=()=> p2.trail[p2.trail.length-1];
+function drillP2(n){ if(n.kind==="file"){ selectP2(n); return; } p2.hist.push(p2.trail.slice()); p2.trail=[...p2.trail,n]; p2.sel=null; renderP2(); }
+function upP2(){ if(p2.trail.length>1){ p2.hist.push(p2.trail.slice()); p2.trail.pop(); p2.sel=null; renderP2(); } }
+function backP2(){ if(p2.hist.length){ p2.trail=p2.hist.pop(); p2.sel=null; renderP2(); } }
+async function renderP2(){
+  $("#p2back").disabled=!p2.hist.length; $("#p2up").disabled=p2.trail.length<=1;
+  $("#p2crumbs").innerHTML = p2.trail.map((n,i)=>`<span class="crumb" data-i="${i}">${esc(n.name)}</span>${i<p2.trail.length-1?`<span class="sep">›</span>`:""}`).join("");
+  $$("#p2crumbs .crumb").forEach(el=> el.onclick=()=>{ p2.hist.push(p2.trail.slice()); p2.trail=p2.trail.slice(0,+el.dataset.i+1); p2.sel=null; renderP2(); });
+  const list=$("#p2list"); list.innerHTML=`<div class="empty">Loading…</div>`;
+  let kids; try{ kids=await HoloFiles.list(curP2()); }catch(e){ list.innerHTML=`<div class="empty">Couldn't read this location.</div>`; return; }
+  p2.items=sortItems(kids);
+  list.innerHTML = p2.items.length ? `<div class="listv">`+p2.items.map((n,i)=>`<div class="lrow ${p2.sel&&p2.sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="width:18px;height:18px;color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${tagDots(n)}<span class="meta">${n.did?kshort(n.did):''}</span></div>`).join("")+`</div>` : `<div class="empty" style="position:static;padding:30px">${curP2()&&curP2().source==="opfs"?"Empty — drag files here":"Nothing here"}</div>`;
+  wireP2();
+}
+function wireP2(){
+  $$("#p2list [data-i]").forEach(el=>{
+    const n=p2.items[+el.dataset.i];
+    el.onclick=()=>selectP2(n);
+    el.ondblclick=()=>{ (n.kind==="dir"||n.kind==="app")?drillP2(n):selectP2(n); };
+    el.oncontextmenu=(e)=>{ e.preventDefault(); selectP2(n); openCtx(e,n,'b'); };
+    if(n.kind==="file"||n.source==="opfs"){ el.setAttribute("draggable","true");
+      el.addEventListener("dragstart",(e)=>{ dragSrc=[n]; dragFromPane="b"; el.classList.add("dragging"); try{ const link=holoLinkOf(n); if(link){ e.dataTransfer.setData("text/uri-list",link+"\r\n"); e.dataTransfer.setData("text/plain",link); } const w=dragBlobs.get(n.id); if(w) e.dataTransfer.setData("DownloadURL",`${w.mime}:${n.name}:${w.url}`); e.dataTransfer.effectAllowed="copyMove"; }catch{} });
+      el.addEventListener("dragend",()=>{ el.classList.remove("dragging"); dragSrc=null; dragFromPane=null; $$(".dropok").forEach(x=>x.classList.remove("dropok")); });
+    }
+    if(n.source==="opfs"&&n.kind==="dir"){
+      el.addEventListener("dragover",(e)=>{ if(dragSrc){ e.preventDefault(); e.stopPropagation(); el.classList.add("dropok"); } });
+      el.addEventListener("dragleave",()=>el.classList.remove("dropok"));
+      el.addEventListener("drop", async (e)=>{ if(!dragSrc) return; e.preventDefault(); e.stopPropagation(); el.classList.remove("dropok"); const srcs=dragSrc; dragSrc=null; await dropAcross(n.path, srcs); });
+    }
+  });
+}
+function selectP2(n){ p2.sel=n; $$("#p2list .sel").forEach(e=>e.classList.remove("sel")); const el=$(`#p2list [data-i="${p2.items.indexOf(n)}"]`); if(el) el.classList.add("sel"); if(n.kind==="file"){ sel=n; document.body.classList.remove("nodet"); $("#details").classList.add("on"); renderDetails(n); prewarmDrag(n); } }
+// per source: a Home (OPFS) item MOVES; a read-only substrate item COPIES (read verified bytes → write).
+async function dropAcross(destDir, srcs){
+  let ok=0, copied=false;
+  for(const s of srcs){ if(s.path===destDir) continue;
+    try{ if(s.source==="opfs"){ await HoloFiles.moveHome(s.path, destDir); ok++; }
+         else { const {bytes}=await HoloFiles.read(s, 256*1024*1024); await HoloFiles.createFile(destDir, s.name, bytes); ok++; copied=true; } }catch(err){}
+  }
+  if(cur()) listCache.delete(cur().id); render(); if(dualOn) renderP2();
+  if(ok) toast(`${copied?"Copied":"Moved"} ${ok} object${ok===1?"":"s"} → ${destDir.split("/").pop()||"/"}`);
+}
+$("#dualToggle").onclick=toggleDual; $("#p2close").onclick=toggleDual; $("#p2back").onclick=backP2; $("#p2up").onclick=upP2;
+// the second pane's background is a drop target (copy/move into its current folder)
+$("#p2list").addEventListener("dragover",(e)=>{ if(dragSrc && curP2()&&curP2().source==="opfs"){ e.preventDefault(); } });
+$("#p2list").addEventListener("drop", async (e)=>{ if(!dragSrc) return; if(e.target.closest("[data-i]")) return; if(!(curP2()&&curP2().source==="opfs")) return; e.preventDefault(); const srcs=dragSrc; dragSrc=null; await dropAcross(curP2().path, srcs); });
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+#pane2{display:none;flex-direction:column;min-width:0}
+body.dual #main{flex:1 1 50%;border-right:1px solid var(--line)} body.dual #pane2{display:flex;flex:1 1 50%} body.dual #details{display:none}
+#p2bar{display:flex;align-items:center;gap:6px;height:38px;padding:5px 8px;background:var(--chrome);border-bottom:1px solid var(--line);flex:0 0 auto} #p2bar .ico{width:28px;height:28px} #p2bar .ico svg{width:16px;height:16px}
+#p2crumbs{flex:1;display:flex;align-items:center;gap:1px;overflow:hidden;color:var(--ink);font-size:var(--holo-text-sm,1rem);padding:0 4px} #p2crumbs .crumb{padding:2px 6px;border-radius:6px;white-space:nowrap;cursor:pointer} #p2crumbs .crumb:hover{background:var(--hover)} #p2crumbs .sep{color:var(--faint);margin:0 1px}
+#p2list{flex:1;overflow:auto;position:relative}
+#dualToggle.on{background:var(--accent);color:var(--accent-ink)}
+</style>`);
+
+/* the shell can deep-link Files to a location: ?at=home|fhs|holospaces|os|cloud */
+const atParam = new URLSearchParams(location.search).get("at");
+
+/* ── boot ───────────────────────────────────────────────────────────────────────────── */
+$$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+tabs=[makeTab()]; activeTab=0; setupDnD();
+renderSide();
+if(atParam==="fhs") openLocation(LOCS[1],false);
+else if(atParam==="holospaces") openLocation(LOCS[2],false);
+else if(atParam==="os") openLocation(LOCS[3],false);
+else if(atParam==="cloud") openLocation(LOCS[4],false);
+else if(atParam==="homedir") openLocation(LOCS[0],false);
+else render();   // the Home landing page
+</script>
+</body>
+</html>
