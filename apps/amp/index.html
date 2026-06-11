@@ -8,7 +8,7 @@
     <!-- The native engine: Webamp 1.5.0 — a pixel-exact, open reimplementation of
          Winamp 2.9 that consumes the UNMODIFIED original skin format (a .wsz is a ZIP
          of the original sprite bitmaps: MAIN.BMP, CBUTTONS.BMP, EQMAIN.BMP, …). Pinned
-         + sha256-verified in _shared/webamp/ (PROVENANCE.txt, Law L5). One self-contained
+         + sha256-verified in webamp/ (PROVENANCE.txt, Law L5). One self-contained
          bundle (React + the audio engine + the default classic skin) — no CDN — so the
          whole player works offline. Milkdrop (butterchurn) is an optional lazy import we
          deliberately don't vendor; the built-in spectrum analyzer + oscilloscope (Web
@@ -90,8 +90,9 @@
     </div>
     <div id="toast"></div>
 
-    <!-- The pinned native engine (Webamp 1.5.0 UMD global `Webamp`). -->
-    <script src="/.holo/sha256/3b0a9cc744051a9addb3a9d5e3848f5f04b1be907c351b6bfff50cf650ef04fa.js" data-holo-shared="webamp/webamp.bundle.min.js"></script>
+    <!-- The pinned native engine (Webamp 1.5.0 UMD global `Webamp`), vendored into this app
+         (apps/amp/webamp/) and pinned by this app's holospace.lock.json (Law L5). -->
+    <script src="webamp/webamp.bundle.min.js"></script>
     <!-- Share affordance + content-address provenance (#k=) + Law-L5 stamp. -->
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
@@ -136,7 +137,7 @@
       //   ?k=/?id=/?addr=<κ>           the content address to DISPLAY + VERIFY (Law L5)
       //   ?title= ?artist= ?skin=<.wsz url> ?autoplay= ?volume=<0..100>
       // No params → the bundled, content-addressed default playlist (κ-pinned WAVs).
-      const SKIN_URL = params.get("skin") || "../../_shared/webamp/base-2.91.wsz";
+      const SKIN_URL = params.get("skin") || "webamp/base-2.91.wsz";
       const kparam = params.get("k") || params.get("id") || params.get("addr") || "";
       const DEFAULT_TRACKS = [
         { url: "winamp/kappa-groove.wav", title: "Kappa Groove", artist: "Hologram OS" },
@@ -267,17 +268,17 @@
       (async () => {
         // Pins (Law L5): the default playlist, the whole skin gallery, and the base skin —
         // fetched in parallel (same idiom as video/video-manifest.json).
-        const BASE = "../../_shared/webamp/base-2.91.wsz";
+        const BASE = "webamp/base-2.91.wsz";
         const [man, gal, prov] = await Promise.all([
           fetch("winamp/winamp-manifest.json", { cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
-          fetch("../../_shared/webamp/skins/skins.json", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ skins: [] })),
-          fetch("../../_shared/webamp/PROVENANCE.txt", { cache: "no-store" }).then((r) => r.text()).catch(() => ""),
+          fetch("webamp/skins/skins.json", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ skins: [] })),
+          fetch("webamp/PROVENANCE.txt", { cache: "no-store" }).then((r) => r.text()).catch(() => ""),
         ]);
         manifest = man || {};
         const bm = prov.match(/^\s*([0-9a-f]{64})\s+base-2\.91\.wsz\s*$/im);
         if (bm) skinPins[BASE] = "sha256:" + bm[1];
         availableSkins = [{ url: BASE, name: "Winamp 2.91 (classic base)" }];
-        for (const s of (gal.skins || [])) { const url = "../../_shared/webamp/skins/" + s.file; skinPins[url] = s.kappa; availableSkins.push({ url, name: s.name }); }
+        for (const s of (gal.skins || [])) { const url = "webamp/skins/" + s.file; skinPins[url] = s.kappa; availableSkins.push({ url, name: s.name }); }
         fillSkinSelect(SKIN_URL);
 
         if (!window.Webamp || !Webamp.browserIsSupported || !Webamp.browserIsSupported()) {
