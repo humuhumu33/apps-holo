@@ -391,8 +391,8 @@
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
       const $ = (id) => document.getElementById(id);
-      const ENGINE_URL = "../../_shared/holo-evm/holo-evm.bundle.mjs";
-      const PROV_URL = "../../_shared/holo-evm/PROVENANCE.txt";
+      const ENGINE_URL = "holo-evm/holo-evm.bundle.mjs";
+      const PROV_URL = "holo-evm/PROVENANCE.txt";
       const showK = (k) => { $("kaddr").textContent = k ? (k.startsWith("holo://") ? k : "holo://" + k) : "holo://holo-evm"; };
       const short = (h, n = 10) => { h = String(h); return h.length > n + 6 ? h.slice(0, n) + "…" + h.slice(-4) : h; };
 
@@ -723,7 +723,7 @@
       async function loadBcIndex() {
         if (bcIndex) return bcIndex;
         try {
-          bcIndex = await fetch("../../_shared/holo-evm/bctests/index.json").then((r) => r.json());
+          bcIndex = await fetch("holo-evm/bctests/index.json").then((r) => r.json());
           bcCases = []; const pick = $("b-pick"); pick.innerHTML = "";
           for (const t of bcIndex.tests) for (const c of t.cases) { bcCases.push({ file: t.file, key: c.key, kappa: t.kappa, name: c.name, network: c.network }); pick.add(new Option(c.name + "  ·  " + c.network, String(bcCases.length - 1))); }
         } catch (e) { $("b-checks").innerHTML = '<span class="kbad">✗ couldn\'t load vectors: ' + (e.message || e) + "</span>"; }
@@ -731,7 +731,7 @@
       }
       async function sha256Hex(bytes) { const buf = await crypto.subtle.digest("SHA-256", bytes); return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join(""); }
       async function gateVector(c) {                                   // Law L5: re-derive the vector's sha256 vs its pin
-        const buf = new Uint8Array(await fetch("../../_shared/holo-evm/bctests/" + c.file).then((r) => r.arrayBuffer()));
+        const buf = new Uint8Array(await fetch("holo-evm/bctests/" + c.file).then((r) => r.arrayBuffer()));
         const actual = "sha256:" + await sha256Hex(buf);
         if (c.kappa && actual !== c.kappa) throw new Error("κ mismatch — vector refused (Law L5)");
         return JSON.parse(new TextDecoder().decode(buf));
