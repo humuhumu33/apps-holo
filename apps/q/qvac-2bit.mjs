@@ -75,13 +75,17 @@ const _f32 = new Float32Array(1), _u32 = new Uint32Array(_f32.buffer);
 // `band` caps the feedback to the nearest `band` future columns (0 = full). The LDL factor's off-diagonal
 // mass concentrates near the diagonal, so a band recovers most of the gain at O(N·K·band) instead of
 // O(N·K²) — the difference between a feasible and an infeasible 7B compile in single-thread JS.
-export function ldlqRound2bit(W, N, K, L, sc, band = 0) {
-  const E = new Float32Array(N * K), qw = new Uint32Array((N * K) / 16), nb = K / 32;
-  for (let k = K - 1; k >= 0; k--) for (let i = 0; i < N; i++) {
-    let corr = W[i * K + k]; if (L) { const jm = band ? Math.min(K, k + 1 + band) : K; for (let j = k + 1; j < jm; j++) corr += E[i * K + j] * L[j * K + k]; }
-    const s = sc[i * nb + (k >> 5)]; let q = Math.round(corr / s / 2 + 1.5); if (q < 0) q = 0; else if (q > 3) q = 3;
-    E[i * K + k] = W[i * K + k] - (q * 2 - 3) * s;
-    const idx = i * K + k; qw[idx >> 4] |= q << ((idx & 15) * 2);
+export function ldlqRound2bit(W, N, K, L, sc, band = 0, chunk = 4096) {
+  const qw = new Uint32Array((N * K) / 16), nb = K / 32, CH = Math.min(chunk, N), E = new Float32Array(CH * K);
+  for (let r0 = 0; r0 < N; r0 += CH) {                          // rows are independent in LDLQ → chunk them (E is CH·K, not N·K)
+    const rN = Math.min(CH, N - r0); E.fill(0, 0, rN * K);
+    for (let k = K - 1; k >= 0; k--) for (let ii = 0; ii < rN; ii++) {
+      const i = r0 + ii;
+      let corr = W[i * K + k]; if (L) { const jm = band ? Math.min(K, k + 1 + band) : K; for (let j = k + 1; j < jm; j++) corr += E[ii * K + j] * L[j * K + k]; }
+      const s = sc[i * nb + (k >> 5)]; let q = Math.round(corr / s / 2 + 1.5); if (q < 0) q = 0; else if (q > 3) q = 3;
+      E[ii * K + k] = W[i * K + k] - (q * 2 - 3) * s;
+      const idx = i * K + k; qw[idx >> 4] |= q << ((idx & 15) * 2);
+    }
   }
   return qw;
 }

@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script src="../../coi-serviceworker.min.js"></script>
     <title>Holo SDK — build, run &amp; share holospaces, serverless</title>
-    <link rel="stylesheet" href="/.holo/sha256/0ba3ebd1302739f090b62077d092844fe33644d862985311bad4fdd3fe7dd0c4.css" data-holo-shared="holo-theme.css" />
+    <!-- Open Graph / Twitter — a shared holospace link unfurls as a branded card in chats. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hologram OS" />
+    <meta property="og:title" content="Hologram OS — Build · Run · Share" />
+    <meta property="og:description" content="A serverless holospace, shared by a link. Open it and it runs instantly — no install, no sign-in." />
+    <meta property="og:image" content="/usr/share/icons/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/usr/share/icons/og-card.png" />
+    <link rel="stylesheet" href="/_shared/holo-theme.css" data-holo-shared="holo-theme.css" />
     <!-- Holo Dock (ADR-0059): the universal native-feel bottom dock — the one consistent bar across
          every shell. Self-contained (portable --hd-* tokens), so it needs nothing but holo-theme.css. -->
     <link rel="stylesheet" href="/_shared/holo-dock.css" data-holo-shared="holo-dock.css" />
@@ -14,12 +24,27 @@
       * { box-sizing: border-box; }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0e16; color: #c9d1d9;
         font: var(--holo-text-sm, 1rem)/1.5 var(--win-font); -webkit-font-smoothing: antialiased; }
-      #world { position: fixed; inset: 0; overflow: hidden; background-color: #0a0e16;
+      #world { position: fixed; top: 40px; left: 0; right: 0; bottom: 0; overflow: hidden; background-color: #0a0e16;
         background-image:
           radial-gradient(1100px 760px at 72% -12%, rgba(31,111,235,.20), transparent 60%),
           radial-gradient(820px 640px at -8% 112%, rgba(45,212,191,.15), transparent 60%),
           radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
         background-size: auto, auto, 26px 26px; }
+      /* ── tab strip: each tab is its own editable holospace canvas (Chrome-like, per-tab scene) ── */
+      #tabstrip { position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 60; display: flex; align-items: flex-end; gap: 4px;
+        padding: 6px 10px 0; background: var(--holo-surface); border-bottom: 1px solid var(--holo-border); overflow-x: auto; scrollbar-width: none; }
+      #tabstrip::-webkit-scrollbar { display: none; }
+      #tabstrip .tab { flex: 0 1 200px; min-width: 88px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px;
+        border: 1px solid var(--holo-border); border-bottom: 0; border-radius: var(--holo-radius) var(--holo-radius) 0 0; background: transparent;
+        color: var(--holo-ink-dim); cursor: pointer; font: var(--holo-text-sm, 1rem) var(--win-font); white-space: nowrap; }
+      #tabstrip .tab.active { background: var(--holo-surface-2); color: var(--holo-ink); }
+      #tabstrip .tab:hover:not(.active) { background: color-mix(in srgb, var(--holo-ink) 9%, transparent); color: var(--holo-ink); }
+      #tabstrip .tab .t-ttl { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+      #tabstrip .tab .t-x { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; opacity: .55; flex: 0 0 auto; }
+      #tabstrip .tab .t-x:hover { background: color-mix(in srgb, var(--holo-ink) 16%, transparent); opacity: 1; }
+      #newtab { flex: 0 0 auto; width: 30px; height: 30px; margin-bottom: 2px; border: 0; border-radius: var(--holo-radius); cursor: pointer;
+        background: transparent; color: var(--holo-ink-dim); font-size: 20px; line-height: 1; }
+      #newtab:hover { background: var(--holo-surface-2); color: var(--holo-ink); }
       @keyframes winIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
       holo-window { animation: winIn .16s cubic-bezier(.2,.7,.3,1); }
       /* a pure (in-shell) OSS component centers + fills its object; transparent so it's bare */
@@ -146,12 +171,13 @@
     <script src="/.holo/sha256/ed3dfbd9aac5c4209175dc0caaf9088384e20e8e2288d2d24915352d0dd5f50d.js" data-holo-shared="holo-terms.js"></script>
   </head>
   <body>
+    <div id="tabstrip" role="tablist" aria-label="Tabs"><button id="newtab" type="button" title="New tab" aria-label="New tab">+</button></div>
     <div id="world">
       <div id="empty">
         <div>
-          <div style="font-size:1.3rem;color:#c9d1d9;margin-bottom:.4rem">Your desktop is empty</div>
-          Press <kbd id="hint-k">⌘K</kbd> to open a holospace, or author a component.
-          <div style="margin-top:.6rem;font-size:.85em">Drag a window to a screen edge to snap · double-click its bar to maximize · drag corners to resize.</div>
+          <div style="font-size:1.6rem;font-weight:600;color:var(--holo-ink);margin-bottom:.5rem">Build · Run · Share</div>
+          <div style="max-width:32rem;line-height:1.6;color:var(--holo-ink-dim)"><b style="color:var(--holo-ink)">Build</b> a component, <b style="color:var(--holo-ink)">Run</b> any holospace, <b style="color:var(--holo-ink)">Share</b> a link anyone opens instantly — no sign-in, no server. Three verbs, one substrate.</div>
+          <div style="margin-top:.7rem;font-size:.9em">Press <kbd id="hint-k">⌘K</kbd> to run · the bar top-left has all three.</div>
         </div>
       </div>
     </div>
@@ -220,7 +246,7 @@
       const $ = (s, r = document) => r.querySelector(s);
       const world = $("#world"), snapEl = $("#snap");
       const DOCK = 96;                               // bottom strip reserved for the dock
-      const usableH = () => window.innerHeight - DOCK;
+      const usableH = () => window.innerHeight - DOCK - 40;   // also clear the tab strip
 
       // ── native-OS adaptation — the same shell, tuned to the host ────────────────────────
       const P = profileFor();
@@ -483,6 +509,7 @@
         if (winEl) {
           const id = winEl.id, n = desktop.doc().world.find((w) => w.id === id); if (!n) return; focusedId = id;
           showCtx(e.clientX, e.clientY, [
+            { label: "Share link", ic: "🔗", act: () => shareNode(n) },
             { label: "Edit source", ic: "✎", act: () => openEdit(id) },
             { label: n.contentRef ? "Fuse source ← κ" : "Split → κ object", ic: "⧈", act: async () => { try { if (n.contentRef) { const ref = n.contentRef; await fuseNode(repo, desktop, id, holoStore); toast("fused ← " + linkFor(ref)); } else { const r = splitNode(repo, desktop, id); toast("split → " + linkFor(r)); } } catch (err) { alert(err.message); } } },
             { label: "Ownership…", ic: "👤", act: () => HoloOwn.openOwnSheet(ownedOf(n), { onChange: () => refreshOwnTitle(n, mounted.get(id)) }) },
@@ -584,7 +611,7 @@
         if (!app) return; closeSpot();
         let def = {}; try { def = await fetch(app.landing.replace(/[^/]+$/, "holospace.json")).then((r) => r.json()); } catch {}
         const { sandbox, allow } = capabilitiesToSandbox(await gateCaps(def));
-        addNode({ kind: "app", title: app.name + "  ·  " + linkFor(app.did), src: app.landing, sandbox, allow });
+        addNode({ kind: "app", appId: app.id, appDid: app.did, title: app.name + "  ·  " + linkFor(app.did), src: app.landing, sandbox, allow });
       }
       // openWeb(route) — open ANY web / content address as a holospace window: the content-addressed
       // web (CID · ipfs · ipns · ENS · DNSLink · http) resolves + re-derives in Holo IPFS (Law L5); a
@@ -598,6 +625,40 @@
         addNode({ kind: "app", title: "🌐  " + (route.label || route.address || route.hex), src, sandbox, allow });
       }
       $("#open").onclick = openSpot;
+      // ── Share: a clean, frictionless public link to the focused app. The recipient lands in the
+      //    SHARE-TO-RUN chrome (ADR-064): the app runs INSTANTLY, FULLSCREEN, verified by its content
+      //    hash (#k=), with Remix · Share · Save laid over it — a GUEST, no account, no server (the
+      //    viral loop). They can Remix back into this editable shell in one tap. Identity is content
+      //    (Law L1): prefer the app's did, fall back to its id, then a split object's κ; #k= carries
+      //    the content address whenever we have it. The frame routes any #k= link to that landing. ──
+      function shareLinkFor(n) {
+        if (!n) return null;
+        const ref = n.appDid || n.appId || n.contentRef;
+        if (!ref) return null;
+        const k = n.appDid || n.contentRef || ref;
+        return location.origin + "/holospace.html?app=" + encodeURIComponent(ref) + "#k=" + encodeURIComponent(k);
+      }
+      async function copyShareLink(link) {
+        let ok = false;
+        try { await navigator.clipboard.writeText(link); ok = true; } catch {}
+        if (!ok) { try { const ta = document.createElement("textarea"); ta.value = link; ta.style.cssText = "position:fixed;opacity:0;pointer-events:none"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch {} }
+        toast(ok ? "Link copied — anyone can open it instantly, no sign-in ✦" : "Share link → " + link);
+      }
+      async function shareNode(n) {
+        const link = shareLinkFor(n);
+        if (!link) { toast("Nothing to share yet — open an app (⌘K) or Split a window → κ first"); return; }
+        var qr = ""; try { const m = await import("../../_shared/holo-qr.js"); qr = m.toSVG(link, { scale: 6, margin: 2, rounded: 1 }); } catch (e) {}
+        const nm = String((n && n.title) || "").split("  ·  ")[0].trim();
+        $("#share-title").textContent = nm ? ("Share " + nm) : "Share this holospace";
+        $("#share-qr").innerHTML = qr; $("#share-link").textContent = link; $("#share-card").dataset.link = link;
+        $("#share-scrim").classList.add("show");
+      }
+      $("#share-btn").onclick = () => { const w = desktop.doc().world; const n = (focusedId && w.find((x) => x.id === focusedId)) || (w.length === 1 ? w[0] : null); shareNode(n); };
+      $("#share-copy").onclick = () => copyShareLink($("#share-card").dataset.link || "");
+      $("#share-open").onclick = () => { const l = $("#share-card").dataset.link; if (l) window.open(l, "_blank", "noopener"); };
+      $("#share-scrim").onclick = (e) => { if (e.target === $("#share-scrim")) $("#share-scrim").classList.remove("show"); };
+      $("#verb-build").onclick = () => $("#author").click();   // Build → author a component → κ
+      $("#verb-run").onclick = openSpot;                        // Run → open/launch any holospace (⌘K)
       // ── Holo Files — the native explorer, a CORE part of the shell. The dock button + a host-native
       //    shortcut (⌘/Ctrl⇧E) open it as a window; Files posts `holo-open` to launch any holospace it
       //    surfaces (the explorer IS the substrate's file system — one window onto every κ-object). ──
@@ -717,8 +778,73 @@
         const src = s.files["index.html"];
         const obj = repo.publishSource({ name: s.identifier, source: src });   // source → κ (Law L5)
         const id = addNode({ kind: "app", srcdoc: wrapDoc(src), sandbox: "allow-scripts allow-same-origin", content: src, editKind: "paste", name: s.name, title: s.name + "  ·  " + linkFor(obj.id), w: 720, h: 520 });
-        toast("✦ scaffolded " + s.name + "  ·  " + linkFor(obj.id) + " — double-click to edit · re-renders live");
+        // Surface the FOUNDATION at the moment of creation (Holo Product, ADR-0065): a companion card
+        // shows the balanced faculties + the hybrid method (all met by construction) + the generated
+        // DECISION.md — so the method is visible as you build, not buried in a file you never open.
+        try {
+          const card = await buildDecisionCard(s);
+          addNode({ kind: "app", srcdoc: card, sandbox: "allow-scripts", content: card, editKind: "paste",
+            frameless: false, name: "Holo Product", title: "Holo Product · " + s.name + " — the foundation it's built on", w: 420, h: 560 });
+        } catch (e) { /* foundation card is additive — never block the scaffold */ }
+        toast("✦ scaffolded " + s.name + "  ·  " + linkFor(obj.id) + " — built on Holo Product · double-click to edit");
         return { id, kappa: obj.id, name: s.name };
+      }
+
+      // buildDecisionCard(s) → a self-contained, token-driven card (no hardcoded colour — it links the
+      // canonical holo-theme.css and rides --holo-*; signal over noise). It reads the foundation LIVE
+      // from holo-product.mjs (the same source the SDK's product() exposes), so the two hemispheres and
+      // the six method phases are the real doctrine, not a restatement.
+      async function buildDecisionCard(s) {
+        const P = await import("../../_shared/holo-product.mjs").catch(() => null);
+        const F = (P && P.FACULTIES) || [], M = (P && P.METHOD) || [];
+        const ux = F.filter((f) => f.hemisphere === "ux"), ui = F.filter((f) => f.hemisphere === "ui");
+        const balanced = ux.length === ui.length;
+        const E = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+        // each method phase is met BY CONSTRUCTION for a freshly scaffolded product — say how.
+        const MET = { discover: "value stated in the manifest", define: "this DECISION.md", design: "Holo UI ⊕ UX inherited",
+          build: "content-addressed κ (Law L5)", verify: "the gate app rows (#app-ui-* · #app-ux-*)", "deliver-iterate": "shared as holo://κ" };
+        const col = (title, items) => `<div class="col"><div class="h">${E(title)}</div>${items.map((f) => `<div class="fac">${E(f.label)}</div>`).join("")}</div>`;
+        const phase = (m) => `<li><span class="ok">✓</span> <b>${E(m.label)}</b> — ${E(MET[m.id] || "")}</li>`;
+        const md = (s.files["DECISION.md"] || "").split("\n").map((l) => {
+          const e = (x) => E(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+          if (/^### /.test(l)) return `<h4>${e(l.slice(4))}</h4>`;
+          if (/^## /.test(l)) return `<h3>${e(l.slice(3))}</h3>`;
+          if (/^# /.test(l)) return `<h2>${e(l.slice(2))}</h2>`;
+          if (/^> /.test(l)) return `<blockquote>${e(l.slice(2))}</blockquote>`;
+          if (/^- /.test(l)) return `<div class="li">• ${e(l.slice(2))}</div>`;
+          return l.trim() ? `<p>${e(l)}</p>` : "";
+        }).join("");
+        return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../_shared/holo-theme.css">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; background: var(--holo-bg, #0d1117); color: var(--holo-ink, #c9d1d9);
+    font: var(--holo-text-sm, 1rem)/1.5 var(--holo-font-sans, ui-sans-serif, system-ui); padding: 1.1rem 1.2rem; }
+  .badge { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+  .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--holo-ok, #3fb950); }
+  .sub { color: var(--holo-ink-dim, #8b949e); margin: .15rem 0 1rem; }
+  .brain { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1rem; }
+  .col { border: 1px solid var(--holo-border, #30363d); border-radius: var(--holo-radius-sm, 8px); padding: .55rem .65rem; background: var(--holo-surface, #161b22); }
+  .col .h { font-size: .82em; text-transform: uppercase; letter-spacing: .06em; color: var(--holo-ink-dim, #8b949e); margin-bottom: .35rem; }
+  .fac { padding: .1rem 0; }
+  h3.m { font-size: .82em; text-transform: uppercase; letter-spacing: .06em; color: var(--holo-ink-dim, #8b949e); margin: 0 0 .35rem; }
+  ul { list-style: none; margin: 0 0 1rem; padding: 0; } li { padding: .12rem 0; }
+  .ok { color: var(--holo-ok, #3fb950); font-weight: 700; }
+  .doc { border-top: 1px solid var(--holo-border, #30363d); padding-top: .7rem; }
+  .doc h2 { font-size: 1.05em; margin: .2rem 0 .5rem; } .doc h3 { font-size: .92em; margin: .8rem 0 .25rem; }
+  .doc h4 { font-size: .86em; margin: .6rem 0 .2rem; color: var(--holo-ink-dim, #8b949e); }
+  .doc p, .doc .li { margin: .2rem 0; } .doc blockquote { margin: .2rem 0; padding-left: .7rem; border-left: 2px solid var(--holo-accent, #5b8cff); color: var(--holo-ink-dim, #8b949e); }
+  code { font-family: var(--holo-font-mono, ui-monospace, monospace); background: var(--holo-surface-2, #1b2128); padding: 0 .25em; border-radius: 4px; }
+</style></head>
+<body>
+  <div class="badge"><span class="dot"></span>Holo Product</div>
+  <div class="sub">${ux.length} UX ⊕ ${ui.length} UI faculties · ${balanced ? "balanced" : "imbalanced"} — the foundation this product is built on</div>
+  <div class="brain">${col("UX · experience", ux)}${col("UI · look", ui)}</div>
+  <h3 class="m">Method — met by construction</h3>
+  <ul>${M.map(phase).join("")}</ul>
+  <div class="doc">${md}</div>
+</body></html>`;
       }
       function promptScaffold() { const name = (typeof prompt === "function") ? prompt("Name your new holospace:", "My App") : "My App"; if (name && String(name).trim()) scaffoldApp({ name: String(name).trim() }); }
       $("#library").onclick = openLib;
@@ -827,29 +953,209 @@
     <!-- Holo Dock (ADR-0059) runtime — mounts the universal dock, detects the SDK shell via
          window.__world and drives its launch/spotlight; retires the old #dock above. -->
     <script defer src="/_shared/holo-dock.js" data-holo-shared="holo-dock.js"></script>
-    <!-- Greeter handoff (SDDM → the ONE shell): login.html signed a session assertion binding the
-         operator's self-sovereign key to THIS machine's hardware. Verify it (Law L5) and stamp the
-         desktop HUD with the sovereign operator ⊗ host — this is what the user lands on after login.
-         Serverless: no token leaves the device; operator κ + host κ are public content addresses.
-         Self-contained module so it runs even if a heavier shell subresource is slow. -->
+    <!-- ════════════════════════════════════════════════════════════════════════════════════════
+         GUEST by default + one-tap SIGN IN. A shared holospace link lands ANYONE straight in this
+         shell running the app — no account, no server, zero context needed: an ephemeral guest key
+         held only in memory (holo-identity.ephemeral, Law L1). They can then SAVE their work by
+         signing in with the device biometric (Windows Hello / Touch ID, via WebAuthn) or a
+         passphrase — minting a PERSISTENT self-sovereign identity on THIS device. Frictionless to
+         run, magical to keep. A returning operator's signed session (greeter handoff or a prior
+         sign-in) is verified (Law L5) and used instead of a guest. ════════════════════════════ -->
+    <style>
+      #ident { position: fixed; top: 48px; right: 14px; z-index: 220; display: none; align-items: center; gap: 8px;
+        background: var(--holo-surface); border: 1px solid var(--holo-border); border-radius: 999rem;
+        padding: 5px 6px 5px 12px; font: var(--holo-text-sm, 1rem) var(--win-font); color: var(--holo-ink);
+        box-shadow: 0 6px 22px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+      #ident.show { display: flex; }
+      #ident .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+        font-weight: 700; font-size: max(var(--holo-font-min, 16px), 11px); color: white; }
+      #ident .nm { font-weight: 600; max-width: 20ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #ident button { border: 0; border-radius: 999rem; cursor: pointer; background: var(--accent); color: white;
+        padding: 5px 14px; font: inherit; font-weight: 600; }
+      #ident button:hover { filter: brightness(1.12); }
+      /* The THREE native verbs of holospace — Build · Run · Share — the shell's ubiquitous hero trio.
+         Always visible, one tap each: the whole point of a holospace, made effortless. */
+      #verbs { position: fixed; top: 48px; left: 14px; z-index: 220; display: flex; align-items: center; gap: 4px;
+        background: var(--holo-surface); border: 1px solid var(--holo-border); border-radius: 999rem; padding: 4px;
+        box-shadow: 0 6px 22px rgba(0,0,0,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+      #verbs button { border: 0; border-radius: 999rem; cursor: pointer; background: transparent; color: var(--holo-ink);
+        padding: 6px 14px; font: var(--holo-text-sm, 1rem) var(--win-font); font-weight: 600; white-space: nowrap; }
+      #verbs button:hover { background: var(--holo-surface-2); color: var(--accent); }
+      #verbs button:active { transform: scale(.96); }
+      #verbs #share-btn { color: var(--accent); }   /* Share — the viral action, highlighted */
+      #signin-scrim { position: fixed; inset: 0; z-index: 240; display: none; place-items: center; padding: 20px;
+        background: rgba(4,6,16,.66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+      #signin-scrim.show { display: grid; animation: winIn .16s cubic-bezier(.2,.7,.3,1); }
+      #signin-card { width: min(94vw, 380px); background: var(--holo-surface); border: 1px solid var(--holo-border);
+        border-radius: var(--holo-radius); padding: 28px 24px; text-align: center; color: var(--holo-ink);
+        box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+      #signin-card .av { width: 52px; height: 52px; border-radius: 50%; display: inline-grid; place-items: center;
+        font-weight: 800; color: white; margin-bottom: 14px; font-size: max(var(--holo-font-min, 16px), 22px); }
+      #signin-card h2 { margin: 0 0 6px; font-size: max(var(--holo-font-min, 16px), 19px); font-weight: 600; }
+      #signin-card p { margin: 0 0 18px; color: var(--holo-ink-dim); font: var(--holo-text-sm, 1rem) var(--win-font); line-height: 1.5; }
+      #signin-card input { width: 100%; box-sizing: border-box; height: 46px; border-radius: var(--holo-radius);
+        border: 1px solid var(--holo-border); background: var(--holo-bg); color: var(--holo-ink); padding: 0 14px;
+        font: var(--holo-text-sm, 1rem) var(--win-font); margin-bottom: 12px; outline: none; }
+      #signin-card input:focus { border-color: var(--accent); }
+      #signin-card .big { width: 100%; height: 50px; border: 0; border-radius: var(--holo-radius); cursor: pointer;
+        background: var(--accent); color: white; font: var(--holo-text-sm, 1rem) var(--win-font); font-weight: 700; }
+      #signin-card .big:hover { filter: brightness(1.12); }
+      #signin-card .big:disabled { opacity: .6; cursor: default; }
+      #signin-card .ghost { width: 100%; background: transparent; border: 0; color: var(--holo-ink-dim); cursor: pointer;
+        font: var(--holo-text-sm, 1rem) var(--win-font); padding: 12px 6px 2px; }
+      #signin-card .ghost:hover { color: var(--holo-ink); }
+      #signin-card .err { color: var(--holo-danger); font-size: max(var(--holo-font-min, 16px), 13px); min-height: 18px; margin: 8px 0 0; }
+      #signin-card .note { color: var(--holo-ink-dim); font-size: max(var(--holo-font-min, 16px), 12px); margin-top: 16px; opacity: .82; }
+      /* The viral footer — shown to guests (the shared-app audience): brand awareness + a soft path to
+         "get your own". Subtle, dismissible, lifts above the dock. Hidden once you sign in. */
+      #brand { position: fixed; right: 14px; bottom: calc(16px + var(--holo-dock-h, 0px)); z-index: 210; display: none;
+        align-items: center; background: var(--holo-surface); border: 1px solid var(--holo-border); border-radius: 999rem;
+        box-shadow: 0 6px 22px rgba(0,0,0,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: .9; overflow: hidden; }
+      #brand.show { display: flex; }
+      #brand:hover { opacity: 1; }
+      #brand button { border: 0; background: transparent; color: var(--holo-ink-dim); cursor: pointer; font: var(--holo-text-sm, 1rem) var(--win-font); }
+      #brand-cta { padding: 8px 8px 8px 16px; white-space: nowrap; }
+      #brand-cta b { color: var(--holo-ink); font-weight: 700; }
+      #brand-cta:hover { color: var(--accent); }
+      #brand-x { padding: 8px 12px 8px 4px; font-size: max(var(--holo-font-min, 16px), 14px); opacity: .55; }
+      #brand-x:hover { opacity: 1; color: var(--holo-ink); }
+      /* Share sheet — the link + a scannable QR (scan to open the app on a phone, as a guest). */
+      #share-scrim { position: fixed; inset: 0; z-index: 240; display: none; place-items: center; padding: 20px;
+        background: rgba(4,6,16,.66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+      #share-scrim.show { display: grid; animation: winIn .16s cubic-bezier(.2,.7,.3,1); }
+      #share-card { width: min(94vw, 360px); background: var(--holo-surface); border: 1px solid var(--holo-border);
+        border-radius: var(--holo-radius); padding: 24px; text-align: center; color: var(--holo-ink); box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+      #share-card h3 { margin: 0 0 4px; font-size: max(var(--holo-font-min, 16px), 18px); font-weight: 600; }
+      #share-card .sub { color: var(--holo-ink-dim); font-size: max(var(--holo-font-min, 16px), 13px); margin: 0 0 16px; }
+      #share-qr { width: 196px; height: 196px; margin: 0 auto 14px; background: white; border-radius: var(--holo-radius); padding: 9px; box-sizing: border-box; }
+      #share-qr svg { width: 100%; height: 100%; display: block; }
+      #share-link { font: max(var(--holo-font-min, 16px), 12px) ui-monospace, monospace; color: var(--holo-ink-dim); word-break: break-all;
+        background: var(--holo-bg); border: 1px solid var(--holo-border); border-radius: var(--holo-radius); padding: 8px 12px; margin-bottom: 14px; }
+      #share-card .row { display: flex; gap: 8px; }
+      #share-card .row button { flex: 1; height: 44px; border: 1px solid var(--holo-border); border-radius: var(--holo-radius); cursor: pointer;
+        background: transparent; color: var(--holo-ink); font: var(--holo-text-sm, 1rem) var(--win-font); font-weight: 600; }
+      #share-card .row button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+      #share-card .row button:hover { filter: brightness(1.12); }
+      #share-card .note { color: var(--holo-ink-dim); font-size: max(var(--holo-font-min, 16px), 12px); margin-top: 14px; line-height: 1.5; }
+    </style>
+    <div id="verbs" aria-label="Build, Run, Share — the three holospace verbs">
+      <button id="verb-build" type="button" title="Build — author a component → a content-addressed κ">✦ Build</button>
+      <button id="verb-run" type="button" title="Run — open any holospace (⌘K)">▶ Run</button>
+      <button id="share-btn" type="button" title="Share — a link anyone can open instantly, no sign-in">🔗 Share</button>
+    </div>
+    <div id="ident">
+      <span class="av" id="ident-av"></span>
+      <span class="nm" id="ident-nm">Guest</span>
+      <button id="ident-act" type="button">Sign in</button>
+    </div>
+    <div id="signin-scrim">
+      <div id="signin-card">
+        <span class="av" id="signin-av">✦</span>
+        <h2>Save your work on this device</h2>
+        <p id="signin-sub">No account, no server. Your identity is a key that lives only on this device.</p>
+        <input id="signin-name" placeholder="Your name" autocomplete="off" spellcheck="false" />
+        <input id="signin-pass" type="password" placeholder="Set a passphrase" autocomplete="new-password" hidden />
+        <button class="big" id="signin-go" type="button">Continue</button>
+        <button class="ghost" id="signin-skip" type="button">Stay a guest</button>
+        <div class="err" id="signin-err"></div>
+        <div class="note">✨ Powered by Hologram OS — serverless, and yours to keep.</div>
+      </div>
+    </div>
+    <div id="share-scrim">
+      <div id="share-card">
+        <h3 id="share-title">Share this holospace</h3>
+        <div class="sub">Anyone who opens it runs the app instantly — as a guest, no sign-in.</div>
+        <div id="share-qr"></div>
+        <div id="share-link"></div>
+        <div class="row"><button id="share-copy" class="primary" type="button">Copy link</button><button id="share-open" type="button">Open ↗</button></div>
+        <div class="note">📱 Scan the code to open it on a phone.</div>
+      </div>
+    </div>
+    <div id="brand">
+      <button id="brand-cta" type="button" title="Make it yours — sign in to save your work">⬡ Built with <b>Hologram&nbsp;OS</b> · Get your own →</button>
+      <button id="brand-x" type="button" title="Dismiss" aria-label="Dismiss">✕</button>
+    </div>
     <script type="module">
-      import { verifySession } from "../../_shared/holo-identity.mjs";
+      import { verifySession, ephemeral, openSession, enroll } from "../../_shared/holo-identity.mjs";
+      import { teeAvailable, teeName, teeEnroll, teeError } from "../../_shared/holo-webauthn.mjs";
+      import { measure } from "../../_shared/holo-host.mjs";
       (async () => {
+        const $ = (id) => document.getElementById(id);
         const p = new URLSearchParams(location.search);
-        let tok = null; try { tok = JSON.parse(sessionStorage.getItem("holo.session") || "null"); } catch {}
-        if (!tok && !p.get("operator")) return;                       // not arriving from the greeter
-        const body = tok ? await verifySession(tok) : null;           // Law L5: re-derive + signature-verify
-        if (!body || (p.get("operator") && body.operator !== p.get("operator"))) return;
         const shortK = (k) => (k || "").split(":").pop().slice(0, 8);
-        const opEl = document.getElementById("operator");
-        const hostEl = document.getElementById("hostchip");
-        if (opEl) { opEl.hidden = false; opEl.textContent = "● " + body.label + " · " + shortK(body.operator) + "…";
-          opEl.title = "self-sovereign identity (CC-1): " + body.operator; }
-        if (hostEl) { const host = p.get("host") || body.host || ""; hostEl.hidden = false;
-          hostEl.textContent = "⌂ on this machine · " + shortK(host);
-          hostEl.title = "session bound to this device's hardware (machine-id): " + host; }
-        const peers = document.getElementById("peers"); if (peers) peers.textContent = "you · " + body.label;
-      })().catch(() => {});
+        const hueOf = (k) => parseInt((String(k).split(":").pop() || "0").slice(0, 4), 16) % 360;
+        let brandDismissed = false; try { brandDismissed = sessionStorage.getItem("holo.brand.x") === "1"; } catch {}
+
+        // Resolve the active identity: a handed-off / returning PERSISTENT session (Law L5), else GUEST.
+        let principal = null, body = null, guest = false;
+        let tok = null; try { tok = JSON.parse(sessionStorage.getItem("holo.session") || "null"); } catch {}
+        body = tok ? await verifySession(tok) : null;
+        if (p.get("operator") && body && body.operator !== p.get("operator")) body = null;
+        if (!body) {                                  // GUEST by default — frictionless, ephemeral (held in memory only)
+          principal = await ephemeral({ label: "Guest" });
+          const gtok = await openSession(principal, { session: "guest", guest: true });
+          try { sessionStorage.setItem("holo.session", JSON.stringify(gtok)); } catch {}
+          body = await verifySession(gtok); guest = true;
+        }
+        guest = guest || !!body.guest;
+        window.__holoGuest = guest ? principal : null;        // the in-memory guest key, for signing this session
+
+        function stamp() {
+          const av = $("ident-av"), nm = $("ident-nm"), act = $("ident-act");
+          if (av) { av.textContent = (body.label || "?").slice(0, 1).toUpperCase(); av.style.background = `hsl(${hueOf(body.operator)} 55% 46%)`; }
+          if (nm) nm.textContent = guest ? "Guest" : body.label;
+          if (act) act.style.display = guest ? "" : "none";
+          const ident = $("ident"); if (ident) ident.classList.add("show");
+          const opEl = $("operator"); if (opEl) { opEl.hidden = false; opEl.textContent = guest ? "◦ Guest" : "● " + body.label + " · " + shortK(body.operator) + "…"; }
+          const hostEl = $("hostchip"); if (hostEl && !guest) { hostEl.hidden = false; hostEl.textContent = "⌂ on this machine · " + shortK(p.get("host") || body.host || ""); }
+          const peers = $("peers"); if (peers) peers.textContent = guest ? "guest" : "you · " + body.label;
+          const brand = $("brand"); if (brand) brand.classList.toggle("show", guest && !brandDismissed);   // viral footer — guests only
+        }
+        stamp();
+
+        // ── one-tap sign in: upgrade the ephemeral guest → a PERSISTENT device identity ──
+        const scrim = $("signin-scrim");
+        const close = () => scrim.classList.remove("show");
+        async function open() {
+          if (!guest) return;
+          const bio = await teeAvailable();
+          $("signin-av").style.background = `hsl(${hueOf(body.operator)} 55% 46%)`;
+          $("signin-sub").textContent = bio
+            ? "No account, no server — your identity is a key only this device holds, unlocked by " + teeName() + "."
+            : "No account, no server — your identity is a key only this device holds, wrapped by a passphrase.";
+          $("signin-pass").hidden = bio;
+          $("signin-go").textContent = bio ? "Continue with " + teeName() : "Save my identity";
+          $("signin-go").disabled = false; $("signin-err").textContent = "";
+          $("signin-name").value = ""; $("signin-pass").value = "";
+          scrim.classList.add("show"); setTimeout(() => $("signin-name").focus(), 50);
+        }
+        async function go() {
+          const name = ($("signin-name").value || "").trim() || "Operator";
+          const err = $("signin-err"), btn = $("signin-go");
+          err.textContent = ""; btn.disabled = true;
+          try {
+            const bio = await teeAvailable();
+            let np;
+            if (bio) { btn.textContent = "Confirm with " + teeName() + "…"; const { credentialId, secret } = await teeEnroll({ name }); np = await enroll({ label: name, passphrase: secret, cred: credentialId }); }
+            else { const pass = $("signin-pass").value || ""; if (pass.length < 4) { err.textContent = "Choose a passphrase (4+ characters)"; btn.disabled = false; return; } np = await enroll({ label: name, passphrase: pass }); }
+            const host = await measure().catch(() => null);
+            const ntok = await openSession(np, { session: "primeos", host: host ? host.hostKappa : "" });
+            try { sessionStorage.setItem("holo.session", JSON.stringify(ntok)); } catch {}
+            body = await verifySession(ntok); guest = false; window.__holoGuest = null;
+            stamp(); close();
+            try { window.__world && window.__world.toast && window.__world.toast("Signed in — your work is saved on this device ✓"); } catch {}
+          } catch (e) { err.textContent = teeError(e); btn.disabled = false; btn.textContent = (await teeAvailable()) ? "Continue with " + teeName() : "Save my identity"; }
+        }
+        $("ident-act").onclick = open;
+        if ($("brand-cta")) $("brand-cta").onclick = open;   // "Get your own" → the sign-in overlay (make it yours)
+        if ($("brand-x")) $("brand-x").onclick = () => { brandDismissed = true; try { sessionStorage.setItem("holo.brand.x", "1"); } catch {} const b = $("brand"); if (b) b.classList.remove("show"); };
+        $("signin-go").onclick = go;
+        $("signin-skip").onclick = close;
+        $("signin-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { if ($("signin-pass").hidden) go(); else $("signin-pass").focus(); } });
+        $("signin-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+        scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
+        addEventListener("keydown", (e) => { if (e.key === "Escape" && scrim.classList.contains("show")) close(); });
+      })().catch((e) => console.warn("[holo-ident]", e && e.message));
     </script>
   </body>
 </html>

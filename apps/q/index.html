@@ -390,7 +390,7 @@
     <script src="_shared/holo-theme.js"></script>
     <script type="module">
       import init, { kappa, qvac_load_model, qvac_load_gpu, qvac_tokenize, qvac_continue, qvac_gpu_manifest, qvac_gpu_tensor, qvac_gpu_free, qvac_panic_hook } from "./pkg/holospaces_web.js";
-      import { createQvacGPU } from "./qvac-gpu.js?v=22";
+      import { createQvacGPU } from "./qvac-gpu.js?v=24";
       let gpu = null; // WebGPU engine (when available) — ~100× the wasm-CPU path
       import { spinners } from "./unicode-animations.js";
       // Holo Q binds to the OS Constitution (ADR-033): the conscience gate self-verifies on load
@@ -1142,7 +1142,7 @@ console.<span class="f">log</span>(reply.text);
 
       // LOAD-DIRECT: a pre-compiled 2-bit κ-object (compile2bit.mjs output). Weights arrive ALREADY 2-bit
       // (no re-quant at load); the tokenizer comes from the source GGUF's header only (qvac_load_gpu).
-      async function loadKappa(baseUrl) {
+      async function loadKappa(baseUrl, streamMode) {
         try {
           setStatus("Loading κ-object manifest…");
           const ld = await import("./holo-load2bit.mjs");
@@ -1155,15 +1155,18 @@ console.<span class="f">log</span>(reply.text);
           loadInfo = lr; BOS = lr.bos ?? 1; EOS = lr.eos ?? 2;
           qvac_gpu_free();                                          // drop the header GGUF; tokenizer persists
           const isQwen = /qwen/i.test(info.source || info.model || "");
-          const m = { name: (info.model || "model") + " · 2-bit κ", url: baseUrl, fam: isQwen ? "Qwen2.5" : "Llama", size: "2-bit κ-object", fmt: "2-bit", cap: 900, gpu: true, gpuOnly: true, chat: true, qwen: isQwen, rep: 1.05, kappa: true };
+          const tag = info.mode === "q4" ? "Q4 κ" : "2-bit κ";
+          const m = { name: (info.model || "model") + " · " + tag, url: baseUrl, fam: isQwen ? "Qwen2.5" : "Llama", size: tag, fmt: info.mode === "q4" ? "Q4" : "2-bit", cap: 900, gpu: true, gpuOnly: true, chat: true, qwen: isQwen, rep: 1.05, kappa: true };
           MODELS.push(m); curModel = MODELS.length - 1; CAP = m.cap; gpuManifest = manifest;
           curModelDesc = { name: m.name, size: m.size, fmt: m.fmt, family: m.fam };           // receipts: the κ-object ROOT is the model's content address
           curModelKappa = "did:holo:sha256:" + (info.root || "").replace(/^sha256:/, "");
           $("modelname").textContent = m.name;
-          setStatus(`Building engine from κ-object (${info.mode}, ${info.incoherent ? "incoherent" : "LDLQ"}, no requant)…`);
-          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2);
+          const sm = streamMode || window.__kappaStream || false;  // false = resident; "layer" = one layer GPU-resident, rest in RAM (bigger-than-VRAM)
+          const onProgress = (done, total) => { try { $("modelmini").textContent = `· streaming ${total ? Math.round(done / total * 100) : 0}% (${done}/${total})`; setStatus(`Building engine (${sm || "resident"}, no requant) — ${done}/${total} layers…`); } catch {} };
+          setStatus(`Building engine from κ-object (${info.mode === "q4" ? "native Q4" : info.incoherent ? "incoherent 2-bit" : "LDLQ 2-bit"}, ${sm || "resident"}, no requant)…`);
+          gpu = await createQvacGPU(manifest, fetchTensor, Math.max(96, m.cap + 8), lr.eos ?? 2, sm, sm ? onProgress : null);
           window.__gpu = gpu;
-          $("modelmini").textContent = `· ${(gpu.gpuBytes / 1e6).toFixed(0)}MB · 2-bit · ⚡ resident · root ${info.root.slice(7, 19)}…`;
+          $("modelmini").textContent = `· ${(gpu.gpuBytes / 1e6).toFixed(0)}MB ${sm ? gpu.gran : "resident"} · ${m.fmt} · root ${info.root.slice(7, 19)}…`;
           $("submit").disabled = false; refreshCode(); setStatus("");
           return true;
         } catch (e) { setStatus("κ-object load failed: " + e); gpu = null; return false; }

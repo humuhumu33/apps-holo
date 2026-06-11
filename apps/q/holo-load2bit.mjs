@@ -11,13 +11,13 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
 
 export async function loadKappaObject(baseUrl) {
   const man = await (await fetch(baseUrl + "/manifest.json", { cache: "no-store" })).json();
-  const cache = new Map();
+  // cache-less: the engine fetches each tensor exactly once, so blocks are decoded, handed over, and
+  // released — bounding browser memory to ~one block at a time (a 7B κ-object decompresses to >2.6 GB).
   const getBlock = async (kappa) => {
-    if (cache.has(kappa)) return cache.get(kappa);
     const gz = new Uint8Array(await (await fetch(baseUrl + "/b/" + kappa.replace(":", "_") + ".gz", { cache: "no-store" })).arrayBuffer());
     const got = "sha256:" + hex(await crypto.subtle.digest("SHA-256", gz));         // Law L5: re-derive the κ
     if (got !== kappa) throw new Error("κ MISMATCH " + kappa.slice(0, 24));
-    const raw = await gunzip(gz); cache.set(kappa, raw); return raw;
+    return await gunzip(gz);
   };
   const fetchTensor = async (name) => {
     const rec = man.tensors[name]; if (!rec) return new Uint8Array(0);
@@ -32,10 +32,11 @@ export async function loadKappaObject(baseUrl) {
     return raw;                                            // 2bit+f32 (incoherence), q8 (embed), f32 (norms) — verbatim
   };
   const tensors = Object.entries(man.tensors).map(([name, rec]) => ({ name, N: rec.N, K: rec.K, blk: rec.fmt !== "f32" }));   // engine tmap form (matrices+embed = blk; norms = not)
+  const native = man.mode === "q4" || man.mode === "q3";     // native-bits κ-object (rides the engine's bits=N path); 2-bit modes use twoBit
   const manifest = {
     d: man.d, n_heads: man.n_heads, n_kv_heads: man.n_kv_heads, ff: man.ff, vocab: man.vocab, n_layers: man.n_layers, hd: man.hd,
-    bits: 8, rope_base: man.rope_base, attn_bias: man.attn_bias, qk_norm: man.qk_norm, qk_norm_dim: man.qk_norm_dim, tied: man.tied,
-    twoBit: true, incoherent: man.incoherent === true, preQuantized: true, tensors,
+    bits: native ? man.bits : 8, rope_base: man.rope_base, attn_bias: man.attn_bias, qk_norm: man.qk_norm, qk_norm_dim: man.qk_norm_dim, tied: man.tied,
+    ...(native ? {} : { twoBit: true, incoherent: man.incoherent === true, preQuantized: true }), tensors,
   };
   return { manifest, fetchTensor, info: man };
 }

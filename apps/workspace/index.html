@@ -149,9 +149,9 @@
     <div id="workbench">
       <nav id="activitybar" aria-label="Activity Bar">
         <div class="abtop">
-          <button class="abtn active" data-view="explorer" title="Explorer (Ctrl+Shift+E)" aria-label="Explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M16.5 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3"/><path d="M11 13l-2.5 8 4-2 4 2-2.5-8"/></svg></button>
-          <button class="abtn" id="hbtn-find" data-view="search" title="Search (Ctrl+Shift+F)" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
-          <button class="abtn" data-panel="run" title="Run &amp; Build (Ctrl+Enter)" aria-label="Run and Build"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="abtn active" data-view="explorer" title="Explorer" data-holo-shortcut="mod+Shift+E" aria-label="Explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M16.5 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3"/><path d="M11 13l-2.5 8 4-2 4 2-2.5-8"/></svg></button>
+          <button class="abtn" id="hbtn-find" data-view="search" title="Search" data-holo-shortcut="mod+Shift+F" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+          <button class="abtn" data-panel="run" title="Run &amp; Build" data-holo-shortcut="mod+Enter" aria-label="Run and Build"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
           <button class="abtn" data-panel="graph" title="Object Graph (κ)" aria-label="Object Graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="7" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M7.8 7.5l3 8.3M16.4 8.9l-3.3 6.9M8.3 6.2l7.3.5"/></svg></button>
         </div>
         <div class="abbot">
@@ -179,7 +179,7 @@
           <div id="tabsbar">
             <div id="tabs" role="tablist"></div>
             <div class="editor-actions">
-              <button id="hbtn-run" class="ea-btn" title="Build &amp; Run (Ctrl+Enter)" aria-label="Build and Run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+              <button id="hbtn-run" class="ea-btn" title="Build &amp; Run" data-holo-shortcut="mod+Enter" aria-label="Build and Run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
             </div>
           </div>
           <div id="breadcrumbs"></div>
@@ -628,6 +628,11 @@
       let lintT = 0, compileFn = null;   // diagnostics state — declared early (openFile() calls lintNow at bootstrap)
       let activeView = "term";           // which bottom-panel tab is showing (term · graph · run)
       const esc = (s) => String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      // Native-adaptive keyboard hint (Holo UX, ADR-0062): render a semantic chord ("mod+Shift+F")
+      // as the host's keys (⌘⇧F on macOS · Ctrl+Shift+F on Windows/Linux) — matching Monaco's own
+      // CtrlCmd bindings. Uses the inherited Holo UX helper; degrades to Ctrl/Alt before it loads.
+      const kbd = (spec) => (window.HoloUX && window.HoloUX.shortcut) ? window.HoloUX.shortcut(spec)
+        : String(spec).replace(/\bmod\b/i, "Ctrl").replace(/\bopt\b/i, "Alt");
 
       // ── Editor tabs + per-file models (the VS Code editor group). Each open file gets its own
       // Monaco model — so it keeps its own undo history, cursor and language — and a tab; the active
@@ -677,7 +682,7 @@
       }
       function renderTabs() {
         const t = $("tabs"); if (!t) return;
-        t.innerHTML = tabs.map((p) => `<div class="tab ${p === openPath ? "active" : ""} ${isDirty(p) ? "dirty" : ""}" data-p="${esc(p)}" role="tab" title="${esc(p)}"><span class="tn">${esc(baseName(p))}</span><span class="tx" title="Close (Ctrl+W)"></span></div>`).join("");
+        t.innerHTML = tabs.map((p) => `<div class="tab ${p === openPath ? "active" : ""} ${isDirty(p) ? "dirty" : ""}" data-p="${esc(p)}" role="tab" title="${esc(p)}"><span class="tn">${esc(baseName(p))}</span><span class="tx" title="Close (${kbd("mod+W")})"></span></div>`).join("");
         for (const el of t.querySelectorAll(".tab")) {
           el.onclick = (e) => { if (e.target.classList.contains("tx")) return; openFile(el.dataset.p); };
           el.querySelector(".tx").onclick = (e) => { e.stopPropagation(); closeTab(el.dataset.p); };
@@ -955,13 +960,13 @@
       // ── Quick Open (Ctrl+P) + Command Palette (F1 / Ctrl+Shift+P) — VS Code's two defining moves, over
       // the same content-addressed file set + the holospace's own verbs. One lean shared quick-input. ──
       const COMMANDS = [
-        { label: "Holo: Build & Run", hint: "Ctrl+Enter", run: () => holoBuildRun() },
+        { label: "Holo: Build & Run", hint: "mod+Enter", run: () => holoBuildRun() },
         { label: "Holo: Share (holo://κ)", run: () => holoShare() },
         { label: "File: New File", run: () => newFile() },
-        { label: "Go to File…", hint: "Ctrl+P", run: () => openQuick("files") },
-        { label: "View: Close Editor", hint: "Ctrl+W", run: () => openPath && closeTab(openPath) },
-        { label: "Search: Find in Files", hint: "Ctrl+Shift+F", run: () => setView("search") },
-        { label: "Go to Symbol in Editor…", hint: "Ctrl+Shift+O", run: () => openQuick("symbols") },
+        { label: "Go to File…", hint: "mod+P", run: () => openQuick("files") },
+        { label: "View: Close Editor", hint: "mod+W", run: () => openPath && closeTab(openPath) },
+        { label: "Search: Find in Files", hint: "mod+Shift+F", run: () => setView("search") },
+        { label: "Go to Symbol in Editor…", hint: "mod+Shift+O", run: () => openQuick("symbols") },
         { label: "Format Document", hint: "Shift+Alt+F", run: () => { const a = editor.getAction("editor.action.formatDocument"); if (a) a.run(); } },
         { label: "Rename Symbol", hint: "F2", run: () => { const a = editor.getAction("editor.action.rename"); if (a) a.run(); } },
         { label: "Go to References", hint: "Shift+F12", run: () => { const a = editor.getAction("editor.action.referenceSearch.trigger") || editor.getAction("editor.action.goToReferences"); if (a) a.run(); } },
@@ -979,7 +984,7 @@
         quickSel = Math.max(0, Math.min(quickSel, matches.length - 1));
         $("quicklist")._matches = matches;
         $("quicklist").innerHTML = matches.length
-          ? matches.map((it, i) => `<div class="qi ${i === quickSel ? "sel" : ""}" data-i="${i}"><span class="ql">${esc(it.label)}</span>${it.detail ? `<span class="qd">${esc(it.detail)}</span>` : ""}${it.hint ? `<span class="qd" style="margin-left:auto">${esc(it.hint)}</span>` : ""}</div>`).join("")
+          ? matches.map((it, i) => `<div class="qi ${i === quickSel ? "sel" : ""}" data-i="${i}"><span class="ql">${esc(it.label)}</span>${it.detail ? `<span class="qd">${esc(it.detail)}</span>` : ""}${it.hint ? `<span class="qd" style="margin-left:auto">${esc(kbd(it.hint))}</span>` : ""}</div>`).join("")
           : '<div class="qi"><span class="qd">No matching results</span></div>';
         for (const el of $("quicklist").querySelectorAll(".qi[data-i]")) el.onclick = () => pickQuick(+el.dataset.i);
         const sel = $("quicklist").querySelector(".qi.sel"); if (sel) sel.scrollIntoView({ block: "nearest" });
@@ -1105,6 +1110,6 @@
       window.__ready = true;
     </script>
       <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

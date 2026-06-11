@@ -197,8 +197,12 @@
           if (!want) { $("ver").textContent = "· unverified source"; return; }
           const buf = new Uint8Array(await (await fetch(source.src, { cache: "no-store" })).arrayBuffer());
           if (window.HoloTeleport) { HoloTeleport.stamp(want); }
-          const got = await (window.HoloTeleport ? HoloTeleport.kappaOf(buf) : sha256(buf));
-          const ok = !!got && got.split(":").pop() === String(want).split(":").pop();
+          // Verify with the SAME algorithm the κ declares: a sha256-pinned object must
+          // be checked with sha256, never the substrate wasm's blake3 (which would
+          // falsely refuse it). Only fall back to kappaOf for non-sha256 addresses.
+          const want2 = String(want);
+          const got = want2.startsWith("sha256:") ? await sha256(buf) : await (window.HoloTeleport ? HoloTeleport.kappaOf(buf) : sha256(buf));
+          const ok = !!got && got.split(":").pop() === want2.split(":").pop();
           $("ver").textContent = ok ? "✓ κ verified" : "✗ κ mismatch — refused";
           $("ver").className = "ver " + (ok ? "ok" : "bad");
           if (!ok) { player.pause(); showOverlay("Refused", "content does not match its hash (Law L5)", true); setState("refused", "off"); }
@@ -399,6 +403,6 @@
       });
     </script>
       <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

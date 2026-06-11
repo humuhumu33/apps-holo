@@ -6,10 +6,22 @@
     <title>Holo Browser — Hologram OS</title>
     <meta name="description" content="Holo Browser — Chromium, hologram-native: a content-addressed web browser for Hologram OS. It mirrors Chromium's browser process (tabs/WebContents, the NavigationController, the omnibox AutocompleteController, the SchemeRegistry) and routes every load through a URLLoaderFactory→ResourceHandler→KappaStore seam — each byte the renderer sees is re-derived against its content address first (Law L5). Browse any internet, local or holo://κ page as UOR content-addressable substrate. Humans drive the tabs; AI agents drive window.HoloBrowser. The renderer is the host engine, reached through a sandboxed iframe, so a live page is fetched once and MINTED into a κ — first sighting mints the address, every replay re-derives it." />
     <meta name="holo-app" content="Holo Browser" />
+    <!-- PWA: one link installs Hologram as its own Chrome-less window (manifest display:fullscreen →
+         the OS's own chrome takes over) and registers web+hologram:// so any link opens it. The
+         one-tap install affordance is _shared/holo-install.js (loaded below). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#07041a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hologram" />
+    <meta name="application-name" content="Hologram" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <!-- Shared mobile-conformance layer every shipped holospace adopts (enforce-witnesses gate). -->
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
-    <script type="module" src="/.holo/sha256/156aa1ca38701ab9915a2d7fb088745b4baf6b09a9e25ada48852ff33f45b2a3.js" data-holo-shared="holo-ux.js"></script>
+    <script type="module" src="/.holo/sha256/f06225898cce8ded3bddebb5abf6a4f2478e40b7eac828905d38290cebb820de.js" data-holo-shared="holo-ux.js"></script>
+    <link rel="stylesheet" href="/_shared/holo-dock.css" data-holo-shared="holo-dock.css" />
     <style>
       :root {
         color-scheme: dark;
@@ -67,6 +79,33 @@
       #star.on { color: var(--warn); }
       #native { border: 1px solid var(--line); background: transparent; color: var(--dim); border-radius: var(--holo-radius-sm, 8px); padding: 0.3rem 0.55rem; font-size: var(--holo-text-sm, 1rem); white-space: nowrap; }
       #native:hover { color: var(--ink); border-color: #34404e; }
+      /* "Open in Hologram" — the primary handoff to the native host (the accent-filled CTA). */
+      #gonative { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; white-space: nowrap;
+        border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 15%, transparent);
+        color: var(--acc2); border-radius: var(--holo-radius-sm, 8px); padding: 0.3rem 0.55rem; font-size: var(--holo-text-sm, 1rem);
+        transition: background 0.15s, border-color 0.15s, transform 0.12s; }
+      #gonative:hover { background: color-mix(in srgb, var(--acc) 26%, transparent); border-color: var(--acc); color: var(--ink); }
+      #gonative:active { transform: translateY(1px); }
+      #gonative svg { width: 15px; height: 15px; flex: 0 0 auto; }
+      #gonative.ok { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent); }
+      /* one-time, content-verified install popover (the seamless fallback) */
+      #nativepop { position: fixed; z-index: 80; right: 12px; top: 86px; width: min(370px, calc(100vw - 24px));
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 44px #000b;
+        padding: 14px; opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none; transition: opacity 0.16s, transform 0.16s; }
+      #nativepop.on { opacity: 1; transform: none; pointer-events: auto; }
+      #nativepop h4 { margin: 0 0 5px; font-size: var(--holo-text, 1rem); display: flex; align-items: center; gap: 0.4rem; color: var(--ink); }
+      #nativepop p { margin: 0 0 10px; color: var(--dim); font-size: var(--holo-text-sm, 1rem); line-height: 1.45; }
+      #nativepop .cmd { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+      #nativepop .cmd code { flex: 1; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #nativepop button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 7px; padding: 5px 11px; font-size: var(--holo-text-sm, 1rem); cursor: pointer; }
+      #nativepop button:hover { border-color: var(--acc); }
+      #nativepop .fine { margin: 10px 0 0; color: var(--dim); font-size: var(--holo-text-sm, 1rem); line-height: 1.45; }
+      #nativepop .fine code { color: var(--acc2); }
+      #nativepop .fine a { color: var(--acc); text-decoration: none; }
+      #nativepop .fine a:hover { text-decoration: underline; }
+      #nativepop .row { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; }
+      #nativepop .row .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+      @media (max-width: 760px) { #gonative .lbl { display: none; } }
 
       /* ── omnibox suggestions ── */
       #sugg { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--panel); border: 1px solid var(--line);
@@ -134,6 +173,13 @@
       </div>
       <button class="navbtn" id="star" title="Bookmark" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3l-6.18 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.46 4.73L18.18 21z"/></svg></button>
       <button id="native" title="Open this page in the native Chromium (CEF) host">Open in Chromium ↗</button>
+      <button id="gonative" title="Open Hologram as a native window — Chrome-less, content-verified, opens to this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 0-7.8 4.5"/></svg>
+        <span class="lbl">Open in Hologram ↗</span>
+      </button>
+      <!-- The OS overlay actions (capture · live · theme · manage) dock HERE into the toolbar instead
+           of floating top-right (holo-manage.js resolveMount → [data-holo-manage-slot]). -->
+      <span id="holo-manage-slot" data-holo-manage-slot style="display:inline-flex;align-items:center;gap:2px;margin-left:2px"></span>
       <div id="sugg" role="listbox" aria-label="Suggestions"></div>
     </div>
 
@@ -156,6 +202,15 @@
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- one-time install affordance: only shown if the hologram:// deep link finds no native host -->
+    <div id="nativepop" role="dialog" aria-label="Open in Hologram" aria-modal="false">
+      <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg> Open in Hologram</h4>
+      <p>Run Hologram as its own window — like a new browser window, but Chrome-less and every byte content-verified. One paste to install; instant, one-click after that.</p>
+      <div class="cmd"><code id="nativecmd">irm https://raw.githubusercontent.com/humuhumu33/hologram-apps/master/apps/tauri/bootstrap.ps1 | iex</code><button id="nativecopy">Copy</button></div>
+      <p class="fine">One time · content-verified (<code>Law L5</code>) · registers <code>hologram://</code> so this button opens it instantly next time. <br/>No terminal? <a href="#" id="nativeweb">Install the web app instead</a> — no download, opens like a tab.</p>
+      <div class="row"><button id="nativeclose">Not now</button><button class="primary" id="nativeretry">I installed it — open</button></div>
+    </div>
 
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
@@ -373,6 +428,42 @@
       $("newtab").onclick = () => newTab();
       $("star").onclick = () => { const t = browser.activeTab; if (!t) return; browser.toggleBookmark(t.url, t.title); syncNav(); };
       $("native").onclick = () => { const t = browser.activeTab; const u = t ? t.url : ""; toast("Native Chromium host: run ./run-browser.sh run " + (u || "")); };
+
+      // ── Open in Hologram — hand off to the native host via the hologram:// deep link (exactly how
+      //    Slack/Zoom/VS Code "open in app" works). If a registered host catches it, the OS opens the
+      //    native window instantly — like a new browser window. If nothing catches it, surface the
+      //    one-time, content-verified install. We carry the current page (?go=) so it opens in place.
+      const NATIVE_OK = "holo.native.ok";
+      const nativePlatform = () => { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""; return /win/i.test(p) ? "win" : (/mac|iphone|ipad/i.test(p) ? "mac" : "nix"); };
+      // where the bootstrap scripts live once published (GitHub raw — works the moment the repo is public).
+      const NATIVE_BOOT = "https://raw.githubusercontent.com/humuhumu33/hologram-apps/master/apps/tauri";
+      const nativeCmd = () => nativePlatform() === "win" ? ("irm " + NATIVE_BOOT + "/bootstrap.ps1 | iex") : ("curl -fsSL " + NATIVE_BOOT + "/bootstrap.sh | sh");
+      function bootNative() {
+        if (window.__TAURI__ || window.__TAURI_INTERNALS__) { toast("You're already in Hologram ✦"); return; }   // already native
+        const t = browser.activeTab; const addr = (t && t.url && !/^chrome:/.test(t.url)) ? t.url : "";
+        const deep = "hologram://open" + (addr ? "?go=" + encodeURIComponent(addr) : "");
+        // success signal = the page actually loses focus (the OS switched to the launched app).
+        // We watch for the blur/visibility EVENT during the wait — not the static hidden state, which
+        // is permanently true in headless/background contexts and would false-positive.
+        let switched = false;
+        const onSwitch = () => { switched = true; };
+        window.addEventListener("blur", onSwitch);
+        document.addEventListener("visibilitychange", onSwitch);
+        try { location.href = deep; } catch (e) {}                  // the OS routes the scheme to the app
+        setTimeout(() => {
+          window.removeEventListener("blur", onSwitch);
+          document.removeEventListener("visibilitychange", onSwitch);
+          if (switched) { localStorage.setItem(NATIVE_OK, "1"); $("gonative").classList.add("ok"); return; }  // app took over
+          $("nativecmd").textContent = nativeCmd(); $("nativepop").classList.add("on");                       // nothing caught it → install
+        }, 1300);
+      }
+      $("gonative").onclick = bootNative;
+      if (localStorage.getItem(NATIVE_OK)) $("gonative").classList.add("ok");
+      $("nativecopy").onclick = async () => { try { await navigator.clipboard.writeText(nativeCmd()); toast("Copied — paste in your terminal"); } catch (e) { toast(nativeCmd()); } };
+      $("nativeclose").onclick = () => $("nativepop").classList.remove("on");
+      $("nativeretry").onclick = () => { $("nativepop").classList.remove("on"); bootNative(); };
+      $("nativeweb").onclick = (e) => { e.preventDefault(); $("nativepop").classList.remove("on"); if (window.HoloInstall && HoloInstall.offer) HoloInstall.offer(); else toast("Use your browser menu -> Install Hologram."); };
+      document.addEventListener("click", (e) => { const pop = $("nativepop"); if (pop && pop.classList.contains("on") && !pop.contains(e.target) && !$("gonative").contains(e.target)) pop.classList.remove("on"); });
       const onEnter = (val) => { closeSugg(); go(val); };
       $("addr").addEventListener("input", updateSugg);
       $("addr").addEventListener("keydown", (e) => {
@@ -391,6 +482,10 @@
         // navigation
         navigate: (url) => go(url), back, forward: fwd, reload,
         newTab: (url) => { newTab(url); return browser.activeTab.id; },
+        // open ANY object's frame in a new tab — an app landing, a holospace, a same-origin loader —
+        // addressed by its holo://κ. The universal navigator: the dock + agents call this so every
+        // object (internal or external) opens the same way, in one tab model.
+        openApp: (landing, title, link) => { browser.newTab(link || landing); const t = browser.activeTab; if (title) t.title = title; renderTabs(); setOmni(link || landing); setSecurity(); syncNav(); loadFrame(landing, t, performance.now(), "holo"); return t.id; },
         closeTab: (id) => { const i = browser.tabs.findIndex((t) => t.id === id); if (i >= 0) closeTab(i); },
         selectTab: (id) => { const i = browser.tabs.findIndex((t) => t.id === id); if (i >= 0) selectTab(i); return browser.activeTab && browser.activeTab.id; },
         listTabs: () => browser.tabs.map((t, i) => ({ id: t.id, url: t.url, title: t.title, active: i === browser.active, kappa: t.lastKappa, security: t.securityState })),
@@ -677,6 +772,9 @@
       } catch (err) { console.error("[holo-ext] store init failed:", err); }
     </script>
     <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
+    <!-- The dock is Holo Browser's shortcut bar (ADR-0059): a tap opens that object in a tab. -->
+    <script defer src="/_shared/holo-dock.js" data-holo-shared="holo-dock.js"></script>
+    <script defer src="/_shared/holo-install.js" data-holo-shared="holo-install.js"></script>
   </body>
 </html>

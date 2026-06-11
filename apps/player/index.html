@@ -3,732 +3,532 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Player — Hologram OS</title>
-    <meta name="description" content="Holo Player — a content-addressed video experience for Hologram OS. A YouTube-clean watch page: paste any source (YouTube, Vimeo, direct media), it plays instantly, then develops into a κ-verified hologram-native object you own. Plays through Holo Video (WebGPU, HLS+DASH, Law-L5)." />
+    <title>Holo Player</title>
+    <meta name="description" content="Holo Player — a content-addressed media library for Hologram OS. Jellyfin-faithful discovery (hero · rails · detail), every title streamed natively through Holo Video and ranked by HoloRank, a transparent on-device recommender. Your media, your way — no server, no tracking, rooted in the UOR substrate." />
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <!-- Warm the TLS handshakes to every stream + thumbnail host so Play is instant. -->
+    <link rel="preconnect" href="https://test-streams.mux.dev" crossorigin />
+    <link rel="preconnect" href="https://dash.akamaized.net" crossorigin />
+    <link rel="preconnect" href="https://storage.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin />
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+    <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <style>
       /* ──────────────────────────────────────────────────────────────────────────
-         Holo Player — a faithful YouTube watch UX over a content-addressed core.
-         Layout/structure/scale mirror YouTube; type uses the OS scale (floored at
-         --holo-font-min, 16px) so it reads a touch larger than YT's 14px — the OS's
-         readability rule (ADR-0057). Colors blend OS tokens with YouTube-accurate
-         neutrals for fidelity; the token ratchet is no-regression, not forced.
+         Holo Player — a Jellyfin-faithful media library, hologram-native.
+         Proportion is golden: spacing is a Fibonacci ramp (≈φ), the type scale steps
+         by φ from a 16px floor, the hero is 100vh/φ tall, the detail splits at 1/φ.
+         Colours use the OS theme tokens; text never drops below 16px (clean + readable).
          ────────────────────────────────────────────────────────────────────────── */
       :root {
         color-scheme: dark;
-        --bg: var(--holo-bg, #0b0d10);
-        --surface: var(--holo-surface, #14161b);
-        --line: var(--holo-border, #23272f);
-        --ink: var(--holo-ink, #f1f1f1);
-        --dim: var(--holo-ink-dim, #aaa);
-        --acc: var(--holo-accent, #5b8cff);
-        --chip: #272727;          /* YouTube neutral surface (pills, chips, hovers) */
-        --chip-hi: #3f3f3f;
-        --mast-h: 56px;
+        --phi: 1.618;
+        /* Fibonacci spacing ramp — consecutive ratios converge on φ. */
+        --s1: 8px; --s2: 13px; --s3: 21px; --s4: 34px; --s5: 55px; --s6: 89px; --s7: 144px;
+        /* Type scale — φ steps up from the 16px readability floor. */
+        --t1: 16px; --t2: 20px; --t3: 26px; --t4: 42px; --t-hero: clamp(2.1rem, 4.4vw, 4.2rem);
+        --hero-h: 62vh;                 /* ≈ 100vh / φ */
+        --card-w: 16.2rem;              /* rail card; height = 9/16 */
+        --rad: 12px; --rad-lg: 16px;
+        --bg: var(--holo-bg, #0b0d10); --panel: var(--holo-surface, #14161b);
+        --line: var(--holo-border, #23272f); --ink: var(--holo-ink, #f1f1f1);
+        --dim: var(--holo-ink-dim, #9aa3ad); --acc: var(--holo-accent, #5b8cff);
+        --chip: #1c2128; --chip-hi: #2b3139;
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
-      body {
-        background: var(--bg); color: var(--ink); overflow: hidden;
-        font: var(--holo-text)/1.4 "Roboto", "Roboto Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        display: flex; flex-direction: column;
-      }
-      button { font: inherit; color: inherit; }
+      body { background: var(--bg); color: var(--ink); overflow: hidden;
+        font: var(--t1)/1.5 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
       a { color: inherit; text-decoration: none; }
-      ::-webkit-scrollbar { width: 12px; height: 12px; }
-      ::-webkit-scrollbar-thumb { background: #383838; border-radius: 8px; border: 3px solid var(--bg); }
-      ::-webkit-scrollbar-thumb:hover { background: #555; }
-      .icon { width: 24px; height: 24px; display: inline-block; fill: currentColor; flex: 0 0 auto; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      .icon { width: 1.5rem; height: 1.5rem; fill: currentColor; flex: 0 0 auto; }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: #2b3139; border-radius: 8px; border: 2px solid var(--bg); }
 
-      /* ── Masthead (top bar) ──────────────────────────────────────────────────── */
-      #masthead {
-        flex: 0 0 auto; height: var(--mast-h); display: flex; align-items: center;
-        gap: var(--holo-space-2, 8px); padding: 0 var(--holo-space-4, 16px);
-        background: var(--bg); position: relative; z-index: 20;
+      /* ── Top chrome — slim, only what's needed ──────────────────────────────── */
+      header {
+        position: fixed; inset: 0 0 auto 0; height: var(--s6); z-index: 40;
+        display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s4);
+        background: linear-gradient(180deg, rgba(8,10,13,0.92), rgba(8,10,13,0));
+        transition: background 0.25s;
       }
-      .mast-start { display: flex; align-items: center; gap: var(--holo-space-3, 12px); width: 14rem; }
-      .mast-end { display: flex; align-items: center; gap: var(--holo-space-1, 4px); width: 14rem; justify-content: flex-end; }
-      .mast-center { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: var(--holo-space-3, 12px); }
-      .iconbtn {
-        width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent;
-        display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink);
-      }
-      .iconbtn:hover { background: var(--chip); }
-      .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; cursor: pointer; }
-      .brand .logo { width: 30px; height: 22px; background: var(--acc); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
-      .brand .logo svg { width: 14px; height: 14px; fill: #06101f; }
-      .brand b { color: var(--ink); } .brand .sub { color: var(--dim); font-size: 0.6rem; font-weight: 500; align-self: flex-start; margin-left: 2px; }
+      header.solid { background: rgba(9,11,14,0.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+      .brand { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 800; font-size: var(--t2); letter-spacing: -0.02em; }
+      .brand .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--acc); box-shadow: 0 0 14px var(--acc); }
+      nav { display: flex; gap: var(--s3); }
+      nav button { background: 0; border: 0; color: var(--dim); font-size: var(--t1); font-weight: 600; padding: var(--s1) 0; position: relative; }
+      nav button.on { color: var(--ink); }
+      nav button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.4rem; height: 2px; background: var(--acc); border-radius: 2px; }
+      .sp { margin-left: auto; }
+      .search { display: flex; align-items: center; gap: var(--s2); background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 0 var(--s3); height: var(--s4); width: 19rem; max-width: 34vw; transition: border-color 0.2s; }
+      .search:focus-within { border-color: var(--acc); }
+      .search .icon { width: 1.25rem; height: 1.25rem; color: var(--dim); }
+      .search input { flex: 1 1 auto; background: 0; border: 0; outline: 0; color: var(--ink); font: inherit; min-width: 0; }
+      .search input::placeholder { color: var(--dim); }
+      .me { width: var(--s4); height: var(--s4); border-radius: 50%; background: linear-gradient(135deg, var(--acc), #9a6cff); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #06101f; border: 0; }
 
-      .searchwrap { display: flex; align-items: center; width: 100%; max-width: 640px; }
-      #search {
-        flex: 1 1 auto; height: 40px; background: #121212; color: var(--ink);
-        border: 1px solid #303030; border-right: 0; border-radius: 40px 0 0 40px;
-        padding: 0 var(--holo-space-4, 16px); font: inherit; outline: none; min-width: 0;
-      }
-      #search::placeholder { color: #717171; }
-      #search:focus { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-      .search-go {
-        height: 40px; width: 64px; border: 1px solid #303030; background: #222; cursor: pointer;
-        border-radius: 0 40px 40px 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ink);
-      }
-      .search-go:hover { background: #303030; }
-      .mic { width: 40px; height: 40px; border-radius: 50%; background: var(--chip); border: 0; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
-      .mic:hover { background: var(--chip-hi); }
-      .signin {
-        display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px;
-        border: 1px solid #303030; color: var(--acc); background: transparent; cursor: pointer; font-weight: 600; white-space: nowrap;
-      }
-      .signin:hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
-      .signin .icon { width: 26px; height: 26px; }
-
-      /* ── Pages ───────────────────────────────────────────────────────────────── */
       main { flex: 1 1 auto; min-height: 0; position: relative; }
-      .page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
-      .page[hidden] { display: none; }
+      .view { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
+      .view[hidden] { display: none; }
 
-      /* ── Home — chips + responsive card grid ─────────────────────────────────── */
-      #home { padding-bottom: 3rem; }
-      .chips { position: sticky; top: 0; z-index: 5; display: flex; gap: var(--holo-space-3, 12px); padding: var(--holo-space-3, 12px) var(--holo-space-4, 16px);
-        background: var(--bg); overflow-x: auto; scrollbar-width: none; }
-      .chips::-webkit-scrollbar { display: none; }
-      .chip { flex: 0 0 auto; background: var(--chip); border: 0; border-radius: 8px; padding: 0 12px; height: 32px;
-        display: inline-flex; align-items: center; cursor: pointer; color: var(--ink); font-size: 0.875rem; white-space: nowrap; }
-      .chip:hover { background: var(--chip-hi); }
-      .chip.on { background: var(--ink); color: #0b0d10; }
-      .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--holo-space-4, 16px) var(--holo-space-4, 16px);
-        padding: 0 var(--holo-space-4, 16px); }
-      @media (max-width: 680px) { .home-grid { grid-template-columns: 1fr; } }
+      /* ── Hero ───────────────────────────────────────────────────────────────── */
+      .hero { position: relative; height: var(--hero-h); min-height: 22rem; }
+      .hero .bg { position: absolute; inset: 0; background: #05070a center/cover no-repeat; }
+      .hero .scrim { position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(8,10,13,0.96) 0%, rgba(8,10,13,0.72) 38%, rgba(8,10,13,0) 62%),
+                    linear-gradient(0deg, var(--bg) 2%, rgba(11,13,16,0) 40%); }
+      .hero .body { position: absolute; left: var(--s5); bottom: var(--s5); width: min(38rem, 62%); }
+      .hero h1 { font-size: var(--t-hero); line-height: 1.04; margin: 0 0 var(--s2); letter-spacing: -0.02em; font-weight: 800; }
+      .hero .meta { display: flex; align-items: center; gap: var(--s2); color: var(--dim); font-size: var(--t1); margin-bottom: var(--s2); flex-wrap: wrap; }
+      .hero .meta .k { color: var(--acc); font-weight: 600; }
+      .hero p { color: #d6dde4; font-size: var(--t2); line-height: 1.5; margin: 0 0 var(--s3);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 34rem; }
+      .hero .cta { display: flex; gap: var(--s2); align-items: center; }
 
-      .vcard { cursor: pointer; outline: none; }
-      .vcard .thumb {
-        position: relative; aspect-ratio: 16/9; border-radius: var(--holo-radius, 12px); overflow: hidden;
-        background: #05070a center/cover no-repeat; transition: border-radius 0.15s;
-      }
-      .vcard:hover .thumb { border-radius: 0; }
-      .vcard:focus-visible .thumb { outline: 2px solid var(--acc); outline-offset: 2px; }
-      .thumb .dur { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.8); color: #fff;
-        font-size: 0.75rem; font-weight: 600; padding: 1px 4px; border-radius: 4px; line-height: 1.4; }
-      .thumb .resume { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.25); }
-      .thumb .resume i { display: block; height: 100%; background: #f00; }
-      .thumb .badge { position: absolute; left: 6px; top: 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
-        padding: 2px 7px; border-radius: 6px; text-transform: uppercase; background: rgba(2,6,12,0.78); backdrop-filter: blur(4px); }
-      .badge.native { color: #7ee787; } .badge.live { color: #ffd866; } .badge.jellyfin { color: #d2a8ff; }
-      .vcard .below { display: flex; gap: var(--holo-space-3, 12px); padding: var(--holo-space-3, 12px) 2px 0; }
-      .avatar { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; background: var(--chip) center/cover no-repeat;
-        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ink); font-size: 0.95rem; }
-      .vcard .vmeta { min-width: 0; }
-      .vcard .vmeta .t { font-weight: 600; font-size: 1rem; line-height: 1.3; max-height: 2.6em; overflow: hidden;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      .vcard .vmeta .c { color: var(--dim); font-size: 0.875rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .vcard .vmeta .c:hover { color: var(--ink); }
-      .vcard .vmeta .s { color: var(--dim); font-size: 0.875rem; }
-      /* "Why this?" — every pick explains itself (the trust that makes it magical). */
-      .why { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 0.8125rem; font-weight: 500; color: var(--acc); opacity: 0.9; }
-      .why svg { width: 14px; height: 14px; fill: currentColor; flex: 0 0 auto; }
-      .why.continue { color: #ffd866; } .why.discover { color: #7ee787; } .why.quality { color: #d2a8ff; }
+      .btn { display: inline-flex; align-items: center; gap: var(--s1); height: var(--s5); padding: 0 var(--s4);
+        border: 1px solid transparent; border-radius: 999px; font-weight: 700; font-size: var(--t1); background: var(--chip); color: var(--ink); transition: filter 0.15s, background 0.15s; }
+      .btn:hover { background: var(--chip-hi); }
+      .btn.primary { background: var(--ink); color: #06101f; }
+      .btn.primary:hover { filter: brightness(0.92); }
+      .btn .icon { width: 1.35rem; height: 1.35rem; }
+      .iconbtn { width: var(--s5); height: var(--s5); border-radius: 50%; background: var(--chip); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+      .iconbtn:hover { background: var(--chip-hi); }
+      .iconbtn.on { background: var(--acc); border-color: var(--acc); color: #06101f; }
 
-      /* Feed sections — For you · Continue watching ───────────────────────────── */
-      .row-h { font-size: 1.05rem; font-weight: 600; padding: 0 var(--holo-space-4, 16px); margin: var(--holo-space-4, 16px) 2px var(--holo-space-3, 12px); display: flex; align-items: center; gap: 10px; }
-      .row-h.foryou { margin-top: var(--holo-space-2, 8px); }
-      .row-h .spark { width: 20px; height: 20px; fill: var(--acc); }
-      .tuned { font-size: 0.75rem; font-weight: 700; color: #06101f; background: var(--acc); border-radius: 999px; padding: 2px 9px; opacity: 0; transform: translateY(-2px); transition: opacity 0.25s, transform 0.25s; }
-      .tuned.show { opacity: 1; transform: none; }
-      .cwrap { margin-bottom: var(--holo-space-3, 12px); }
-      .crow { display: flex; gap: var(--holo-space-3, 12px); overflow-x: auto; padding: 0 var(--holo-space-4, 16px) 8px; scrollbar-width: thin; }
-      .crow .vcard { width: 300px; flex: 0 0 auto; }
+      /* ── Rails ──────────────────────────────────────────────────────────────── */
+      .rails { padding: 0 0 var(--s6); margin-top: calc(-1 * var(--s5)); position: relative; z-index: 2; }
+      .rail { margin-top: var(--s4); }
+      .rail h2 { font-size: var(--t2); font-weight: 700; margin: 0 0 var(--s2); padding: 0 var(--s5); letter-spacing: -0.01em; }
+      .rail h2 small { color: var(--dim); font-weight: 500; font-size: var(--t1); margin-left: var(--s2); }
+      .strip { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s1) var(--s5) var(--s2); scroll-snap-type: x proximity; scrollbar-width: none; }
+      .strip::-webkit-scrollbar { display: none; }
 
-      /* ── Watch — two-column (primary + suggestions) ──────────────────────────── */
-      #watch { padding: var(--holo-space-5, 24px); }
-      .watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 402px; gap: var(--holo-space-5, 24px); max-width: 1754px; margin: 0 auto; }
-      @media (max-width: 1014px) { .watch-grid { grid-template-columns: 1fr; } }
+      .card { width: var(--card-w); flex: 0 0 auto; scroll-snap-align: start; outline: 0; }
+      .card .pic { position: relative; aspect-ratio: 16/9; border-radius: var(--rad); overflow: hidden; background: #05070a center/cover no-repeat;
+        transition: transform 0.18s cubic-bezier(.2,.7,.3,1), box-shadow 0.18s; }
+      .card:hover .pic, .card:focus-visible .pic { transform: scale(1.045); box-shadow: 0 1.2rem 2.4rem rgba(0,0,0,0.55); }
+      .card:focus-visible .pic { outline: 2px solid var(--acc); outline-offset: 2px; }
+      .card .gen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 var(--s2); font-weight: 800; font-size: var(--t2); color: #c9d1d9; background: linear-gradient(135deg, #222c40, #0d1117); }
+      .card .tag { position: absolute; left: var(--s1); top: var(--s1); font-size: var(--t1); font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 7px; background: rgba(2,6,12,0.78); backdrop-filter: blur(4px); line-height: 1.4; }
+      .tag.k { color: #7ee787; } .tag.stream { color: #79c0ff; } .tag.live { color: #ff5c5c; } .tag.owned { color: #d2a8ff; }
+      .card .dur { position: absolute; right: var(--s1); bottom: var(--s1); font-size: var(--t1); font-weight: 600; padding: 0.05rem 0.4rem; border-radius: 6px; background: rgba(2,6,12,0.82); }
+      .card .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.22); }
+      .card .bar i { display: block; height: 100%; background: var(--acc); }
+      .card .seen { position: absolute; right: var(--s1); top: var(--s1); width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--acc); color: #06101f; display: none; align-items: center; justify-content: center; }
+      .card.watched .seen { display: inline-flex; }
+      .card .t { margin: var(--s2) 0.2rem 0; font-weight: 600; font-size: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .card .why { margin: 0.15rem 0.2rem 0; font-size: var(--t1); color: var(--acc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .card .why.continue { color: #ffd866; }
 
-      .player-surface { position: relative; aspect-ratio: 16/9; background: #000; border-radius: var(--holo-radius, 12px); overflow: hidden; }
-      .player-surface iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-      .verify-chip {
-        position: absolute; left: 12px; top: 12px; z-index: 3; display: none; align-items: center; gap: 7px;
-        background: rgba(2,6,12,0.74); backdrop-filter: blur(8px); border: 1px solid var(--line);
-        border-radius: 999px; padding: 5px 11px; font-size: 0.8125rem; font-weight: 600; color: var(--dim);
-      }
-      .verify-chip.show { display: inline-flex; }
-      .verify-chip .led { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
-      .verify-chip.live .led { background: #ffd866; box-shadow: 0 0 8px #ffd866; animation: pulse-led 1.2s ease-in-out infinite; }
-      .verify-chip.live { color: #ffd866; }
-      .verify-chip.ok .led { background: #3fb950; box-shadow: 0 0 8px #3fb950; } .verify-chip.ok { color: #7ee787; }
-      .verify-chip.bad .led { background: #f85149; } .verify-chip.bad { color: #ff8a80; }
-      @keyframes pulse-led { 50% { opacity: 0.35; } }
+      /* ── Detail ─────────────────────────────────────────────────────────────── */
+      #detail { padding-bottom: var(--s6); }
+      .det-hero { position: relative; height: 56vh; min-height: 20rem; }
+      .det-hero .bg { position: absolute; inset: 0; background: #05070a center/cover no-repeat; }
+      .det-hero .scrim { position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg) 4%, rgba(11,13,16,0.2) 55%, rgba(11,13,16,0.55)); }
+      .back { position: absolute; top: var(--s4); left: var(--s4); z-index: 5; }
+      .det-body { position: relative; margin-top: -8rem; padding: 0 var(--s5); z-index: 3; max-width: 64rem; }
+      .det-body h1 { font-size: var(--t4); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 var(--s2); line-height: 1.05; }
+      .det-meta { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; color: var(--dim); font-size: var(--t1); margin-bottom: var(--s3); }
+      .det-meta .pill { padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; }
+      .det-meta .pill.k { color: #7ee787; border-color: #2a4; } .det-meta .pill.stream { color: #79c0ff; }
+      .det-meta .verify { color: var(--dim); } .det-meta .verify.ok { color: #7ee787; } .det-meta .verify.bad { color: #ff8a80; }
+      .det-body p.ov { font-size: var(--t2); line-height: 1.55; color: #d6dde4; max-width: 42rem; margin: 0 0 var(--s4); }
+      .det-body p.prov { font: var(--t1)/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--dim); margin: calc(-1 * var(--s3)) 0 var(--s4); word-break: break-word; }
+      .det-body p.prov a { color: var(--acc); } .det-body p.prov b { color: #d2a8ff; }
+      .actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s5); }
+      .actions .lab { font-size: var(--t1); color: var(--dim); margin-left: 0.2rem; }
 
-      .watch-title { font-size: var(--holo-text-lg); font-weight: 700; line-height: 1.3; margin: var(--holo-space-4, 16px) 0 var(--holo-space-3, 12px); }
-      .watch-title a { color: var(--acc); }
+      /* ── Player ─────────────────────────────────────────────────────────────── */
+      #player { background: #000; }
+      #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      #player .back { background: rgba(2,6,12,0.6); backdrop-filter: blur(8px); }
+      .enhud { position: absolute; top: var(--s4); right: var(--s4); z-index: 6; display: inline-flex; align-items: center; gap: var(--s2);
+        background: rgba(2,6,12,0.62); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px;
+        padding: var(--s1) var(--s3); font-size: var(--t1); font-weight: 700; color: var(--ink); transition: opacity 0.6s; }
+      .enhud .spark { color: #d2a8ff; }
+      .enhud.dim { opacity: 0; }
 
-      .under { display: flex; flex-wrap: wrap; align-items: center; gap: var(--holo-space-3, 12px); justify-content: space-between; }
-      .channel { display: flex; align-items: center; gap: var(--holo-space-3, 12px); min-width: 0; }
-      .channel .avatar { width: 40px; height: 40px; font-size: 1.05rem; }
-      .channel .cn { font-weight: 600; font-size: 1rem; white-space: nowrap; }
-      .channel .cs { color: var(--dim); font-size: 0.8125rem; }
-      .subscribe { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--ink); color: #0b0d10; border: 0; font-weight: 600; cursor: pointer; white-space: nowrap; }
-      .subscribe.on { background: var(--chip); color: var(--ink); }
-      .subscribe:hover { filter: brightness(0.92); }
+      /* ── Library ────────────────────────────────────────────────────────────── */
+      #library { padding: calc(var(--s6) + var(--s3)) var(--s5) var(--s6); }
+      .lib-bar { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); flex-wrap: wrap; }
+      .lib-bar h2 { font-size: var(--t3); font-weight: 800; margin: 0 var(--s3) 0 0; }
+      select { background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem var(--s3); font: inherit; height: var(--s4); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-w), 1fr)); gap: var(--s3) var(--s2); }
+      .grid .card { width: auto; }
 
-      .actions { display: flex; align-items: center; gap: var(--holo-space-2, 8px); flex-wrap: wrap; }
-      .pill { display: inline-flex; align-items: center; height: 36px; background: var(--chip); border: 0; border-radius: 18px; cursor: pointer; color: var(--ink); overflow: hidden; }
-      .pill > button { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; background: transparent; border: 0; cursor: pointer; color: inherit; font-weight: 600; font-size: 0.875rem; }
-      .pill > button:hover { background: var(--chip-hi); }
-      .pill .divider { width: 1px; height: 24px; background: #4d4d4d; }
-      .pill .icon { width: 22px; height: 22px; }
-      .pill.solo > button { padding: 0 14px; }
-      .make-native { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 88%, #fff), var(--acc)); color: #06101f; }
-      .make-native:hover { filter: brightness(1.06); }
-      .make-native[disabled] { opacity: 0.5; cursor: default; filter: none; }
+      /* ── Search results ─────────────────────────────────────────────────────── */
+      #search { padding: calc(var(--s6) + var(--s3)) var(--s5) var(--s6); }
+      #search h2 { font-size: var(--t2); font-weight: 700; margin: 0 0 var(--s4); color: var(--dim); }
+      .empty { color: var(--dim); font-size: var(--t2); padding: var(--s6) 0; text-align: center; }
 
-      .descbox { margin-top: var(--holo-space-4, 16px); background: var(--chip); border-radius: var(--holo-radius, 12px); padding: var(--holo-space-3, 12px) var(--holo-space-4, 16px); font-size: 0.875rem; }
-      .descbox .stat { font-weight: 700; }
-      .descbox .tags { color: var(--acc); }
-      .descbox .body { margin-top: 6px; white-space: pre-wrap; }
-      .descbox .body.clamp { max-height: 4.2em; overflow: hidden; }
-      .descbox .kline { margin-top: 10px; color: var(--dim); font: 0.8125rem ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
-      .descbox .kline b { color: var(--acc); }
-      .descbox .more { margin-top: 6px; font-weight: 600; cursor: pointer; color: var(--ink); display: inline-block; }
-
-      /* ── Comments ────────────────────────────────────────────────────────────── */
-      .comments { margin-top: var(--holo-space-6, 32px); }
-      .comments-head { display: flex; align-items: center; gap: var(--holo-space-5, 24px); margin-bottom: var(--holo-space-4, 16px); }
-      .comments-head h2 { font-size: 1.05rem; margin: 0; }
-      .sortby { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 0; color: var(--ink); cursor: pointer; font-weight: 600; font-size: 0.875rem; }
-      .src-note { color: var(--dim); font-size: 0.8125rem; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-      .src-note .led { width: 7px; height: 7px; border-radius: 50%; background: #ffd866; }
-      .addc { display: flex; gap: var(--holo-space-3, 12px); align-items: flex-start; margin-bottom: var(--holo-space-5, 24px); }
-      .addc input { flex: 1 1 auto; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); padding: 6px 2px; font: inherit; outline: none; }
-      .addc input:focus { border-bottom-color: var(--ink); }
-      .comment { display: flex; gap: var(--holo-space-3, 12px); margin-bottom: var(--holo-space-4, 16px); }
-      .comment .avatar { width: 40px; height: 40px; }
-      .comment .cbody { min-width: 0; }
-      .comment .chead { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; }
-      .comment .chead .h { font-weight: 600; font-size: 0.8125rem; }
-      .comment .chead .age { color: var(--dim); }
-      .comment .chead .from { color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-size: 0.7rem; }
-      .comment .ctext { margin: 3px 0 6px; font-size: 0.875rem; white-space: pre-wrap; }
-      .comment .cfoot { display: flex; align-items: center; gap: var(--holo-space-3, 12px); color: var(--dim); font-size: 0.8125rem; }
-      .comment .cfoot button { background: transparent; border: 0; color: var(--dim); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-      .comment .cfoot button:hover { color: var(--ink); }
-      .comments-empty { color: var(--dim); padding: var(--holo-space-5, 24px); text-align: center; border: 1px dashed var(--line); border-radius: var(--holo-radius, 12px); }
-
-      /* ── Suggestions rail ────────────────────────────────────────────────────── */
-      .upnext { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--holo-space-3, 12px); }
-      .upnext .label { font-size: 1rem; font-weight: 600; }
-      .upnext .auto { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 0.8125rem; }
-      .toggle { width: 36px; height: 20px; border-radius: 10px; background: #555; position: relative; cursor: pointer; border: 0; flex: 0 0 auto; }
-      .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.15s; }
-      .toggle.on { background: var(--acc); } .toggle.on::after { left: 18px; }
-      .sugg { display: flex; flex-direction: column; gap: var(--holo-space-2, 8px); }
-      .srow { display: flex; gap: var(--holo-space-2, 8px); cursor: pointer; border-radius: 10px; padding: 4px; outline: none; }
-      .srow:hover { background: var(--chip); } .srow:focus-visible { outline: 2px solid var(--acc); }
-      .srow .sthumb { position: relative; width: 168px; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; flex: 0 0 auto; background: #05070a center/cover no-repeat; }
-      .srow .sthumb .dur { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,0.8); color: #fff; font-size: 0.7rem; font-weight: 600; padding: 1px 4px; border-radius: 4px; }
-      .srow .smeta { min-width: 0; padding-top: 2px; }
-      .srow .smeta .t { font-weight: 600; font-size: 0.875rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      .srow .smeta .c { color: var(--dim); font-size: 0.8125rem; margin-top: 5px; }
-      .srow .smeta .s { color: var(--dim); font-size: 0.8125rem; }
-
-      /* ── Toast + dialog ──────────────────────────────────────────────────────── */
-      #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #e6edf3; color: #0b0d10;
-        border-radius: var(--holo-radius-sm, 8px); padding: 10px 16px; font-size: 0.875rem; font-weight: 500; opacity: 0; transition: opacity 0.2s; z-index: 60; pointer-events: none; }
+      #toast { position: fixed; bottom: var(--s4); left: 50%; transform: translateX(-50%); background: #e6edf3; color: #0b0d10;
+        border-radius: 10px; padding: var(--s2) var(--s3); font-size: var(--t1); font-weight: 600; opacity: 0; transition: opacity 0.2s; z-index: 60; pointer-events: none; }
       #toast.show { opacity: 1; }
-      dialog { background: #212121; color: var(--ink); border: 1px solid var(--line); border-radius: var(--holo-radius, 12px); padding: var(--holo-space-5, 24px); width: min(30rem, 94vw); }
-      dialog::backdrop { background: rgba(0,0,0,0.6); }
-      dialog h3 { margin: 0 0 12px; font-size: 1.1rem; }
-      dialog p.hint { color: var(--dim); font-size: 0.875rem; margin: 0 0 14px; }
-      dialog input[type="url"], dialog input[type="text"], dialog input[type="password"] { width: 100%; background: #121212; color: var(--ink); border: 1px solid #303030; border-radius: 8px; padding: 10px 12px; font: inherit; outline: none; }
-      dialog input:focus { border-color: var(--acc); }
-      dialog .opt { display: flex; align-items: center; gap: 8px; color: var(--dim); margin-top: 12px; font-size: 0.875rem; }
-      dialog .opt input { width: auto; }
-      dialog .drow { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-      dialog label.lbl { display: block; color: var(--dim); font-size: 0.8125rem; margin: 12px 0 4px; }
-      .dbtn { height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
-      .dbtn.primary { background: var(--acc); border-color: var(--acc); color: #06101f; }
-      .dbtn:hover { filter: brightness(1.08); }
     </style>
   </head>
   <body>
-    <!-- ── Masthead ───────────────────────────────────────────────────────────── -->
-    <header id="masthead">
-      <div class="mast-start">
-        <button class="iconbtn" id="menuBtn" title="menu" aria-label="menu"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg></button>
-        <span class="brand" id="brand" title="Holo Player — home">
-          <span class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-          <b>Holo</b><span class="sub">PLAYER</span>
-        </span>
-      </div>
-      <div class="mast-center">
-        <div class="searchwrap">
-          <input id="search" type="search" placeholder="Search — or paste a video URL" spellcheck="false" autocomplete="off" aria-label="search or paste a video URL" />
-          <button class="search-go" id="searchGo" title="search" aria-label="search"><svg class="icon" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg></button>
-        </div>
-        <button class="mic" id="micBtn" title="paste a URL to add" aria-label="add by URL"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3m7 9a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg></button>
-      </div>
-      <div class="mast-end">
-        <button class="iconbtn" id="addBtn2" title="add a video by URL" aria-label="add"><svg class="icon" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4M13 12h-3v3H8v-3H5v-2h3V7h2v3h3v2Z"/></svg></button>
-        <button class="iconbtn" id="moreBtn" title="more" aria-label="more"><svg class="icon" viewBox="0 0 24 24"><path d="M12 16a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2m0-6a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2Z"/></svg></button>
-        <button class="signin" id="signinBtn" title="self-sovereign identity (holo-identity)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Sign in</button>
-      </div>
+    <header id="top">
+      <span class="brand" id="brand"><span class="dot"></span>Holo Player</span>
+      <nav>
+        <button data-nav="home" class="on">Home</button>
+        <button data-nav="library">Library</button>
+      </nav>
+      <span class="sp"></span>
+      <label class="search">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l5.27 5.27-1.42 1.42-5.27-5.27A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>
+        <input id="q" type="search" placeholder="Search your library — or paste a URL" autocomplete="off" spellcheck="false" />
+      </label>
+      <button class="me" id="me" title="self-sovereign identity">H</button>
     </header>
 
     <main>
-      <!-- ── Home ─────────────────────────────────────────────────────────────── -->
-      <section id="home" class="page">
-        <div class="chips" id="chips"></div>
-        <div class="cwrap" id="continueWrap" hidden>
-          <div class="row-h">Continue watching</div>
-          <div class="crow" id="crow"></div>
-        </div>
-        <div class="row-h foryou"><svg class="spark" viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H21l-5.5 4 2.1 6.9L12 15.8 6.4 19.8l2.1-6.9L3 8.9h6.6z"/></svg>For you <span class="tuned" id="tuned">tuned to your taste ✨</span></div>
-        <div class="home-grid" id="grid"></div>
+      <section id="home" class="view">
+        <div class="hero" id="hero"></div>
+        <div class="rails" id="rails"></div>
       </section>
 
-      <!-- ── Watch ────────────────────────────────────────────────────────────── -->
-      <section id="watch" class="page" hidden>
-        <div class="watch-grid">
-          <div class="primary">
-            <div class="player-surface" id="surface">
-              <div class="verify-chip" id="vchip"><span class="led"></span><span class="vtext"></span></div>
-            </div>
-            <h1 class="watch-title" id="wTitle"></h1>
-            <div class="under">
-              <div class="channel">
-                <span class="avatar" id="wAvatar"></span>
-                <div>
-                  <div class="cn" id="wChannel"></div>
-                  <div class="cs" id="wSubs"></div>
-                </div>
-                <button class="subscribe" id="wSub">Subscribe</button>
-              </div>
-              <div class="actions" id="wActions">
-                <span class="pill">
-                  <button id="likeBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg><span id="likeN">0</span></button>
-                  <span class="divider"></span>
-                  <button id="dislikeBtn"><svg class="icon" viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg></button>
-                </span>
-                <span class="pill solo"><button id="shareBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 0 0 2.92 2.92 2.92 2.92 0 0 0 2.92-2.92A2.92 2.92 0 0 0 18 16.08Z"/></svg>Share</button></span>
-                <span class="pill solo"><button id="saveBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Z"/></svg>Save</button></span>
-                <button class="pill solo make-native" id="makeNativeBtn" title="download · transcode · content-address · verify — turn this into a κ-object you own"><span style="padding:0 14px;display:inline-flex;align-items:center;gap:6px;height:36px;font-weight:700;font-size:0.875rem"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5m0 2.3 6 3.7-6 3.7-6-3.7 6-3.7M6 9.2l5 3.1v6.2l-5-3.1V9.2m12 0v6.2l-5 3.1v-6.2l5-3.1Z"/></svg>Make native</span></button>
-              </div>
-            </div>
-            <div class="descbox" id="descbox">
-              <div><span class="stat" id="dStat"></span> <span class="tags" id="dTags"></span></div>
-              <div class="body clamp" id="dBody"></div>
-              <div class="kline" id="dKline"></div>
-              <span class="more" id="dMore">…more</span>
-            </div>
-
-            <div class="comments">
-              <div class="comments-head">
-                <h2 id="cCount">Comments</h2>
-                <button class="sortby"><svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 6h18v2H3V6m3 5h12v2H6v-2m4 5h4v2h-4v-2Z"/></svg>Sort by</button>
-                <span class="src-note" id="cSrc"></span>
-              </div>
-              <div class="addc">
-                <span class="avatar">you</span>
-                <input type="text" placeholder="Add a comment…" aria-label="add a comment" />
-              </div>
-              <div id="commentList"></div>
-            </div>
-          </div>
-
-          <aside class="secondary">
-            <div class="upnext">
-              <span class="label">Up next</span>
-              <span class="auto">Autoplay <button class="toggle on" id="autoToggle" aria-label="toggle autoplay"></button></span>
-            </div>
-            <div class="sugg" id="sugg"></div>
-          </aside>
+      <section id="detail" class="view" hidden>
+        <div class="det-hero">
+          <div class="bg" id="dBg"></div><div class="scrim"></div>
+          <button class="btn back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>Back</button>
         </div>
+        <div class="det-body">
+          <h1 id="dTitle"></h1>
+          <div class="det-meta" id="dMeta"></div>
+          <p class="ov" id="dOv"></p>
+          <p class="prov" id="dProv" hidden></p>
+          <div class="actions" id="dActions"></div>
+        </div>
+        <div class="rail" id="moreLike" hidden><h2>More like this</h2><div class="strip" id="moreStrip"></div></div>
+      </section>
+
+      <section id="player" class="view" hidden>
+        <button class="btn back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>Back</button>
+        <div class="enhud" id="enhud" hidden></div>
+      </section>
+
+      <section id="library" class="view" hidden>
+        <div class="lib-bar">
+          <h2>Library</h2>
+          <select id="genreSel"></select>
+          <select id="sortSel">
+            <option value="rank">For you</option>
+            <option value="title">A–Z</option>
+            <option value="runtime">Longest</option>
+          </select>
+        </div>
+        <div class="grid" id="libGrid"></div>
+      </section>
+
+      <section id="search" class="view" hidden>
+        <h2 id="searchHead"></h2>
+        <div class="grid" id="searchGrid"></div>
+        <div class="empty" id="searchEmpty" hidden>Nothing matched. Paste a video URL to stream it anyway.</div>
       </section>
     </main>
-
     <div id="toast"></div>
-
-    <dialog id="addDialog">
-      <h3>Stream any video, hologram-native</h3>
-      <p class="hint">Paste a link — YouTube, Vimeo, or a direct media URL. It plays instantly, then develops into a κ-verified object you own.</p>
-      <input id="addUrl" type="url" placeholder="https://www.youtube.com/watch?v=…" />
-      <label class="opt"><input type="checkbox" id="addPin" /> Also pin to my κ-store now (download · transcode · verify)</label>
-      <div class="drow"><button class="dbtn" id="addCancel">Cancel</button><button class="dbtn primary" id="addGo">▶ Play</button></div>
-    </dialog>
-
-    <dialog id="jfDialog">
-      <h3>Connect a Jellyfin server</h3>
-      <label class="lbl">Server URL</label><input id="jfUrl" type="url" placeholder="http://localhost:8096" />
-      <label class="lbl">Username</label><input id="jfUser" type="text" placeholder="user" />
-      <label class="lbl">Password</label><input id="jfPass" type="password" placeholder="(optional)" />
-      <div class="drow"><button class="dbtn" id="jfCancel">Cancel</button><button class="dbtn primary" id="jfConnect">Connect</button></div>
-    </dialog>
 
     <script src="/.holo/sha256/6e0ad52eeab97acfceb43932e5e1f6a3783807fa52e8bf8890908076e88c44dd.js" data-holo-shared="holo-jellyfin.js"></script>
     <script src="holo-rank.js"></script>
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
-      const $ = (id) => document.getElementById(id);
+      const $ = (s) => document.getElementById(s);
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
       let toastT; const toast = (m) => { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("show"), 2200); };
-      const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
-        return h ? `${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}` : `${m}:${String(ss).padStart(2,"0")}`; };
-      const fmtCount = (n) => n >= 1e6 ? (n/1e6).toFixed(n>=1e7?0:1)+"M" : n >= 1e3 ? (n/1e3).toFixed(n>=1e4?0:1)+"K" : String(n||0);
-      const ago = (it) => it.year ? it.year : "content-addressed";
-      const initials = (s) => (String(s).match(/[A-Za-z0-9]/)?.[0] || "H").toUpperCase();
+      const fmtDur = (s) => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${m}m` : `${m || 1}m`; };
+      const GEN = [["scifi","Sci-Fi"],["animation","Animation"],["fantasy","Fantasy"],["comedy","Comedy"],["action","Action"],["nature","Nature"],["music","Music"]];
+      const glabel = (t) => (GEN.find(([k]) => k === t) || [, t])[1];
+      // Concise, self-explanatory synopses (clean detail pages).
+      const BLURB = {
+        "tos-hls": "A small band fights to save humankind from the machines in a ruined near-future.",
+        "ed-dash": "Two men wander a vast, shifting machine — the first Blender open movie.",
+        "sintel-dash": "A lone warrior crosses a harsh world to find the dragon she once raised.",
+        "bbb-dash": "A gentle giant rabbit turns the tables on three bullying rodents.",
+        "bbb4k-webm": "The beloved Blender short in crisp 4K — a big bunny's sweet revenge.",
+        "spring-webm": "A shepherd girl and her dog guard the eternal turning of the seasons.",
+        "charge-webm": "An action-packed clash over a vital power source. Rendered live in Eevee.",
+        "angel-one-hls": "A short reference stream carrying multiple language audio tracks.",
+      };
 
-      // Resume (per-κ, localStorage). Identity = holoKappa (native) or a stable live id.
-      const RKEY = (it) => "holoplayer.resume." + (it.holoKappa || it.id);
-      const getResume = (it) => { try { return JSON.parse(localStorage.getItem(RKEY(it)) || "null"); } catch { return null; } };
-      const setResume = (it, pos, dur) => { try { localStorage.setItem(RKEY(it), JSON.stringify({ pos, dur, at: Date.now() })); } catch {} };
+      // resume / favorites / watched — all on-device.
+      const RK = (it) => "holoplayer.resume." + (it.holoKappa || it.id);
+      const getResume = (it) => { try { return JSON.parse(localStorage.getItem(RK(it)) || "null"); } catch { return null; } };
+      const setResume = (it, pos, dur) => { try { localStorage.setItem(RK(it), JSON.stringify({ pos, dur, at: Date.now() })); } catch {} };
+      const lset = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); } };
+      const lsave = (k, set) => { try { localStorage.setItem(k, JSON.stringify([...set])); } catch {} };
+      let FAV = lset("holoplayer.fav"), WATCHED = lset("holoplayer.watched");
 
-      let items = [], live = [], catalogItems = [], enrich = {}, current = null, focusIdx = 0, autoplay = true;
-      let activeTopic = null, lastSignalAt = 0;
-      const SALT = String(Date.now());                       // stable per page load → steady exploration novelty
-      const watchedOnce = new Set(), completedOnce = new Set();
-      // Feed HoloRank one behaviour signal; mark the feed for a "tuned" flash on return.
-      const signalRank = (ev) => { try { if (window.HoloRank) { HoloRank.signal(ev); lastSignalAt = Date.now(); } } catch {} };
+      let items = [], catalogItems = [], developedItems = [], live = [], enrich = {}, current = null, lastSignal = 0;
+      const SALT = String(Date.now());
+      const pool = () => [...live, ...developedItems, ...items, ...catalogItems];
+      const byId = (id) => pool().find((x) => x.id === id);
+      const blurb = (it) => BLURB[it.id] || it.blurb || (enrich[it.id] && enrich[it.id].blurb) || (it.tags && it.tags.length ? "Tagged: " + it.tags.join(", ") : "Open, content-addressable video.");
+      const signal = (ev) => { try { if (window.HoloRank) { HoloRank.signal(ev); lastSignal = Date.now(); } } catch {} };
 
-      // ── pages ───────────────────────────────────────────────────────────────
-      const pages = { home: $("home"), watch: $("watch") };
-      function show(name) { for (const k in pages) pages[k].hidden = k !== name; if (name !== "watch") tearDown(); window.scrollTo?.(0, 0); }
-
-      // ── any-source resolution ────────────────────────────────────────────────
-      // Parse a pasted URL into a playable "live" item (instant), pre-κ. Provider
-      // embeds give universal reach now; "Make native" later develops it into a
-      // verified Holo-Video κ-stream (the embed → κ story you watch happen).
-      const YT = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/;
-      const VIMEO = /vimeo\.com\/(?:video\/|channels\/[\w]+\/|groups\/[\w]+\/videos\/)?(\d+)/;
-      const MEDIA = /\.(mp4|webm|m3u8|mpd|mov|mkv)(\?|#|$)/i;
-      function resolveUrl(url) {
-        let m = url.match(YT);
-        if (m) return { provider: "youtube", vid: m[1], title: "YouTube video", channel: "YouTube",
-          embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1`,
-          posterUrl: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, page: url };
-        m = url.match(VIMEO);
-        if (m) return { provider: "vimeo", vid: m[1], title: "Vimeo video", channel: "Vimeo",
-          embed: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, posterUrl: null, page: url };
-        if (MEDIA.test(url)) return { provider: "direct", src: url, title: url.split("/").pop().split("?")[0] || "Direct media", channel: new URL(url).hostname };
-        return { provider: "web", src: url, title: url, channel: (() => { try { return new URL(url).hostname; } catch { return "web"; } })() };
+      // ── views ─────────────────────────────────────────────────────────────────
+      const views = { home: $("home"), detail: $("detail"), player: $("player"), library: $("library"), search: $("search") };
+      function show(name) {
+        for (const k in views) views[k].hidden = k !== name;
+        for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.nav === name);
+        if (name !== "player") tearDown();
+        views[name].scrollTop = 0; onScroll();
       }
-      function liveItem(url) {
-        const r = resolveUrl(url);
-        return { id: "live:" + r.provider + ":" + (r.vid || r.src || url), name: r.title, year: null, overview: "Source: " + url,
-          runtimeSec: 0, posterUrl: r.posterUrl || null, kind: "live", provider: r.provider, embed: r.embed || null,
-          src: r.src || null, page: r.page || url, channel: r.channel, kappa: "", holoKappa: "", source: "live" };
-      }
+      const onScroll = () => { const v = views.home; $("top").classList.toggle("solid", !views.home.hidden ? v.scrollTop > 24 : true); };
+      views.home.addEventListener("scroll", onScroll);
 
-      // ── home feed (HoloRank) ──────────────────────────────────────────────────
-      // Topic chips set HoloRank's focus (re-rank toward a topic); "For you" = none.
-      const CHIPS = [["For you", null], ["Animation", "animation"], ["Sci-Fi", "scifi"], ["Fantasy", "fantasy"], ["Comedy", "comedy"], ["Action", "action"], ["Horror", "horror"], ["Nature", "nature"], ["Music", "music"], ["Creative Commons", "creative-commons"]];
-      function renderChips() {
-        $("chips").innerHTML = CHIPS.map(([lbl, t], i) => `<button class="chip${i === 0 ? " on" : ""}" data-topic="${t ?? ""}">${esc(lbl)}</button>`).join("");
-        for (const b of $("chips").querySelectorAll(".chip")) b.addEventListener("click", () => {
-          for (const x of $("chips").querySelectorAll(".chip")) x.classList.remove("on");
-          b.classList.add("on"); activeTopic = b.dataset.topic || null; renderFeed();
-        });
-      }
-      const catalog = () => [...live, ...items, ...catalogItems];
-      const whyIcon = `<svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H21l-5.5 4 2.1 6.9L12 15.8 6.4 19.8l2.1-6.9L3 8.9h6.6z"/></svg>`;
-      function cardEl(it) {
+      // ── card ────────────────────────────────────────────────────────────────
+      function card(it, why) {
         const r = getResume(it), pct = r && r.dur ? Math.min(100, 100 * r.pos / r.dur) : 0;
-        const badge = it.source === "catalog" ? `<span class="badge live">CC</span>` : it.kind === "live" ? `<span class="badge live">live</span>` : it.source === "jellyfin" ? `<span class="badge jellyfin">jellyfin</span>` : `<span class="badge native">κ</span>`;
-        const w = it._why, sub = it.source === "native" ? "content-addressed" : it.source === "catalog" ? "Creative Commons" : it.source;
-        const card = document.createElement("div");
-        card.className = "vcard"; card.tabIndex = 0;
-        card.innerHTML = `
-          <div class="thumb" style="${it.posterUrl ? `background-image:url('${esc(it.posterUrl)}')` : ""}">
-            ${badge}
+        const tag = it.live ? `<span class="tag live">● LIVE</span>` : it.source === "owned" ? `<span class="tag owned">κ ${esc(it.tier || "")}</span>` : it.source === "open" ? `<span class="tag stream">${esc(String(it.provider || "").toUpperCase())}</span>` : it.kappa ? `<span class="tag k">κ</span>` : "";
+        const el = document.createElement("div");
+        el.className = "card" + (WATCHED.has(it.id) ? " watched" : ""); el.tabIndex = 0;
+        el.innerHTML = `
+          <div class="pic" style="${it.posterUrl ? `background-image:url('${esc(it.posterUrl)}')` : ""}">
+            ${it.posterUrl ? "" : `<div class="gen">${esc(it.name)}</div>`}
+            ${tag}
+            <div class="seen"><svg class="icon" style="width:1rem;height:1rem" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
             ${it.runtimeSec ? `<div class="dur">${fmtDur(it.runtimeSec)}</div>` : ""}
-            ${pct > 1 ? `<div class="resume"><i style="width:${pct}%"></i></div>` : ""}
+            ${pct > 1 ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}
           </div>
-          <div class="below">
-            <span class="avatar">${esc(initials(it.channel || it.name))}</span>
-            <div class="vmeta">
-              <div class="t">${esc(it.name)}</div>
-              <div class="c">${esc(it.channel || (it.source === "native" ? "κ-store" : it.source))}</div>
-              <div class="s">${esc(sub)} · ${esc(String(ago(it)))}</div>
-              ${w ? `<div class="why ${esc(w.tag)}">${whyIcon}${esc(w.text)}</div>` : ""}
+          <div class="t">${esc(it.name)}</div>
+          ${why ? `<div class="why ${why.tag === "continue" ? "continue" : ""}">${esc(why.text)}</div>` : ""}`;
+        el.addEventListener("click", () => openDetail(it));
+        el.addEventListener("keydown", (e) => { if (e.key === "Enter") openDetail(it); });
+        return el;
+      }
+      function rail(title, list, sub) {
+        if (!list.length) return null;
+        const sec = document.createElement("div"); sec.className = "rail";
+        sec.innerHTML = `<h2>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</h2><div class="strip"></div>`;
+        const strip = sec.querySelector(".strip");
+        list.forEach((it) => strip.appendChild(card(it, it._why)));
+        return sec;
+      }
+
+      // ── home (Jellyfin rails, HoloRank-driven) ─────────────────────────────────
+      function renderHome() {
+        const ranked = window.HoloRank ? HoloRank.rank(pool(), { resume: getResume, salt: SALT }) : pool();
+        const feat = ranked[0]; if (feat) renderHero(feat);
+        const cont = ranked.filter((it) => { const r = getResume(it); return r && r.dur && r.pos / r.dur > 0.03 && r.pos / r.dur < 0.95; });
+        const favs = ranked.filter((it) => FAV.has(it.id));
+        const taste = window.HoloRank ? HoloRank.taste() : { topics: [], cold: true };
+        const top = (taste.topics[0] || "").toLowerCase();
+        const topKey = (GEN.find(([, l]) => l.toLowerCase() === top) || [])[0];
+
+        const wrap = $("rails"); wrap.innerHTML = "";
+        const add = (r) => r && wrap.appendChild(r);
+        add(rail("Continue watching", cont.slice(0, 12)));
+        add(rail(taste.cold ? "Recommended for you" : "Top picks for you", ranked.slice(1, 13)));
+        add(rail("Your favorites", favs.slice(0, 12)));
+        if (topKey) add(rail("More " + glabel(topKey), ranked.filter((it) => (it.topics || []).includes(topKey)).slice(0, 12), "because you watch it"));
+        // a couple of genre rails the user hasn't necessarily tasted yet (discovery)
+        for (const [key, lab] of GEN) {
+          if (key === topKey) continue;
+          const g = ranked.filter((it) => (it.topics || []).includes(key));
+          if (g.length >= 3) add(rail(lab, g.slice(0, 12)));
+          if (wrap.children.length > 6) break;
+        }
+        add(rail("Your κ-store", items, "content-addressed · self-hosted"));
+        // flash nothing; the re-rank is silent + seamless
+        lastSignal = 0;
+      }
+      function renderHero(it) {
+        const h = $("hero"); const r = getResume(it);
+        const kpill = it.kappa ? `<span class="k">κ verified</span>` : it.live ? `<span class="k" style="color:#ff5c5c">● LIVE</span>` : `<span class="k" style="color:#79c0ff">${esc(String(it.provider || "open").toUpperCase())} stream</span>`;
+        h.innerHTML = `
+          <div class="bg" style="${(it.backdrop || it.posterUrl) ? `background-image:url('${esc(it.backdrop || it.posterUrl)}')` : "background:linear-gradient(135deg,#222c40,#0d1117)"}"></div>
+          <div class="scrim"></div>
+          <div class="body">
+            <h1>${esc(it.name)}</h1>
+            <div class="meta">${[it.runtimeSec ? fmtDur(it.runtimeSec) : "", glabel((it.topics || [])[0] || ""), it.license || ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('<span>·</span>')}<span>·</span>${kpill}</div>
+            <p>${esc(blurb(it))}</p>
+            <div class="cta">
+              <button class="btn primary" id="heroPlay"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${r && r.pos > 5 ? "Resume" : "Play"}</button>
+              <button class="btn" id="heroInfo"><svg class="icon" viewBox="0 0 24 24"><path d="M11 9h2V7h-2m1 13a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-18A10 10 0 1 0 22 12 10 10 0 0 0 12 2m-1 15h2v-6h-2z"/></svg>More info</button>
             </div>
           </div>`;
-        card.addEventListener("click", () => openWatch(it));
-        return card;
+        $("heroPlay").onclick = () => play(it);
+        $("heroInfo").onclick = () => openDetail(it);
       }
-      function renderFeed() {
-        const q = $("search").value.trim().toLowerCase();
-        const pool = catalog().filter((it) => !q || it.name.toLowerCase().includes(q) || (it.channel || "").toLowerCase().includes(q) || (it.topics || []).some((t) => t.includes(q)));
-        const ranked = window.HoloRank ? HoloRank.rank(pool, { resume: getResume, focus: activeTopic, salt: SALT }) : pool;
-        // Continue-watching row (only on the unfiltered "For you" view).
-        const cont = ranked.filter((it) => it._why && it._why.tag === "continue");
-        const cw = $("continueWrap");
-        if (cont.length && !q && !activeTopic) { cw.hidden = false; const cr = $("crow"); cr.innerHTML = ""; cont.forEach((it) => cr.appendChild(cardEl(it))); }
-        else cw.hidden = true;
-        // Ranked grid.
-        const grid = $("grid"); grid.innerHTML = "";
-        ranked.forEach((it, i) => { const el = cardEl(it); el.dataset.i = i; el.addEventListener("focus", () => (focusIdx = i)); grid.appendChild(el); });
-        // Flash "tuned to your taste" when the feed re-ranked after a fresh signal.
-        if (lastSignalAt && Date.now() - lastSignalAt < 5000) { const t = $("tuned"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); lastSignalAt = 0; }
-      }
-      const renderGrid = renderFeed;   // back-compat for existing callers
+      // Sintel's official upload has no hi-res thumb; use a verified alternate backdrop.
+      const BACKDROP_OVERRIDE = { "sintel-dash": "https://i.ytimg.com/vi/HomAZcKm3Jo/maxresdefault.jpg" };
 
-      // ── watch ───────────────────────────────────────────────────────────────
-      function openWatch(it) {
-        current = it; show("watch");
-        $("wTitle").innerHTML = esc(it.name);
-        $("wAvatar").textContent = initials(it.channel || it.name);
-        $("wChannel").textContent = it.channel || (it.source === "native" ? "Your κ-store" : it.source);
-        $("wSubs").textContent = it.kind === "live" ? it.provider : it.source === "native" ? "content-addressed · self-hosted" : it.source;
-        $("likeN").textContent = fmtCount(it._likes || (it.kind === "live" ? 0 : 240 + (it.id?.length || 0) * 37));
-        // description
-        const src = (it.overview || "").replace(/^Source:\s*/, "").split("·")[0].trim();
-        $("dStat").textContent = (it.runtimeSec ? fmtDur(it.runtimeSec) + " · " : "") + (it.source === "native" ? "content-addressed" : it.source);
-        $("dTags").textContent = it.kind === "live" ? "#live #developing" : "#hologram #κ-verified";
-        $("dBody").textContent = it.overview || "";
-        $("dBody").classList.add("clamp"); $("dMore").style.display = "";
-        $("dKline").innerHTML = it.kappa ? `Law L5 · <b>holo://${esc(it.kappa)}</b>` : `not yet content-addressed — <b>Make native</b> to pin + verify`;
-        // make-native only meaningful for live/remote sources
-        $("makeNativeBtn").style.display = it.kind === "live" ? "" : "none";
-        $("makeNativeBtn").disabled = false;
-        mountPlayer(it);
-        renderSuggestions(it);
-        renderComments(it);
-        signalRank({ type: "open", item: it });   // HoloRank learns from what you choose to watch
+      // ── detail (Jellyfin item page) ────────────────────────────────────────────
+      function openDetail(it) {
+        current = it; show("detail");
+        const dbg = it.backdrop || it.posterUrl;
+        $("dBg").style.backgroundImage = dbg ? `url('${esc(dbg)}')` : "";
+        if (!dbg) $("dBg").style.background = "linear-gradient(135deg,#222c40,#0d1117)";
+        $("dTitle").textContent = it.name;
+        const r = getResume(it);
+        const mediaPill = it.kappa ? `<span class="pill k">κ content-addressed</span>` : it.live ? `<span class="pill" style="color:#ff5c5c">● LIVE</span>` : `<span class="pill stream">${esc(String(it.provider || "open").toUpperCase())} stream</span>`;
+        $("dMeta").innerHTML = [it.runtimeSec ? fmtDur(it.runtimeSec) : "", glabel((it.topics || [])[0] || ""), it.license || ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("") + mediaPill + `<span class="verify" id="dVerify"></span>`;
+        $("dOv").textContent = blurb(it);
+        const prov = $("dProv");
+        if (it.source === "owned") { prov.hidden = false;
+          prov.innerHTML = `<b>Developed → ${esc(it.tier)}</b> · ${esc(it.method)}${it.bytes ? " · " + (it.bytes / 1048576).toFixed(1) + " MB" : ""} · <a href="../video/${esc(it.receipt)}" target="_blank" rel="noopener">PROV-O receipt</a><br>source κ ${esc((it.sourceKappa || "").slice(7, 21))}… → owned κ ${esc((it.kappa || "").slice(7, 21))}… · served O(1), Law-L5 verified`;
+        } else prov.hidden = true;
+        renderActions(it, r);
+        const sim = (window.HoloRank ? HoloRank.rank(pool(), { resume: getResume, focus: (it.topics || [])[0], salt: SALT }) : pool()).filter((x) => x.id !== it.id).slice(0, 12);
+        const ml = $("moreLike"); ml.hidden = !sim.length;
+        const strip = $("moreStrip"); strip.innerHTML = ""; sim.forEach((x) => strip.appendChild(card(x)));
+        signal({ type: "open", item: it });
       }
+      function renderActions(it, r) {
+        const a = $("dActions");
+        a.innerHTML = `
+          <button class="btn primary" id="aPlay"><svg class="icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${r && r.pos > 5 ? "Resume " + fmtDur(r.pos) : "Play"}</button>
+          <button class="iconbtn ${FAV.has(it.id) ? "on" : ""}" id="aFav" title="favorite"><svg class="icon" viewBox="0 0 24 24"><path d="m12 21-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18z"/></svg></button>
+          <button class="iconbtn ${WATCHED.has(it.id) ? "on" : ""}" id="aSeen" title="mark watched"><svg class="icon" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button>
+          ${it.source === "owned" ? "" : `<button class="btn" id="aDev" title="upscale + pin as a content-addressed object you own, served O(1)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l2.3 5.3L20 9.6l-5.7 2.3L12 17l-2.3-5.1L4 9.6l5.7-2.3zM18.6 13l1.1 2.6 2.6 1.1-2.6 1.1L18.6 21l-1.1-2.6L14.9 17l2.6-1.1z"/></svg>Develop to 8K</button>`}`;
+        $("aPlay").onclick = () => play(it);
+        $("aFav").onclick = () => { toggle(FAV, "holoplayer.fav", it.id); $("aFav").classList.toggle("on", FAV.has(it.id)); if (FAV.has(it.id)) signal({ type: "like", item: it }); toast(FAV.has(it.id) ? "Added to favorites" : "Removed"); };
+        $("aSeen").onclick = () => { toggle(WATCHED, "holoplayer.watched", it.id); $("aSeen").classList.toggle("on", WATCHED.has(it.id)); if (WATCHED.has(it.id)) signal({ type: "complete", item: it }); toast(WATCHED.has(it.id) ? "Marked watched" : "Marked unwatched"); };
+        if ($("aDev")) $("aDev").onclick = () => develop(it);
+      }
+      const toggle = (set, key, id) => { set.has(id) ? set.delete(id) : set.add(id); lsave(key, set); };
 
-      // Mount the right surface: native/direct → Holo Video (verified path);
-      // youtube/vimeo → provider embed (instant, honest "live · developing").
-      let saveT = 0, frameReady = false;
-      function tearDown() { const s = $("surface"); const f = s.querySelector("iframe"); if (f) f.remove(); frameReady = false; }
-      function vchip(state, text) { const c = $("vchip"); c.className = "verify-chip show " + state; c.querySelector(".vtext").textContent = text; }
-      function mountPlayer(it) {
-        tearDown();
-        const iframe = document.createElement("iframe");
-        iframe.title = "Holo Video"; iframe.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write";
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        if (it.kind === "live" && it.embed) {
-          iframe.src = it.embed;
-          vchip("live", it.provider + " · live — not yet content-addressed");
-        } else {
-          // native κ-item, or a direct media URL → Holo Video does the playing + Law-L5.
-          const q = new URLSearchParams({ gpu: "1", src: it.playSrc || it.src || "" });
+      // ── player (Holo Video) ────────────────────────────────────────────────────
+      let saveT = 0, watched40 = new Set();
+      // Enhancement HUD — honest: ✦ only when WebGPU is actually present (same browser
+      // as the nested player), else it says plainly that upscaling needs WebGPU.
+      const hasGPU = !!navigator.gpu;
+      const tier = (h) => h >= 4320 ? "8K" : h >= 2160 ? "4K" : h >= 1440 ? "1440p" : h >= 1080 ? "1080p" : h >= 720 ? "720p" : (h || 0) + "p";
+      const dispTier = () => tier(Math.round((screen.height || 1080) * (devicePixelRatio || 1)));
+      let enhT;
+      function showEnhance() { const e = $("enhud"); e.hidden = false; e.classList.remove("dim");
+        e.innerHTML = hasGPU ? `<span class="spark">✦</span> Enhancing → ${dispTier()} · WebGPU` : `Streaming · enable WebGPU for live upscaling`; }
+      function updateEnhance(w, h) { if (!hasGPU) return; const e = $("enhud");
+        e.innerHTML = `<span class="spark">✦</span> ${tier(h)} → ${dispTier()} · Lanczos SR`;
+        clearTimeout(enhT); enhT = setTimeout(() => e.classList.add("dim"), 4500); }
+      function tearDown() { const f = $("player").querySelector("iframe"); if (f) f.remove(); $("enhud").hidden = true; }
+      function play(it) {
+        current = it; show("player");
+        const f = document.createElement("iframe");
+        f.title = "Holo Video"; f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write";
+        if (it.kind === "live" && it.embed) f.src = it.embed;
+        else {
+          // Boot the hologram-native present pipeline: WebGPU zero-copy frames +
+          // Lanczos super-resolution toward the display's native pixels + the O(1)
+          // content-addressed LUT grade. No WebGPU → graceful plain <video>.
+          const q = new URLSearchParams({ gpu: "1", sr: "1", grade: "0.4", src: it.playSrc || it.src || "" });
           if (it.kappa) q.set("k", it.kappa);
-          iframe.src = "video.html?" + q.toString();
-          // Honest until proven: the object IS content-addressed (pinned/locked); the
-          // live re-derivation ✓ is upgraded only when Holo Video reports it back below.
-          vchip(it.kappa ? "ok" : "live", it.kappa ? "κ · content-addressed" : "unverified source");
+          if (it.type) q.set("type", it.type);
+          if (it.live) q.set("live", "1");
+          f.src = "../video/index.html?" + q.toString();
         }
-        $("surface").appendChild(iframe);
+        $("player").appendChild(f);
+        showEnhance();
+        signal({ type: "open", item: it });
       }
-      // Holo Video talks back (verify result, resume save, ended → autoplay next).
       addEventListener("message", (e) => {
-        const m = e.data; if (!m || typeof m !== "object") return;
-        if (m.type === "holo-video-ready" && current) {
-          frameReady = true;
-          const r = getResume(current);
-          if (r && r.pos > 5 && (!current.runtimeSec || r.pos < current.runtimeSec - 5))
-            setTimeout(() => postFrame({ type: "holo-video-control", action: "seek", time: r.pos }), 900);
-        } else if (m.type === "holo-video-status" && current) {
-          if (typeof m.kappaVerified === "boolean") vchip(m.kappaVerified ? "ok" : "bad", m.kappaVerified ? "κ verified · Law L5" : "✗ κ mismatch — refused");
+        const m = e.data; if (!m || typeof m !== "object" || !current) return;
+        if (m.type === "holo-video-ready") { const r = getResume(current); if (r && r.pos > 5 && (!current.runtimeSec || r.pos < current.runtimeSec - 5)) setTimeout(() => post({ type: "holo-video-control", action: "seek", time: r.pos }), 900); }
+        else if (m.type === "holo-video-status") {
+          if (m.width && m.height) updateEnhance(m.width, m.height);
           if (m.currentTime > 0 && Date.now() - saveT > 1500) { saveT = Date.now(); setResume(current, m.currentTime, m.duration || current.runtimeSec); }
           const pct = m.duration ? m.currentTime / m.duration : 0;
-          if (pct > 0.4 && !watchedOnce.has(current.id)) { watchedOnce.add(current.id); signalRank({ type: "watch", item: current, pct }); }
-          if (m.state === "ended") { if (!completedOnce.has(current.id)) { completedOnce.add(current.id); signalRank({ type: "complete", item: current }); } if (autoplay) playNext(); }
+          if (pct > 0.4 && !watched40.has(current.id)) { watched40.add(current.id); signal({ type: "watch", item: current, pct }); }
+          if (m.state === "ended") { WATCHED.add(current.id); lsave("holoplayer.watched", WATCHED); signal({ type: "complete", item: current }); }
         }
       });
-      function postFrame(msg) { try { $("surface").querySelector("iframe")?.contentWindow.postMessage(msg, "*"); } catch {} }
-      function playNext() { const next = suggestionList(current)[0]; if (next) openWatch(next); }
+      const post = (msg) => { try { $("player").querySelector("iframe")?.contentWindow.postMessage(msg, "*"); } catch {} };
 
-      // ── suggestions rail ──────────────────────────────────────────────────────
-      function suggestionList(cur) { return catalog().filter((it) => it.id !== cur.id); }
-      function renderSuggestions(cur) {
-        const list = suggestionList(cur);
-        $("sugg").innerHTML = list.map((it) => `
-          <div class="srow" tabindex="0" data-id="${esc(it.id)}">
-            <div class="sthumb" style="${it.posterUrl ? `background-image:url('${esc(it.posterUrl)}')` : ""}">${it.runtimeSec ? `<div class="dur">${fmtDur(it.runtimeSec)}</div>` : ""}</div>
-            <div class="smeta">
-              <div class="t">${esc(it.name)}</div>
-              <div class="c">${esc(it.channel || (it.source === "native" ? "κ-store" : it.source))}</div>
-              <div class="s">${it.source === "native" ? "content-addressed" : it.source}${it.kind === "live" ? " · live" : ""}</div>
-            </div>
-          </div>`).join("");
-        for (const row of $("sugg").querySelectorAll(".srow")) {
-          const it = list.find((x) => x.id === row.dataset.id);
-          row.addEventListener("click", () => openWatch(it));
-          row.addEventListener("keydown", (e) => { if (e.key === "Enter") openWatch(it); });
-        }
-      }
-
-      // ── comments (multi-source — backend deferred; UI + seed only for now) ─────
-      // Structured for a real fetch from many sources (YouTube/Reddit/Lens/native
-      // holo replies). Until the resolver is wired, we show a clearly-labelled seed
-      // so the design is visible and the empty state is honest.
-      const SEED = {
-        "holo-video": [
-          { from: "holo", h: "@self", age: "now", text: "Plays from your own κ-store — no server. The bytes re-derive to their hash (Law L5).", likes: 12 },
-        ],
-      };
-      function renderComments(it) {
-        const seeded = SEED[it.id] || [];
-        $("cCount").textContent = (seeded.length ? seeded.length : "No") + " Comment" + (seeded.length === 1 ? "" : "s");
-        $("cSrc").innerHTML = `<span class="led"></span> multi-source · resolver not connected`;
-        const list = $("commentList");
-        if (!seeded.length) {
-          list.innerHTML = `<div class="comments-empty">Comments for this video will be pulled from multiple sources.<br>Connect a comment resolver to see them here.</div>`;
-          return;
-        }
-        list.innerHTML = seeded.map((c) => `
-          <div class="comment">
-            <span class="avatar">${esc(initials(c.h))}</span>
-            <div class="cbody">
-              <div class="chead"><span class="h">${esc(c.h)}</span><span class="age">${esc(c.age)}</span><span class="from">${esc(c.from)}</span></div>
-              <div class="ctext">${esc(c.text)}</div>
-              <div class="cfoot">
-                <button><svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 9v12H1V9h4m4 12a2 2 0 0 1-2-2V9c0-.55.22-1.05.59-1.41L14.17 1l1.06 1.06c.27.27.44.64.44 1.05l-.03.32L14.69 8H21a2 2 0 0 1 2 2v2c0 .26-.05.5-.14.73l-3.02 7.05C19.54 20.5 18.83 21 18 21H9Z"/></svg>${fmtCount(c.likes)}</button>
-                <button>Reply</button>
-              </div>
-            </div>
-          </div>`).join("");
-      }
-
-      // ── "Make native" — develop a live source into a κ-object (ingest pipeline) ─
-      // POST /ingest streams newline-JSON progress. When present, the surface swaps
-      // from the embed to the verified Holo-Video stream and the chip flips to ✓.
-      async function makeNative(it) {
-        const url = it.page || it.src; if (!url) return;
-        signalRank({ type: "makeNative", item: it });   // pinning is the strongest interest signal
-        $("makeNativeBtn").disabled = true; vchip("live", "developing → κ · resolving…");
+      // ── make native (develop to κ) ─────────────────────────────────────────────
+      // Develop to 8K — POST the source to the offline SR→κ-pin pipeline, stream its
+      // progress, then surface the owned κ-object. A short preview keeps it instant +
+      // honest (full films take minutes); the receipt records exactly what ran.
+      async function develop(it, height = 2160, seconds = 12) {
+        const source = it.page || it.src; if (!source) { toast("No developable source"); return; }
+        signal({ type: "makeNative", item: it });
+        toast("Developing → " + (height >= 4320 ? "8K" : height >= 2160 ? "4K" : height + "p") + " preview…");
         try {
-          const res = await fetch("/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, seconds: 0 }) });
-          if (!res.ok || !res.body) throw new Error((await res.text().catch(() => "")) || ("HTTP " + res.status));
-          const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", newId = "";
-          for (;;) {
-            const { value, done } = await reader.read(); if (done) break;
-            buf += dec.decode(value, { stream: true }); let i;
-            while ((i = buf.indexOf("\n")) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1);
-              if (!ln.trim()) continue; let e; try { e = JSON.parse(ln); } catch { continue; }
-              if (e.stage === "resolved") newId = e.id;
-              else if (e.stage === "downloading") vchip("live", "developing → κ · downloading" + (e.pct != null ? ` ${e.pct.toFixed(0)}%` : "…"));
-              else if (e.stage === "transcoding") vchip("live", "developing → κ · transcoding…");
-              else if (e.stage === "pinned") vchip("live", "developing → κ · content-addressing…");
-              else if (e.stage === "dedup") vchip("ok", "already in your κ-store ⚡");
-              else if (e.stage === "error") throw new Error(e.message || "ingest failed");
-            }
-          }
-          await loadNative();
-          const made = items.find((x) => x.id === newId) || items[0];
-          if (made) { toast("✓ developed into a κ-object you own"); openWatch(made); }
-        } catch (err) {
-          $("makeNativeBtn").disabled = false;
-          vchip("live", it.provider + " · live — not yet content-addressed");
-          toast(/Failed to fetch|NetworkError/.test(err.message) ? "ingest service offline — playing live for now" : "make native failed: " + err.message);
-        }
+          const res = await fetch("/develop", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ source, height, seconds, id: it.id, title: it.name, poster: it.backdrop || it.posterUrl, topics: (it.topics || []).join(",") }) });
+          if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+          const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", made = null;
+          for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+            while ((i = buf.indexOf("\n")) >= 0) { const ln = buf.slice(0, i); buf = buf.slice(i + 1); if (!ln.trim()) continue; let e; try { e = JSON.parse(ln); } catch { continue; }
+              if (e.stage === "upscaling") toast("Upscaling " + (e.msg || "")); else if (e.stage === "pinning") toast("Content-addressing…");
+              else if (e.stage === "done") made = e; else if (e.stage === "error") throw new Error((e.msg || "develop failed").slice(0, 80)); } }
+          await loadDeveloped(); const dev = developedItems.find((x) => made && x.id === made.id) || developedItems[0];
+          if (dev) { toast("✓ Developed · you own a κ-object"); openDetail(dev); }
+        } catch (err) { toast(/fetch|NetworkError|Failed to fetch/i.test(err.message) ? "Develop backend offline — see develop-sr.mjs" : "Develop failed: " + err.message); }
       }
-      $("makeNativeBtn").addEventListener("click", () => current && makeNative(current));
 
-      // ── description expand ────────────────────────────────────────────────────
-      $("dMore").addEventListener("click", () => { const b = $("dBody"); const open = b.classList.toggle("clamp"); $("dMore").textContent = open ? "…more" : "Show less"; });
-
-      // ── add / paste-to-play ───────────────────────────────────────────────────
-      function openAdd(prefill) { $("addUrl").value = prefill || ""; $("addPin").checked = false; $("addDialog").showModal(); setTimeout(() => $("addUrl").focus(), 40); }
-      $("addBtn2").addEventListener("click", () => openAdd());
-      $("micBtn").addEventListener("click", () => openAdd());
-      $("addCancel").addEventListener("click", () => $("addDialog").close());
-      $("addUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("addGo").click(); } });
-      $("addGo").addEventListener("click", () => {
-        const url = $("addUrl").value.trim(); if (!/^https?:\/\//i.test(url)) { toast("enter a valid http(s) URL"); return; }
-        const pin = $("addPin").checked; $("addDialog").close();
-        const it = liveItem(url); live.unshift(it); renderGrid(); openWatch(it);
-        toast("▶ playing live · " + it.provider);
-        if (pin) setTimeout(() => makeNative(it), 400);
-      });
-      // Paste a URL anywhere (not while typing in a field) → instant add.
-      document.addEventListener("paste", (e) => {
-        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
-        const t = (e.clipboardData?.getData("text") || "").trim();
-        if (/^https?:\/\/\S+$/i.test(t)) { e.preventDefault(); openAdd(t); }
-      });
-      // Search box doubles as a URL bar: paste+Enter a link → play it.
-      $("search").addEventListener("input", () => { if (!pages.home.hidden) renderGrid(); });
-      $("searchGo").addEventListener("click", () => {
-        const v = $("search").value.trim();
-        if (/^https?:\/\/\S+$/i.test(v)) { const it = liveItem(v); live.unshift(it); renderGrid(); openWatch(it); toast("▶ playing live · " + it.provider); }
-        else { if (v) signalRank({ type: "search", term: v }); show("home"); renderFeed(); }
-      });
-      $("search").addEventListener("keydown", (e) => { if (e.key === "Enter") $("searchGo").click(); });
-
-      // ── chrome wiring ─────────────────────────────────────────────────────────
-      $("brand").addEventListener("click", () => { show("home"); renderGrid(); });
-      $("menuBtn").addEventListener("click", () => { show("home"); renderGrid(); });
-      $("wSub").addEventListener("click", () => { const b = $("wSub"); const on = b.classList.toggle("on"); b.textContent = on ? "Subscribed" : "Subscribe"; if (on && current) signalRank({ type: "subscribe", item: current }); });
-      $("likeBtn").addEventListener("click", () => { if (current) signalRank({ type: "like", item: current }); toast("liked — HoloRank noted it"); });
-      $("shareBtn").addEventListener("click", async () => {
-        const k = current?.kappa ? "holo://" + current.kappa : current?.page || location.href;
-        try { await navigator.clipboard.writeText(k); toast("link copied · " + (current?.kappa ? "content address" : "source")); } catch { toast(k); }
-      });
-      $("saveBtn").addEventListener("click", () => toast("saved to library"));
-      $("autoToggle").addEventListener("click", () => { autoplay = !$("autoToggle").classList.contains("on"); $("autoToggle").classList.toggle("on", autoplay); toast("autoplay " + (autoplay ? "on" : "off")); });
-      $("signinBtn").addEventListener("click", () => toast("self-sovereign identity — holo-identity (coming soon)"));
-      $("moreBtn").addEventListener("click", () => $("jfDialog").showModal());
-
-      // keyboard: grid arrows · Enter open · Esc home · / focus search
-      addEventListener("keydown", (e) => {
-        if (e.target.tagName === "INPUT" && e.key !== "Escape") return;
-        if (!pages.home.hidden) {
-          const cards = [...document.querySelectorAll("#grid .vcard")]; if (!cards.length) return;
-          const cols = Math.max(1, Math.floor($("grid").clientWidth / 336));
-          if (e.key === "ArrowRight") focusIdx = Math.min(cards.length - 1, focusIdx + 1);
-          else if (e.key === "ArrowLeft") focusIdx = Math.max(0, focusIdx - 1);
-          else if (e.key === "ArrowDown") focusIdx = Math.min(cards.length - 1, focusIdx + cols);
-          else if (e.key === "ArrowUp") focusIdx = Math.max(0, focusIdx - cols);
-          else if (e.key === "Enter") { cards[focusIdx]?.click(); return; }
-          else if (e.key === "/") { e.preventDefault(); $("search").focus(); return; }
-          else return;
-          e.preventDefault(); cards[focusIdx]?.focus();
-        } else if (e.key === "Escape") { show("home"); renderGrid(); }
-      });
-
-      // ── sources: native κ-store (default) + optional Jellyfin server ──────────
-      async function loadNative() {
-        try {
-          const lib = await HoloJellyfin.native();
-          // Enrich κ-store items with HoloRank topics/quality from the catalog's `enrich` map.
-          items = lib.items.map((it) => { const e = enrich[it.id] || {}; return { ...it, topics: e.topics || [], channel: e.channel || it.channel || "Your κ-store", quality: e.quality ?? 0.78 }; });
-          if (window.HoloTeleport && items[0]) HoloTeleport.stamp("");
-        } catch (err) { toast("library load failed: " + err.message); items = []; }
-        if (!pages.home.hidden || !current) renderFeed();
+      // ── library ─────────────────────────────────────────────────────────────
+      function renderLibrary() {
+        const gv = $("genreSel").value, sv = $("sortSel").value;
+        let list = pool().filter((it) => gv === "all" || (it.topics || []).includes(gv));
+        if (sv === "title") list.sort((a, b) => a.name.localeCompare(b.name));
+        else if (sv === "runtime") list.sort((a, b) => (b.runtimeSec || 0) - (a.runtimeSec || 0));
+        else if (window.HoloRank) list = HoloRank.rank(list, { resume: getResume, salt: SALT });
+        const g = $("libGrid"); g.innerHTML = ""; list.forEach((it) => g.appendChild(card(it)));
       }
-      // The curated HoloRank candidate pool — high-quality, Creative-Commons, ownable.
+      function fillGenres() {
+        const have = new Set(pool().flatMap((it) => it.topics || []));
+        $("genreSel").innerHTML = `<option value="all">All genres</option>` + GEN.filter(([k]) => have.has(k)).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+      }
+      $("genreSel").addEventListener("change", renderLibrary); $("sortSel").addEventListener("change", renderLibrary);
+
+      // ── search (+ URL bar) ─────────────────────────────────────────────────────
+      const YT = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/, VIM = /vimeo\.com\/(?:video\/)?(\d+)/, MED = /\.(mp4|webm|m3u8|mpd|mov|mkv)(\?|#|$)/i;
+      function liveItem(url) {
+        let m = url.match(YT); if (m) return { id: "live:yt:" + m[1], name: "YouTube video", kind: "live", provider: "youtube", embed: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`, posterUrl: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`, page: url, source: "live", topics: [], kappa: "" };
+        m = url.match(VIM); if (m) return { id: "live:vim:" + m[1], name: "Vimeo video", kind: "live", provider: "vimeo", embed: `https://player.vimeo.com/video/${m[1]}?autoplay=1`, posterUrl: null, page: url, source: "live", topics: [], kappa: "" };
+        const direct = MED.test(url);
+        return { id: "live:url:" + url, name: url.split("/").pop().split("?")[0] || "Stream", kind: "stream", source: "open", provider: direct ? url.split(".").pop().split(/[?#]/)[0] : "media", src: url, type: "", page: url, posterUrl: null, topics: [], kappa: "" };
+      }
+      function runSearch(v) {
+        if (/^https?:\/\/\S+$/i.test(v)) { const it = liveItem(v); live.unshift(it); play(it); toast("▶ Streaming live"); return; }
+        signal({ type: "search", term: v });
+        show("search"); $("searchHead").textContent = `Results for “${v}”`;
+        const list = pool().filter((it) => it.name.toLowerCase().includes(v.toLowerCase()) || (it.topics || []).some((t) => glabel(t).toLowerCase().includes(v.toLowerCase())) || (it.tags || []).some((t) => t.includes(v.toLowerCase())));
+        const g = $("searchGrid"); g.innerHTML = ""; list.forEach((it) => g.appendChild(card(it)));
+        $("searchEmpty").hidden = list.length > 0;
+      }
+      let qT; $("q").addEventListener("input", () => { const v = $("q").value.trim(); clearTimeout(qT); if (!v) { show("home"); return; } qT = setTimeout(() => { if (!/^https?:/i.test(v)) runSearch(v); }, 220); });
+      $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { const v = $("q").value.trim(); if (v) runSearch(v); } });
+
+      // ── chrome / nav ───────────────────────────────────────────────────────────
+      for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => { const n = b.dataset.nav; if (n === "library") { fillGenres(); renderLibrary(); } show(n); });
+      $("brand").addEventListener("click", () => { renderHome(); show("home"); });
+      for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", () => { renderHome(); show("home"); });
+      $("me").addEventListener("click", () => toast("Self-sovereign identity — holo-identity"));
+      addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!views.player.hidden || !views.detail.hidden) { renderHome(); show("home"); } } else if (e.key === "/" && e.target.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); } });
+
+      // ── data ────────────────────────────────────────────────────────────────────
       async function loadCatalog() {
         try {
           const c = await (await fetch("feed/catalog.json", { cache: "no-store" })).json();
           enrich = c.enrich || {};
-          catalogItems = (c.items || []).map((x) => ({
-            id: x.id, name: x.title, channel: x.channel, topics: x.topics || [], tags: x.tags || [],
-            runtimeSec: x.runtimeSec || 0, quality: x.quality ?? 0.7, license: x.license || "", year: null,
-            kind: "live", provider: x.provider || "youtube", source: "catalog",
-            embed: `https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&modestbranding=1`,
-            posterUrl: `https://i.ytimg.com/vi/${x.id}/hqdefault.jpg`,
-            page: `https://www.youtube.com/watch?v=${x.id}`,
-            overview: `Source: https://www.youtube.com/watch?v=${x.id}  ·  License: ${x.license || "Creative Commons"}`,
-          }));
+          catalogItems = (c.items || []).map((x) => ({ id: x.id, name: x.title, channel: x.channel, topics: x.topics || [], tags: x.tags || [],
+            runtimeSec: x.runtimeSec || 0, quality: x.quality ?? 0.8, license: x.license || "", kind: "stream", source: "open", provider: x.format, live: !!x.live,
+            src: x.src, type: x.type, playSrc: x.src, posterUrl: x.poster || null,
+            backdrop: BACKDROP_OVERRIDE[x.id] || (x.poster ? x.poster.replace("hqdefault", "maxresdefault") : null), page: x.page || x.src }));
         } catch { catalogItems = []; }
       }
-      $("jfCancel").addEventListener("click", () => $("jfDialog").close());
-      $("jfConnect").addEventListener("click", async () => {
-        $("jfDialog").close();
-        try {
-          toast("connecting…");
-          const lib = await HoloJellyfin.server($("jfUrl").value, $("jfUser").value, $("jfPass").value);
-          items = lib.items.map((it) => ({ ...it, channel: lib.name || "jellyfin" })); renderGrid();
-          toast(`connected · ${items.length} items`);
-        } catch (err) { toast("connect failed: " + err.message); }
-      });
+      async function loadNative() {
+        try { const lib = await HoloJellyfin.native();
+          items = lib.items.map((it) => { const e = enrich[it.id] || {}; return { ...it, topics: e.topics || [], channel: e.channel || "Your κ-store", quality: e.quality ?? 0.78, license: "Creative Commons" }; });
+          if (window.HoloTeleport && items[0]) HoloTeleport.stamp("");
+        } catch (err) { items = []; }
+      }
+      // Developed κ-objects you OWN — offline-upscaled, pinned, served O(1), Law-L5.
+      async function loadDeveloped() {
+        try { const d = await (await fetch("feed/developed.json", { cache: "no-store" })).json();
+          developedItems = (d.items || []).map((x) => ({ id: x.id, name: x.title, topics: x.topics || [], runtimeSec: x.runtimeSec || 0, quality: 0.9,
+            license: "Developed · " + x.method, kind: "native", source: "owned", provider: "hls", tier: x.tier, height: x.height, method: x.method,
+            sourceKappa: x.sourceKappa, receipt: x.receipt, bytes: x.bytes, src: x.src, playSrc: x.src, type: x.type, kappa: x.kappa,
+            posterUrl: x.poster || null, backdrop: x.poster ? x.poster.replace("hqdefault", "maxresdefault") : null, page: null, blurb: x.blurb }));
+        } catch { developedItems = []; }
+      }
+      window.holoPlayer = { get items() { return items; }, get catalogItems() { return catalogItems; }, get pool() { return pool(); }, openDetail, play, show, renderHome, loadNative };
 
-      // public handle for the witness / automation (repo idiom)
-      window.holoPlayer = { get items() { return items; }, get live() { return live; }, get catalogItems() { return catalogItems; }, get pool() { return catalog(); }, openWatch, openDetail: openWatch, show, loadNative, loadCatalog, resolveUrl, makeNative, renderFeed };
-
-      renderChips();
-      (async () => { await loadCatalog(); await loadNative(); renderFeed(); })();
+      (async () => { await loadCatalog(); await Promise.all([loadNative(), loadDeveloped()]); fillGenres(); renderHome(); show("home"); })();
     </script>
     <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

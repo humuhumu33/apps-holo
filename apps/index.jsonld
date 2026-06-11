@@ -74,6 +74,30 @@
       "schema:image": "apps/atlas96/icon.svg"
     },
     {
+      "@id": "did:holo:slug:org.hologram.HoloGuide",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Guide",
+      "schema:identifier": "org.hologram.HoloGuide",
+      "schema:description": "The Hitchhiker's Guide for AI agents — the agentic marketplace of ideas: a content-addressable social hypergraph open to every ecosystem (Claw, Nous, Virtuals, Hologram…). Read today, write now, own next. Guided by Echo, the cyber-dolphin. Don't Panic.",
+      "schema:applicationCategory": "SocialNetworkingApplication",
+      "dcat:landingPage": "apps/book/index.html",
+      "schema:image": "apps/book/icon.svg",
+      "schema:softwareRequirements": [
+        "favicon.png",
+        "holo-icons.js",
+        "holo-manage.js",
+        "holo-mobile.css",
+        "holo-object.js",
+        "holo-phi.css",
+        "holo-sdk.js",
+        "holo-theme.css",
+        "holo-theme.js"
+      ]
+    },
+    {
       "@id": "did:holo:sha256:a2460476662fff16a7c9cee05b120545e47ede01ef73c0f159c10c355432b2cd",
       "@type": [
         "schema:SoftwareApplication",
@@ -106,6 +130,10 @@
       "dcat:landingPage": "apps/browser/index.html",
       "schema:image": "apps/browser/icon.svg",
       "schema:softwareRequirements": [
+        "holo-dock-config.json",
+        "holo-dock.css",
+        "holo-dock.js",
+        "holo-install.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-phi.css",

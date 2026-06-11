@@ -6,7 +6,7 @@
     <title>Holo Wallet — Hologram OS</title>
     <meta name="description" content="Holo Wallet — Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it — agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
     <script src="coi-serviceworker.min.js"></script>
-    <link rel="stylesheet" href="/.holo/sha256/0ba3ebd1302739f090b62077d092844fe33644d862985311bad4fdd3fe7dd0c4.css" data-holo-shared="holo-theme.css" />
+    <link rel="stylesheet" href="/.holo/sha256/15e309fde5073d129496a2dc5452b222e59f58ceb32c941373b6ea6bd2d0c929.css" data-holo-shared="holo-theme.css" />
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --ink: var(--holo-ink); --line: var(--holo-border);
@@ -231,6 +231,10 @@
     <script type="module">
       import { HoloWallet, CHAINS, deriveAddress } from "../../_shared/holo-wdk.js";
       import { qrSvg } from "../../_shared/btc-wallet/wallet.js";
+      // Holo Login unification: your wallet IS your sign-in identity. If signed in, the wallet opens
+      // the SAME content-addressed vault by biometric — one seed, one did:key, no second passphrase.
+      import * as login from "../../_shared/holo-login.mjs";
+      import { teeAvailable, teeAssert } from "../../_shared/holo-webauthn.mjs";
 
       const $ = (id) => document.getElementById(id);
       const show = (id) => { for (const s of document.querySelectorAll("main > section")) s.classList.add("hidden"); $(id).classList.remove("hidden"); };
@@ -265,8 +269,21 @@
 
       const wallet = new HoloWallet({ store, gate });
 
-      // ── boot: decide which view to show ──
+      // ── boot: "your wallet just opens" — if signed in via Holo Login, open the SAME unified vault
+      //    by biometric (one face/thumb, no passphrase); else fall back to the app's own vault. ──
+      let currentOp = null;
       async function boot() {
+        try { currentOp = await login.currentOperator(); } catch { currentOp = null; }
+        if (currentOp) {
+          $("unlockDid").textContent = currentOp.did ? short(currentOp.did, 12) : (currentOp.label || "your Hologram identity");
+          $("doUnlock").textContent = currentOp.cred ? "Open with biometric" : "Open wallet";
+          show("view-unlock");
+          if (currentOp.cred && await teeAvailable().catch(() => false)) {
+            try { await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret)); await enterWallet(); return; }
+            catch (e) { $("unlockErr").textContent = "Approve with your device to open your wallet"; }
+          }
+          return;
+        }
         if (await wallet.hasVault()) { $("unlockDid").textContent = "encrypted vault on this device"; show("view-unlock"); }
         else show("view-welcome");
       }
@@ -389,8 +406,15 @@
         try { await wallet.create(pass, words); await enterWallet(); } catch (e) { $("importErr").textContent = e.message; }
       };
 
-      // ── unlock ──
-      $("doUnlock").onclick = async () => { try { await wallet.unlock($("unlockpass").value); await enterWallet(); } catch (e) { $("unlockErr").textContent = "wrong passphrase"; } };
+      // ── unlock ── (unified Holo Login vault by biometric/passphrase, else the app's own vault)
+      $("doUnlock").onclick = async () => {
+        try {
+          if (currentOp && !$("unlockpass").value && currentOp.cred) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret));
+          else if (currentOp) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, $("unlockpass").value));
+          else await wallet.unlock($("unlockpass").value);
+          await enterWallet();
+        } catch (e) { $("unlockErr").textContent = (currentOp && !$("unlockpass").value) ? "Biometric cancelled — or type your passphrase" : "wrong passphrase"; }
+      };
       $("unlockpass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("doUnlock").click(); });
       $("lockBtn").onclick = () => { wallet.lock(); $("lockBtn").classList.add("hidden"); $("ver").textContent = "κ —"; boot(); };
       $("backupBtn").onclick = () => { const l = wallet.vaultLinkValue; if (l) copy(l); toast("backup link copied — restore it anywhere"); };
@@ -419,6 +443,6 @@
       window.__holoWallet = wallet; // for the browser witness
     </script>
     <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/88f98a9018db6a8d7462efdb8c5f41632911c050eb36a84cd0cd4db5e51c477f.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

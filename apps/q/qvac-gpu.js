@@ -27,16 +27,24 @@ fn main(@builtin(workgroup_id) wg:vec3<u32>, @builtin(local_invocation_id) lid:v
   if(n>=P.y){return;}                                    // 2D grid for N>65535 (big vocab)
   var acc=0.0;
 ${bits === 2
-    ? `  let words=K>>4u; let rowW=n*words; let rowS=n*nblk; var w=t;
+    ? `  let words=K>>4u; let rowW=n*words; let rowS=n*nblk; var w=t;     // 2-bit: 16 weights/u32
   loop{ if(w>=words){break;} let packed=qw[rowW+w]; let kb=w<<4u; let sca=sc[rowS+(kb>>5u)];
     for(var j=0u;j<16u;j=j+1u){ acc=acc+x[kb+j]*f32(i32((packed>>(j*2u))&3u)*2-3)*sca; } w=w+64u;
+  }`
+    : bits === 3
+    ? `  let rowB=n*nblk; var blk=t;                                       // Q3: bit-planes — 3 u32 per 32-block, level {−7…7}
+  loop{ if(blk>=nblk){break;} let bp=(rowB+blk)*3u; let p0=qw[bp]; let p1=qw[bp+1u]; let p2=qw[bp+2u]; let sca=sc[rowB+blk]; let kb=blk<<5u;
+    for(var j=0u;j<32u;j=j+1u){ let q=((p0>>j)&1u)|(((p1>>j)&1u)<<1u)|(((p2>>j)&1u)<<2u); acc=acc+x[kb+j]*f32(i32(q)*2-7)*sca; } blk=blk+64u;
+  }`
+    : bits === 4
+    ? `  let words=K>>3u; let rowW=n*words; let rowS=n*nblk; var w=t;     // Q4: 8 nibbles/u32, hoisted block scale (word-oriented)
+  loop{ if(w>=words){break;} let packed=qw[rowW+w]; let kb=w<<3u; let sca=sc[rowS+(kb>>5u)];
+    for(var j=0u;j<8u;j=j+1u){ acc=acc+x[kb+j]*f32(i32((packed>>(j*4u))&0xfu)-8)*sca; } w=w+64u;
   }`
     : `  var k=t;
   loop{ if(k>=K){break;}
     let g=n*K+k;
-    ${bits === 4
-      ? "let q=f32(i32((qw[g/8u]>>((g%8u)*4u))&0xfu)-8);"
-      : "let q=f32(i32(((qw[g/4u]>>((g%4u)*8u))&0xffu)<<24u)>>24u);"}
+    let q=f32(i32(((qw[g/4u]>>((g%4u)*8u))&0xffu)<<24u)>>24u);
     acc=acc+x[k]*q*sc[n*nblk + (k>>5u)];
     k=k+64u;
   }`}
@@ -221,7 +229,7 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   const preQuant = twoBit && !!manifest.preQuantized;        // load-direct: weights arrive ALREADY 2-bit (compiled offline) — no re-quant at load
   const nextP2 = (n) => { let p = 1; while (p < n) p <<= 1; return p; };
   const maxKp = rotate ? nextP2(Math.max(d, ff, kv_dim, n_heads * hd)) : 0;
-  const qlenOf = (t) => bits === 4 ? (t.N * t.K) / 2 : t.N * t.K;
+  const qlenOf = (t) => bits === 3 ? (t.N * (t.K / 32)) * 12 : bits === 4 ? (t.N * t.K) / 2 : t.N * t.K;   // Q3 = 3 u32 (12 bytes) per 32-block
   const slenOf = (t) => t.N * (t.K / 32) * 4;
 
   const adapter = await navigator.gpu.requestAdapter();
@@ -537,6 +545,9 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     const o = token * d, sb = token * (d / 32);
     if (bits === 4) {
       for (let i = 0; i < d; i++) { const gg = o + i; const nib = (embedQ[gg >> 1] >> ((gg & 1) * 4)) & 0xf; x[i] = (nib - 8) * embedS[sb + (i >> 5)]; }
+    } else if (bits === 3) {                                  // Q3 bit-plane embed lookup
+      const eq32 = new Uint32Array(embedQ.buffer, embedQ.byteOffset, embedQ.byteLength >> 2), bb = token * (d / 32);
+      for (let i = 0; i < d; i++) { const bp = (bb + (i >> 5)) * 3, j = i & 31, q = ((eq32[bp] >>> j) & 1) | (((eq32[bp + 1] >>> j) & 1) << 1) | (((eq32[bp + 2] >>> j) & 1) << 2); x[i] = (q * 2 - 7) * embedS[sb + (i >> 5)]; }
     } else {
       for (let i = 0; i < d; i++) x[i] = s8(embedQ[o + i]) * embedS[sb + (i >> 5)];
     }
