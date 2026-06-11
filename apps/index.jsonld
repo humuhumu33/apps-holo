@@ -205,6 +205,35 @@
       ]
     },
     {
+      "@id": "did:holo:slug:org.hologram.HoloCode",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Code",
+      "schema:identifier": "org.hologram.HoloCode",
+      "schema:description": "An agentic coding partner that runs entirely on your machine — the terminal agent you know, but the brain is local verifiable inference, the tools work over the content-addressed substrate, and every session is a re-derivable receipt.",
+      "schema:applicationCategory": "DeveloperApplication",
+      "dcat:landingPage": "apps/code/index.html",
+      "schema:image": "apps/code/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-ui-kernel.js",
+        "holo-theme.js",
+        "holo-theme.css",
+        "holo-ux.js",
+        "holo-platform.js",
+        "holo-object.js",
+        "holo-icons.js",
+        "holo-sdk.js",
+        "holo-app.mjs",
+        "holo-conscience.js",
+        "holo-files.js",
+        "holo-capability.mjs",
+        "holo-mobile.css",
+        "holo-phi.css"
+      ]
+    },
+    {
       "@id": "did:holo:sha256:8bc211711ef0c0a96d881a604a495994e2259a2661b6b871c2b03f793b4c048f",
       "@type": [
         "schema:SoftwareApplication",
@@ -546,7 +575,8 @@
       "schema:softwareRequirements": [
         "holo-theme.js",
         "holo-mobile.css",
-        "holo-conscience.js"
+        "holo-conscience.js",
+        "holo-store.js"
       ]
     },
     {

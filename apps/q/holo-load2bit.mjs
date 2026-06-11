@@ -31,12 +31,15 @@ export async function loadKappaObject(baseUrl) {
     }
     return raw;                                            // 2bit+f32 (incoherence), q8 (embed), f32 (norms) — verbatim
   };
-  const tensors = Object.entries(man.tensors).map(([name, rec]) => ({ name, N: rec.N, K: rec.K, blk: rec.fmt !== "f32" }));   // engine tmap form (matrices+embed = blk; norms = not)
-  const native = man.mode === "q4" || man.mode === "q3";     // native-bits κ-object (rides the engine's bits=N path); 2-bit modes use twoBit
+  const tensors = Object.entries(man.tensors).map(([name, rec]) => ({ name, N: rec.N, K: rec.K, blk: rec.fmt !== "f32", fmt: rec.fmt }));   // engine tmap form (matrices+embed = blk; norms = not); fmt drives per-tensor kernels (e8q)
+  // E₈ codebook (mode e8): the 256×8 LUT is its own content-addressed block — fetch + κ-verify (Law L5)
+  let e8lutData;
+  if (man.e8lut) { const b = await getBlock(man.e8lut.replace(/^did:holo:/, "")); e8lutData = new Float32Array(b.buffer, b.byteOffset, 2048); }
+  const native = man.mode === "q4" || man.mode === "q3" || man.mode === "e8";   // native-bits κ-object (rides the engine's bits=N path; e8 = q3f embed/lm_head + per-tensor e8q kernels); old 2-bit modes use twoBit
   const manifest = {
     d: man.d, n_heads: man.n_heads, n_kv_heads: man.n_kv_heads, ff: man.ff, vocab: man.vocab, n_layers: man.n_layers, hd: man.hd,
-    bits: native ? man.bits : 8, rope_base: man.rope_base, attn_bias: man.attn_bias, qk_norm: man.qk_norm, qk_norm_dim: man.qk_norm_dim, tied: man.tied,
-    ...(native ? {} : { twoBit: true, incoherent: man.incoherent === true, preQuantized: true }), tensors,
+    bits: native ? man.bits : 8, layout: man.layout, rope_base: man.rope_base, attn_bias: man.attn_bias, qk_norm: man.qk_norm, qk_norm_dim: man.qk_norm_dim, tied: man.tied,
+    ...(native ? {} : { twoBit: true, incoherent: man.incoherent === true, preQuantized: true }), tensors, ...(e8lutData ? { e8lutData } : {}),
   };
   return { manifest, fetchTensor, info: man };
 }

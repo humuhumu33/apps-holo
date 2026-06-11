@@ -13,7 +13,7 @@
 // threads reduce over K. `add` fuses a residual: o = x·dequant(qw,sc) [+ r].
 import { requant2bit, signsFor } from "./qvac-2bit.mjs";
 
-const mmKernel = (bits, add) => `
+const mmKernel = (bits, add, q3f = false) => `
 @group(0) @binding(0) var<storage,read> x: array<f32>;
 @group(0) @binding(1) var<storage,read> qw: array<u32>;
 @group(0) @binding(2) var<storage,read> sc: array<f32>;
@@ -31,10 +31,20 @@ ${bits === 2
   loop{ if(w>=words){break;} let packed=qw[rowW+w]; let kb=w<<4u; let sca=sc[rowS+(kb>>5u)];
     for(var j=0u;j<16u;j=j+1u){ acc=acc+x[kb+j]*f32(i32((packed>>(j*2u))&3u)*2-3)*sca; } w=w+64u;
   }`
+    : bits === 3 && q3f
+    ? `  let rowB=n*nblk; var blk=t;                                       // Q3 FIELDS: 10×3-bit per u32 (+ the 3 spare 2-bit stubs = w30/w31); 1 shift+and per weight
+  loop{ if(blk>=nblk){break;} let bp=(rowB+blk)*3u; let p0=qw[bp]; let p1=qw[bp+1u]; let p2=qw[bp+2u]; let kb=blk<<5u; var bacc=0.0;
+    for(var j=0u;j<10u;j=j+1u){ bacc=bacc+x[kb+j]*f32(i32((p0>>(j*3u))&7u)-3); }
+    for(var j=0u;j<10u;j=j+1u){ bacc=bacc+x[kb+10u+j]*f32(i32((p1>>(j*3u))&7u)-3); }
+    for(var j=0u;j<10u;j=j+1u){ bacc=bacc+x[kb+20u+j]*f32(i32((p2>>(j*3u))&7u)-3); }
+    let sp=(p0>>30u)|((p1>>30u)<<2u)|((p2>>30u)<<4u);
+    bacc=bacc+x[kb+30u]*f32(i32(sp&7u)-3)+x[kb+31u]*f32(i32((sp>>3u)&7u)-3);
+    acc=acc+bacc*sc[rowB+blk]; blk=blk+64u;
+  }`
     : bits === 3
     ? `  let rowB=n*nblk; var blk=t;                                       // Q3: bit-planes — 3 u32 per 32-block, level {−7…7}
   loop{ if(blk>=nblk){break;} let bp=(rowB+blk)*3u; let p0=qw[bp]; let p1=qw[bp+1u]; let p2=qw[bp+2u]; let sca=sc[rowB+blk]; let kb=blk<<5u;
-    for(var j=0u;j<32u;j=j+1u){ let q=((p0>>j)&1u)|(((p1>>j)&1u)<<1u)|(((p2>>j)&1u)<<2u); acc=acc+x[kb+j]*f32(i32(q)*2-7)*sca; } blk=blk+64u;
+    for(var j=0u;j<32u;j=j+1u){ let q=((p0>>j)&1u)|(((p1>>j)&1u)<<1u)|(((p2>>j)&1u)<<2u); acc=acc+x[kb+j]*f32(i32(q)-3)*sca; } blk=blk+64u;
   }`
     : bits === 4
     ? `  let words=K>>3u; let rowW=n*words; let rowS=n*nblk; var w=t;     // Q4: 8 nibbles/u32, hoisted block scale (word-oriented)
@@ -177,6 +187,111 @@ const AXPY = `
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) g:vec3<u32>){ let i=g.x; if(i>=P.x){return;} o[i]=o[i]+bitcast<f32>(P.y)*x[i]; }`;
 
+// ── GPU decode head (penalty + argmax ON the GPU): kills the per-token 600 KB logits readback,
+// the measured ~13 ms/token queue+readback tax — only the chosen token id (4 B) crosses back. ──
+const PENALTY = `
+@group(0) @binding(0) var<storage,read_write> l: array<f32>;
+@group(0) @binding(1) var<storage,read> ids: array<u32>;
+@group(0) @binding(2) var<uniform> P: vec4<u32>;                 // count, f32bits(rp)
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) g:vec3<u32>){ let i=g.x; if(i>=P.x){return;} let id=ids[i]; let rp=bitcast<f32>(P.y); let v=l[id]; if(v>0.0){ l[id]=v/rp; } else { l[id]=v*rp; } }`;
+// two-stage argmax; tie-break = smallest index on equal value (matches the JS first-max scan exactly)
+const ARGMAX1 = `
+@group(0) @binding(0) var<storage,read> l: array<f32>;
+@group(0) @binding(1) var<storage,read_write> o: array<vec2<u32>>; // (f32bits(max), idx) per workgroup
+@group(0) @binding(2) var<uniform> P: vec4<u32>;                 // vocab
+var<workgroup> wm: array<f32,256>; var<workgroup> wi: array<u32,256>;
+@compute @workgroup_size(256)
+fn main(@builtin(workgroup_id) wg:vec3<u32>, @builtin(local_invocation_id) lid:vec3<u32>){
+  let V=P.x; let t=lid.x; var bm=-3.0e38; var bi=0xffffffffu; var i=wg.x*256u+t;
+  loop{ if(i>=V){break;} let v=l[i]; if(v>bm||(v==bm&&i<bi)){bm=v;bi=i;} i=i+65536u; }
+  wm[t]=bm; wi[t]=bi; workgroupBarrier();
+  var s=128u; loop{ if(s==0u){break;} if(t<s&&(wm[t+s]>wm[t]||(wm[t+s]==wm[t]&&wi[t+s]<wi[t]))){wm[t]=wm[t+s];wi[t]=wi[t+s];} workgroupBarrier(); s=s/2u; }
+  if(t==0u){ o[wg.x]=vec2<u32>(bitcast<u32>(wm[0]),wi[0]); }
+}`;
+const ARGMAX2 = `
+@group(0) @binding(0) var<storage,read> c: array<vec2<u32>>;
+@group(0) @binding(1) var<storage,read_write> o: array<u32>;
+var<workgroup> wm: array<f32,256>; var<workgroup> wi: array<u32,256>;
+@compute @workgroup_size(256)
+fn main(@builtin(local_invocation_id) lid:vec3<u32>){
+  let t=lid.x; let e=c[t]; wm[t]=bitcast<f32>(e.x); wi[t]=e.y; workgroupBarrier();
+  var s=128u; loop{ if(s==0u){break;} if(t<s&&(wm[t+s]>wm[t]||(wm[t+s]==wm[t]&&wi[t+s]<wi[t]))){wm[t]=wm[t+s];wi[t]=wi[t+s];} workgroupBarrier(); s=s/2u; }
+  if(t==0u){ o[0]=wi[0]; }
+}`;
+
+// ── E₈ codebook GEMV (2.5 bits/weight): per 8 weights ONE u16 codeword = 8 shape bits into a
+// 256×8 |magnitude| LUT (the sealed E₈ codebook, a κ-object) + 8 sign bits; per-32 f16 scale.
+// Decode = 1 LUT read + sign-select + fma per weight (~4 ops — cheaper than even q3f) at 0.625×
+// q3f's traffic. The LUT rides a storage binding (8 KB, scalar-cache hot). ──
+const mmE8Kernel = (add) => `
+@group(0) @binding(0) var<storage,read> x: array<f32>;
+@group(0) @binding(1) var<storage,read> qw: array<u32>;
+@group(0) @binding(2) var<storage,read> sc: array<u32>;
+@group(0) @binding(3) var<storage,read> lut: array<f32>;
+${add
+    ? "@group(0) @binding(4) var<storage,read> r: array<f32>;\n@group(0) @binding(5) var<storage,read_write> o: array<f32>;\n@group(0) @binding(6) var<uniform> P: vec4<u32>;"
+    : "@group(0) @binding(4) var<storage,read_write> o: array<f32>;\n@group(0) @binding(5) var<uniform> P: vec4<u32>;"}
+var<workgroup> red: array<f32, 64>;
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) wg:vec3<u32>, @builtin(local_invocation_id) lid:vec3<u32>){
+  let n=wg.y*65535u+wg.x; let K=P.x; let nblk=P.z; let t=lid.x;
+  if(n>=P.y){return;}
+  var acc=0.0;
+  let rowC=n*nblk*2u; let rowS=n*nblk; var blk=t;
+  loop{ if(blk>=nblk){break;}
+    let si=rowS+blk; let s2=sc[si>>1u]; let sca=select(unpack2x16float(s2).x, unpack2x16float(s2).y, (si&1u)==1u);
+    let kb=blk<<5u; var bacc=0.0;
+    for(var c=0u;c<2u;c=c+1u){
+      let w2=qw[rowC+blk*2u+c];
+      for(var h2=0u;h2<2u;h2=h2+1u){
+        let code=(w2>>(h2*16u))&0xffffu; let shp=(code&0xffu)<<3u; let sgn=code>>8u;
+        let kk=kb+(c*2u+h2)*8u;
+        for(var j=0u;j<8u;j=j+1u){ let mag=lut[shp+j]; bacc=bacc+x[kk+j]*select(mag,-mag,((sgn>>j)&1u)==1u); }
+      }
+    }
+    acc=acc+bacc*sca; blk=blk+64u;
+  }
+  red[t]=acc; workgroupBarrier();
+  var s=32u; loop{ if(s==0u){break;} if(t<s){ red[t]=red[t]+red[t+s]; } workgroupBarrier(); s=s/2u; }
+  if(t==0u){ o[P.w + n]=red[0]${add ? "+r[n]" : ""}; }
+}`;
+
+// batched decode: embed lookup ON the GPU (token id read from the seq ring) → B.x, no CPU per token
+const EMBED = (bits, q3f) => `
+@group(0) @binding(0) var<storage,read> ring: array<u32>;
+@group(0) @binding(1) var<storage,read> eq: array<u32>;
+@group(0) @binding(2) var<storage,read> es: array<f32>;
+@group(0) @binding(3) var<storage,read_write> x: array<f32>;
+@group(0) @binding(4) var<uniform> P: vec4<u32>;                 // ringIdx, d
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) g:vec3<u32>){
+  let i=g.x; let d=P.y; if(i>=d){return;} let tok=ring[P.x]; let sb=tok*(d/32u)+(i>>5u);
+${bits === 3 && q3f ? `  let bp=sb*3u; let j=i&31u; var q:u32;
+  if(j<10u){ q=(eq[bp]>>(j*3u))&7u; } else if(j<20u){ q=(eq[bp+1u]>>((j-10u)*3u))&7u; } else if(j<30u){ q=(eq[bp+2u]>>((j-20u)*3u))&7u; }
+  else { let sp=(eq[bp]>>30u)|((eq[bp+1u]>>30u)<<2u)|((eq[bp+2u]>>30u)<<4u); if(j==30u){ q=sp&7u; } else { q=(sp>>3u)&7u; } }
+  x[i]=f32(i32(q)-3)*es[sb];`
+  : bits === 4 ? `  let gg=tok*d+i; let nib=(eq[gg>>3u]>>((gg&7u)*4u))&0xfu; x[i]=f32(i32(nib)-8)*es[sb];`
+  : `  let gg=tok*d+i; let b=(eq[gg>>2u]>>((gg&3u)*8u))&0xffu; x[i]=f32(i32(b<<24u)>>24u)*es[sb];`}
+}`;
+// dedup-aware repetition penalty over the ring's last-64 window (exact Set semantics: first occurrence only)
+const PENALTY2 = `
+@group(0) @binding(0) var<storage,read_write> l: array<f32>;
+@group(0) @binding(1) var<storage,read> ring: array<u32>;
+@group(0) @binding(2) var<uniform> P: vec4<u32>;                 // seqLen, f32bits(rp)
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) g:vec3<u32>){
+  let t=g.x; let n=P.x; if(t>=min(64u,n)){return;} let id=ring[n-1u-t];
+  for(var j=0u;j<t;j=j+1u){ if(ring[n-1u-j]==id){return;} }
+  let rp=bitcast<f32>(P.y); let v=l[id]; if(v>0.0){ l[id]=v/rp; } else { l[id]=v*rp; }
+}`;
+const APPEND = `
+@group(0) @binding(0) var<storage,read_write> ring: array<u32>;
+@group(0) @binding(1) var<storage,read> w: array<u32>;
+@group(0) @binding(2) var<uniform> P: vec4<u32>;                 // ringIdx
+@compute @workgroup_size(1)
+fn main(){ ring[P.x]=w[0]; }`;
+
 const fbits = (f) => new Uint32Array(new Float32Array([f]).buffer)[0];
 const s8 = (b) => (b << 24) >> 24;
 
@@ -210,6 +325,7 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   const tmap = {}; for (const t of manifest.tensors) tmap[t.name] = t;
   const { d, n_heads, n_kv_heads, ff, vocab, n_layers, hd } = manifest;
   const bits = manifest.bits || 8;
+  const q3f = bits === 3 && manifest.layout === "q3f";             // Q3 FIELD layout (10×3-bit/u32 + spare stubs): ~½ the unpack ALU of bit-planes, same 12 B/block
   const kv_dim = n_kv_heads * hd;
   const ropeBase = manifest.rope_base || 10000;                    // Llama 10000, Qwen2/3 1e6
   const ropeLit = Number.isInteger(ropeBase) ? ropeBase + ".0" : "" + ropeBase;
@@ -236,7 +352,9 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   // Big-vocab models (Qwen: 151 k × d int8 ≈ 136 MB) exceed the default 128 MB
   // storage-buffer binding limit — request the adapter's max so the bind succeeds.
   const L = adapter.limits;
+  const canTs = adapter.features.has("timestamp-query");   // per-pass GPU profiling (dev: window.__profile)
   const dev = await adapter.requestDevice({
+    requiredFeatures: canTs ? ["timestamp-query"] : [],
     requiredLimits: {
       maxStorageBufferBindingSize: L.maxStorageBufferBindingSize,
       maxBufferSize: L.maxBufferSize,
@@ -250,10 +368,21 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   dev.createBuffer = (desc) => { gpuBytes += desc.size || 0; return _createBuffer(desc); };
   const U = GPUBufferUsage;
   let pid = 0;
-  const pipe = (code) => { const p = dev.createComputePipeline({ layout: "auto", compute: { module: dev.createShaderModule({ code }), entryPoint: "main" } }); p._id = ++pid; return p; };
-  const P_mm = pipe(mmKernel(twoBit ? 2 : bits, false)), P_mmadd = pipe(mmKernel(twoBit ? 2 : bits, true)), P_rms = pipe(RMS), P_rope = pipe(ROPE(ropeLit)), P_attn = pipe(ATTN), P_sm = pipe(SILUMUL), P_qkn = pipe(QKNORM);
-  const P_fwL = twoBit ? pipe(FWHT_LOAD) : null, P_fwB = twoBit ? pipe(FWHT_BFLY) : null, P_fwN = twoBit ? pipe(FWHT_NORM) : null;
-  const P_axpy = moe ? pipe(AXPY) : null;
+  const pipe = (code, name) => { const p = dev.createComputePipeline({ layout: "auto", compute: { module: dev.createShaderModule({ code }), entryPoint: "main" } }); p._id = ++pid; p._name = name || "p" + pid; return p; };
+  const P_mm = pipe(mmKernel(twoBit ? 2 : bits, false, q3f), "mm"), P_mmadd = pipe(mmKernel(twoBit ? 2 : bits, true, q3f), "mmadd"), P_rms = pipe(RMS, "rms"), P_rope = pipe(ROPE(ropeLit), "rope"), P_attn = pipe(ATTN, "attn"), P_sm = pipe(SILUMUL, "silu"), P_qkn = pipe(QKNORM, "qkn");
+  const P_fwL = twoBit ? pipe(FWHT_LOAD, "fwht") : null, P_fwB = twoBit ? pipe(FWHT_BFLY, "fwht") : null, P_fwN = twoBit ? pipe(FWHT_NORM, "fwht") : null;
+  const P_axpy = moe ? pipe(AXPY, "axpy") : null;
+  // E₈ codebook tensors (fmt e8q): own pipelines + the sealed 256×8 LUT as a GPU buffer
+  const hasE8 = manifest.tensors.some((t) => t.fmt === "e8q");
+  const P_mmE8 = hasE8 ? pipe(mmE8Kernel(false), "mmE8") : null, P_mmE8add = hasE8 ? pipe(mmE8Kernel(true), "mmE8add") : null;
+  let lutBuf = null;
+  if (hasE8) {
+    const lu = manifest.e8lutData; if (!lu || lu.length !== 2048) throw new Error("e8q tensors but no/bad e8lutData (need 256×8 f32)");
+    lutBuf = dev.createBuffer({ size: lu.byteLength, usage: U.STORAGE | U.COPY_DST }); dev.queue.writeBuffer(lutBuf, 0, lu);
+  }
+  // ── per-pass GPU timestamps (dev-only; armed per-step by window.__profile, zero cost when off) ──
+  let PROF = null;
+  const profInit = () => { if (PROF || !canTs) return; PROF = { qs: dev.createQuerySet({ type: "timestamp", count: 4096 }), buf: dev.createBuffer({ size: 4096 * 8, usage: U.QUERY_RESOLVE | U.COPY_SRC }), stg: dev.createBuffer({ size: 4096 * 8, usage: U.MAP_READ | U.COPY_DST }), i: 0, tags: [], active: false }; };
 
   const sbuf = (n) => dev.createBuffer({ size: Math.max(16, n * 4), usage: U.STORAGE | U.COPY_DST | U.COPY_SRC });
   const ubuf = (arr) => { const b = dev.createBuffer({ size: 16, usage: U.UNIFORM | U.COPY_DST }); dev.queue.writeBuffer(b, 0, arr); return b; };
@@ -273,6 +402,10 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   // handles both (await on a plain value returns it). So all of setup is async.
   const parts = async (name) => {
     const t = tmap[name], bytes = await fetchTensor(name);
+    if (t.fmt === "e8q") {                                  // E₈ codebook tensor: [u16 codewords N·K/4 B (4 u16 per 32 weights)][f16 scales N·K/16 B]
+      const ql = t.N * t.K / 4;
+      return { q: padQ(bytes.subarray(0, ql)), sRaw: bytes.subarray(ql).slice(), N: t.N, K: t.K, e8: true };
+    }
     if (preQuant) {                                         // load-direct: bytes ARE [2-bit packed (N·Kp/4)][f32 scales]
       const Kp = rotate ? nextP2(t.K) : t.K, q2 = (t.N * Kp) / 4;
       return { q: padQ(bytes.subarray(0, q2)), s: new Float32Array(bytes.buffer, bytes.byteOffset + q2, t.N * (Kp / 32)), N: t.N, K: t.K, Kp };
@@ -284,10 +417,11 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   };
   const upW = async (name) => {
     const p = await parts(name);
+    const sBytes = p.sRaw || p.s;                           // e8q scales stay raw f16 bytes; others are f32 arrays
     const qbuf = dev.createBuffer({ size: p.q.byteLength, usage: U.STORAGE | U.COPY_DST }); dev.queue.writeBuffer(qbuf, 0, p.q);
-    const sbuf2 = dev.createBuffer({ size: Math.max(16, p.s.byteLength), usage: U.STORAGE | U.COPY_DST }); dev.queue.writeBuffer(sbuf2, 0, p.s);
+    const sbuf2 = dev.createBuffer({ size: Math.max(16, sBytes.byteLength), usage: U.STORAGE | U.COPY_DST }); dev.queue.writeBuffer(sbuf2, 0, sBytes);
     const Kp = twoBit ? p.Kp : p.K;
-    W[name] = { qbuf, sbuf: sbuf2, uni: ubuf(new Uint32Array([Kp, p.N, Kp / 32, 0])), N: p.N, K: p.K, Kp };
+    W[name] = { qbuf, sbuf: sbuf2, uni: ubuf(new Uint32Array([Kp, p.N, Kp / 32, 0])), N: p.N, K: p.K, Kp, e8: !!p.e8 };
   };
   if (!frameGran) await upW("lm_head");                    // resident in resident/layer modes; TILED (played) in frame mode
   let RQ = null, RS = null, packLayout = null, packStride = 0, packQbytes = 0;
@@ -441,7 +575,9 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     });
     let bg = bgCache.get(key);
     if (!bg) { bg = dev.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries }); bgCache.set(key, bg); }
-    const p = enc.beginComputePass();
+    let desc;                                                       // profiling: timestamp this pass (lm_head's 2D grid tagged apart)
+    if (PROF && PROF.active && PROF.i + 2 <= 4096) { desc = { timestampWrites: { querySet: PROF.qs, beginningOfPassWriteIndex: PROF.i, endOfPassWriteIndex: PROF.i + 1 } }; PROF.tags.push(pipeline._name + (Array.isArray(groups) ? ":lm" : "")); PROF.i += 2; }
+    const p = enc.beginComputePass(desc);
     p.setPipeline(pipeline);
     p.setBindGroup(0, bg);
     if (Array.isArray(groups)) p.dispatchWorkgroups(groups[0], groups[1]); else p.dispatchWorkgroups(groups);
@@ -462,13 +598,22 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     pass(enc, P_fwN, [rot, fwUni("N" + Kp, new Uint32Array([Kp, 0, 0, 0]))], wgN(Kp));
     return rot;
   };
-  const mmW = (enc, xb, ws, ob) => pass(enc, P_mm, [rotate ? fwhtRotate(enc, xb, ws.K, ws.Kp) : xb, ws.qbuf, ws.sbuf, ob, ws.uni], grid(ws.N));
-  const mmAddW = (enc, xb, ws, r, ob) => pass(enc, P_mmadd, [rotate ? fwhtRotate(enc, xb, ws.K, ws.Kp) : xb, ws.qbuf, ws.sbuf, r, ob, ws.uni], grid(ws.N));
+  const mmW = (enc, xb, ws, ob) => ws.e8
+    ? pass(enc, P_mmE8, [xb, ws.qbuf, ws.sbuf, lutBuf, ob, ws.uni], grid(ws.N))
+    : pass(enc, P_mm, [rotate ? fwhtRotate(enc, xb, ws.K, ws.Kp) : xb, ws.qbuf, ws.sbuf, ob, ws.uni], grid(ws.N));
+  const mmAddW = (enc, xb, ws, r, ob) => ws.e8
+    ? pass(enc, P_mmE8add, [xb, ws.qbuf, ws.sbuf, lutBuf, r, ob, ws.uni], grid(ws.N))
+    : pass(enc, P_mmadd, [rotate ? fwhtRotate(enc, xb, ws.K, ws.Kp) : xb, ws.qbuf, ws.sbuf, r, ob, ws.uni], grid(ws.N));
   const rms = (enc, xb, gname, ob) => pass(enc, P_rms, [xb, Nrm[gname], ob, uDim], 1);
 
   // one transformer layer's passes; `ws(role)` returns the role's weight-set
   // (resident = W[`l.role`], stream = the reusable R[role]). Returns B.cur.
-  function layerBody(enc, l, cur, ws) {
+  // `up` overrides the position-dependent bindings for batched decode: {ropeQ, ropeK, attn, pos}.
+  function layerBody(enc, l, cur, ws, up = null) {
+    const _uRopeQ = up ? up.ropeQ : uRopeQ, _uRopeK = up ? up.ropeK : uRopeK, _uAttn = up ? up.attn : uAttn, _pos = up ? up.pos : pos;
+    return layerBodyU(enc, l, cur, ws, _uRopeQ, _uRopeK, _uAttn, _pos);
+  }
+  function layerBodyU(enc, l, cur, ws, uRopeQ, uRopeK, uAttn, pos) {
     rms(enc, cur, `l${l}.attn_norm`, B.normed);
     if (_calib) enc.copyBufferToBuffer(B.normed, 0, snapBuf, l * d * 4, d * 4);   // calibration: snapshot this layer's attention input (for LDLQ Hessian)
     if (attnBias) {
@@ -538,16 +683,28 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   // reads back B.normed — the final-layer hidden state (post final_norm, the vector fed to lm_head),
   // the model's contextual representation of the token — for fingerprinting. Inert during decode.
   let _capHidden = null, hidStaging = null, _calib = null, snapBuf = null, snapStg = null;
-  async function step(token) {
+  async function step(token, noRead = false) {                     // noRead: leave logits ON the GPU (decode()'s fast path; resident-dense only)
     const tE = performance.now();
+    if (typeof window !== "undefined" && window.__profile) { profInit(); if (PROF) { PROF.active = true; PROF.i = 0; PROF.tags = []; } }
+    else if (PROF) PROF.active = false;
     // embed lookup (CPU, per-block dequant) → x
     const x = new Float32Array(d);
     const o = token * d, sb = token * (d / 32);
     if (bits === 4) {
       for (let i = 0; i < d; i++) { const gg = o + i; const nib = (embedQ[gg >> 1] >> ((gg & 1) * 4)) & 0xf; x[i] = (nib - 8) * embedS[sb + (i >> 5)]; }
+    } else if (bits === 3 && q3f) {                           // Q3 FIELD embed lookup (mirrors the q3f kernel unpack)
+      const eq32 = new Uint32Array(embedQ.buffer, embedQ.byteOffset, embedQ.byteLength >> 2), bb = token * (d / 32);
+      for (let i = 0; i < d; i++) {
+        const bp = (bb + (i >> 5)) * 3, j = i & 31; let q;
+        if (j < 10) q = (eq32[bp] >>> (j * 3)) & 7;
+        else if (j < 20) q = (eq32[bp + 1] >>> ((j - 10) * 3)) & 7;
+        else if (j < 30) q = (eq32[bp + 2] >>> ((j - 20) * 3)) & 7;
+        else { const sp = (eq32[bp] >>> 30) | ((eq32[bp + 1] >>> 30) << 2) | ((eq32[bp + 2] >>> 30) << 4); q = j === 30 ? sp & 7 : (sp >>> 3) & 7; }
+        x[i] = (q - 3) * embedS[sb + (i >> 5)];
+      }
     } else if (bits === 3) {                                  // Q3 bit-plane embed lookup
       const eq32 = new Uint32Array(embedQ.buffer, embedQ.byteOffset, embedQ.byteLength >> 2), bb = token * (d / 32);
-      for (let i = 0; i < d; i++) { const bp = (bb + (i >> 5)) * 3, j = i & 31, q = ((eq32[bp] >>> j) & 1) | (((eq32[bp + 1] >>> j) & 1) << 1) | (((eq32[bp + 2] >>> j) & 1) << 2); x[i] = (q * 2 - 7) * embedS[sb + (i >> 5)]; }
+      for (let i = 0; i < d; i++) { const bp = (bb + (i >> 5)) * 3, j = i & 31, q = ((eq32[bp] >>> j) & 1) | (((eq32[bp + 1] >>> j) & 1) << 1) | (((eq32[bp + 2] >>> j) & 1) << 2); x[i] = (q - 3) * embedS[sb + (i >> 5)]; }
     } else {
       for (let i = 0; i < d; i++) x[i] = s8(embedQ[o + i]) * embedS[sb + (i >> 5)];
     }
@@ -709,12 +866,21 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
       for (let l = 0; l < n_layers; l++) cur = layerBody(enc, l, cur, (role) => W[`l${l}.${role}`]);
       rms(enc, cur, "final_norm", B.normed);
       mmW(enc, B.normed, W["lm_head"], B.logits);
-      enc.copyBufferToBuffer(B.logits, 0, staging, 0, vocab * 4);
+      if (!noRead) enc.copyBufferToBuffer(B.logits, 0, staging, 0, vocab * 4);
       dev.queue.submit([enc.finish()]);
     }
+    if (noRead) { timing = { encode: tS - tE, exec: performance.now() - tS }; pos++; return null; }
     await staging.mapAsync(GPUMapMode.READ);
     const logits = new Float32Array(staging.getMappedRange().slice(0));
     staging.unmap();
+    if (PROF && PROF.active && PROF.i > 0) {                        // resolve + aggregate per-pipeline GPU ns → window.__profileData
+      const e = dev.createCommandEncoder(); e.resolveQuerySet(PROF.qs, 0, PROF.i, PROF.buf, 0); e.copyBufferToBuffer(PROF.buf, 0, PROF.stg, 0, PROF.i * 8); dev.queue.submit([e.finish()]);
+      await PROF.stg.mapAsync(GPUMapMode.READ);
+      const ts = new BigInt64Array(PROF.stg.getMappedRange().slice(0)); PROF.stg.unmap();
+      const agg = {}; let sum = 0, t0 = ts[0], t1 = ts[PROF.i - 1];
+      for (let k = 0; k < PROF.i; k += 2) { const ms = Number(ts[k + 1] - ts[k]) / 1e6; const tg = PROF.tags[k >> 1]; (agg[tg] = agg[tg] || { ms: 0, n: 0 }).ms += ms; agg[tg].n++; sum += ms; }
+      window.__profileData = { passes: agg, passSumMs: sum, gpuSpanMs: Number(t1 - t0) / 1e6, nPasses: PROF.i >> 1 };
+    }
     if (_capHidden) {                                       // Atlas-Probe: read back the final hidden state for this token
       hidStaging = hidStaging || dev.createBuffer({ size: d * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
       const e2 = dev.createCommandEncoder(); e2.copyBufferToBuffer(B.normed, 0, hidStaging, 0, d * 4); dev.queue.submit([e2.finish()]);
@@ -731,6 +897,7 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     let p = 0;
     while (p < cached.length && p < tokens.length && cached[p] === tokens[p]) p++;
     if (p < cached.length) { reset(); p = 0; }
+    if (p === tokens.length && lastLogits === null && tokens.length > 0) { reset(); p = 0; }   // decode() ended on EOS (logits left penalized on-GPU) — re-derive for raw-logits callers
     for (let i = p; i < tokens.length; i++) { lastLogits = await step(tokens[i]); cached.push(tokens[i]); }
   }
 
@@ -745,7 +912,7 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     for (let n = 0; n < maxNew; n++) {
       if (seq.length >= cap) break;
       const pen = logits.slice();                       // keep cached logits raw
-      for (const id of new Set(seq.slice(Math.max(0, seq.length - 64)))) pen[id] = pen[id] > 0 ? pen[id] / repPenalty : pen[id] * repPenalty;
+      for (const id of new Set(seq.slice(Math.max(0, seq.length - 64)))) pen[id] = Math.fround(pen[id] > 0 ? pen[id] / repPenalty : pen[id] * repPenalty);   // f32 like the GPU head — heads must tie-break identically
       const next = argmax(pen);
       if (next === eos) break;                          // EOS → stop
       seq.push(next);
@@ -753,6 +920,73 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
       lastLogits = logits;
       cached.push(next);
     }
+    return seq;
+  }
+
+  // BATCHED GPU greedy decode: the whole [penalty → argmax → append → embed → forward] chain runs
+  // ON the GPU for BATCH tokens per submit — the token ids live in a GPU seq-ring, the embed lookup
+  // is a kernel, and per-position uniforms are prewritten (positions are deterministic). ONE fence
+  // per BATCH tokens instead of per token: the measured ~20 ms/token submit/fence tax drops ~6×.
+  // Greedy semantics match generate() exactly (same penalty formula over the last-64 unique window
+  // — PENALTY2 dedups by first occurrence — and the same first-max argmax tie-break).
+  let DEC = null;
+  const BATCH = 6;
+  async function decode(prompt, maxNew, repPenalty = 1.3) {
+    if (stream || frameGran || moe || (bits === 3 && !q3f)) return generate(prompt, maxNew, repPenalty);   // GPU-embed variants cover q3f/q4/q8
+    if (!DEC) {
+      const mk = (n) => Array.from({ length: BATCH }, () => ubuf(new Uint32Array(4)));
+      const eqB = dev.createBuffer({ size: embedQ.byteLength, usage: U.STORAGE | U.COPY_DST });
+      dev.queue.writeBuffer(eqB, 0, embedQ.buffer, embedQ.byteOffset, embedQ.byteLength);
+      const esB = dev.createBuffer({ size: embedS.byteLength, usage: U.STORAGE | U.COPY_DST });
+      dev.queue.writeBuffer(esB, 0, embedS.buffer, embedS.byteOffset, embedS.byteLength);
+      DEC = {
+        pen2: pipe(PENALTY2, "pen2"), a1: pipe(ARGMAX1, "amax1"), a2: pipe(ARGMAX2, "amax2"),
+        app: pipe(APPEND, "append"), emb: pipe(EMBED(bits, q3f), "embed"),
+        eqB, esB, ring: dev.createBuffer({ size: Math.max(cap, 1024) * 4, usage: U.STORAGE | U.COPY_DST | U.COPY_SRC }),
+        uA1: ubuf(new Uint32Array([vocab, 0, 0, 0])), tmp: sbuf(512),
+        out: dev.createBuffer({ size: 16, usage: U.STORAGE | U.COPY_SRC }),
+        stg: dev.createBuffer({ size: BATCH * 4, usage: U.MAP_READ | U.COPY_DST }),
+        uP: mk(), uE: mk(), uRQ: mk(), uRK: mk(), uA: mk(),
+      };
+    }
+    await sync(prompt);
+    const seq = prompt.slice();
+    dev.queue.writeBuffer(DEC.ring, 0, new Uint32Array(seq));      // ring ← current seq (penalty window + embed source)
+    let done = false;
+    while (!done && seq.length - prompt.length < maxNew && seq.length < cap) {
+      const n = Math.min(BATCH, maxNew - (seq.length - prompt.length), cap - seq.length);
+      const base = seq.length, pos0 = pos;
+      for (let k = 0; k < n; k++) {                                // prewritten per-step uniforms (queued writes, no fence)
+        dev.queue.writeBuffer(DEC.uP[k], 0, new Uint32Array([base + k, fbits(repPenalty), 0, 0]));
+        dev.queue.writeBuffer(DEC.uE[k], 0, new Uint32Array([base + k, d, 0, 0]));
+        dev.queue.writeBuffer(DEC.uRQ[k], 0, new Uint32Array([n_heads, hd, pos0 + k, 0]));
+        dev.queue.writeBuffer(DEC.uRK[k], 0, new Uint32Array([n_kv_heads, hd, pos0 + k, 0]));
+        dev.queue.writeBuffer(DEC.uA[k], 0, new Uint32Array([n_heads, n_kv_heads, hd, pos0 + k]));
+      }
+      const enc = dev.createCommandEncoder();
+      for (let k = 0; k < n; k++) {
+        pass(enc, DEC.pen2, [B.logits, DEC.ring, DEC.uP[k]], 1);
+        pass(enc, DEC.a1, [B.logits, DEC.tmp, DEC.uA1], 256);
+        pass(enc, DEC.a2, [DEC.tmp, DEC.out], 1);
+        pass(enc, DEC.app, [DEC.ring, DEC.out, DEC.uE[k]], 1);     // ring[base+k] = winner
+        pass(enc, DEC.emb, [DEC.ring, DEC.eqB, DEC.esB, B.x, DEC.uE[k]], Math.ceil(d / 256));
+        let cur = B.x;
+        const up = { ropeQ: DEC.uRQ[k], ropeK: DEC.uRK[k], attn: DEC.uA[k], pos: pos0 + k };
+        for (let l = 0; l < n_layers; l++) cur = layerBody(enc, l, cur, (role) => W[`l${l}.${role}`], up);
+        rms(enc, cur, "final_norm", B.normed);
+        mmW(enc, B.normed, W["lm_head"], B.logits);
+      }
+      enc.copyBufferToBuffer(DEC.ring, base * 4, DEC.stg, 0, n * 4);
+      dev.queue.submit([enc.finish()]);
+      pos = pos0 + n;
+      await DEC.stg.mapAsync(GPUMapMode.READ);
+      const win = new Uint32Array(DEC.stg.getMappedRange().slice(0)).subarray(0, n); DEC.stg.unmap();
+      for (let k = 0; k < n; k++) {
+        if (win[k] === eos) { pos = pos0 + k; done = true; break; }   // trim + rewind: stale KV beyond pos is never read
+        seq.push(win[k]); cached.push(win[k]);
+      }
+    }
+    lastLogits = null;                                             // raw-logits callers re-derive via sync()'s guard
     return seq;
   }
 
@@ -782,5 +1016,5 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
     for (let l = 0; l < n_layers; l++) { sym(attn[l]); sym(ffn[l]); }
     return { attn, ffn };
   }
-  return { step, reset, sync, generate, argmax, captureHidden, collectInputHessians, dims: manifest, streaming: stream, gran: remote ? "remote (served disk)" : (stream === "opfs" ? "opfs (disk)" : (frameGran ? "frame" : (stream ? "layer" : "resident"))), frameBufBytes: streamBuf, destroy: () => { try { dev.destroy(); } catch {} }, get gpuBytes() { return gpuBytes; }, get pos() { return pos; }, get timing() { return timing; } };
+  return { step, reset, sync, generate, decode, argmax, captureHidden, collectInputHessians, dims: manifest, streaming: stream, gran: remote ? "remote (served disk)" : (stream === "opfs" ? "opfs (disk)" : (frameGran ? "frame" : (stream ? "layer" : "resident"))), frameBufBytes: streamBuf, destroy: () => { try { dev.destroy(); } catch {} }, get gpuBytes() { return gpuBytes; }, get pos() { return pos; }, get timing() { return timing; } };
 }

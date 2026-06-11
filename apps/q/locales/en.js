@@ -1,0 +1,146 @@
+// locales/en.js — the canonical English string set. Keys follow the com_ui_* / com_nav_*
+// namespace convention so future locale files are drop-in. All strings are our own.
+
+export default {
+  // shell / nav
+  com_nav_new_chat: "New chat",
+  com_nav_search: "Search conversations…",
+  com_nav_today: "Today",
+  com_nav_yesterday: "Yesterday",
+  com_nav_prev_7: "Previous 7 days",
+  com_nav_prev_30: "Previous 30 days",
+  com_nav_older: "Older",
+  com_nav_favorites: "Favorites",
+  com_nav_archived: "Archived",
+  com_nav_show_archived: "Show archived",
+  com_nav_settings: "Settings",
+  com_nav_no_convos: "No conversations yet — ask something.",
+  com_nav_no_results: "Nothing matches your search.",
+
+  // conversation options
+  com_ui_rename: "Rename",
+  com_ui_duplicate: "Duplicate",
+  com_ui_archive: "Archive",
+  com_ui_unarchive: "Unarchive",
+  com_ui_delete: "Delete",
+  com_ui_favorite: "Favorite",
+  com_ui_unfavorite: "Unfavorite",
+  com_ui_delete_confirm: "Delete this conversation?",
+  com_ui_cancel: "Cancel",
+  com_ui_save: "Save",
+  com_ui_close: "Close",
+  com_ui_copy: "Copy",
+  com_ui_copied: "Copied",
+  com_ui_share: "Share",
+  com_ui_export: "Export",
+  com_ui_import: "Import",
+
+  // chat
+  com_ui_landing_brow: "Infinite Intelligence",
+  com_ui_landing_title: "A mind that runs in your tab — and proves it",
+  com_ui_ask_anything: "Ask anything…",
+  com_ui_send: "Send",
+  com_ui_stop: "Stop",
+  com_ui_regenerate: "Regenerate",
+  com_ui_edit: "Edit",
+  com_ui_edit_submit: "Save & Submit",
+  com_ui_fork: "Fork from here",
+  com_ui_forked: "Forked — a new conversation shares this history by content (O(1), no copy).",
+  com_ui_feedback_up: "Good response",
+  com_ui_feedback_down: "Bad response",
+  com_ui_read_aloud: "Read aloud",
+  com_ui_speech_input: "Dictate",
+  com_ui_generating: "generating",
+  com_ui_memo_replay: "⚡ memo · O(1)",
+  com_ui_new_messages: "Jump to latest",
+
+  // model / receipts
+  com_ui_choose_model: "Choose a mind",
+  com_ui_tap_to_pick: "tap to pick",
+  com_ui_model_loading: "Loading model…",
+  com_ui_receipt_title: "Verifiable inference receipt",
+  com_ui_receipt_sub: "re-derives to its address (Law L5)",
+  com_ui_verify: "Verify",
+  com_ui_rederive: "Re-derive",
+  com_ui_copy_receipt: "Copy receipt",
+  com_ui_integrity_ok: "Integrity verified — byte-identical.",
+  com_ui_integrity_bad: "Refused — address mismatch.",
+  com_ui_rederived_ok: "Re-derived. Reproduced κ(output) byte for byte — proven, no server, no trust.",
+  com_ui_rederived_bad: "Did not reproduce.",
+  com_ui_integrity_refused: "Integrity refused — this conversation no longer re-derives to its address.",
+
+  // tools / MCP
+  com_panel_tools: "Tools",
+  com_mcp_servers: "MCP servers",
+  com_mcp_tools_live: "tools live",
+  com_mcp_add: "Add",
+  com_mcp_add_ph: "https://…/mcp endpoint",
+  com_mcp_note: "Connect any Model Context Protocol server. Tool calls run from this tab and every call seals a verifiable receipt.",
+  com_mcp_substrate: "Hologram substrate",
+  com_mcp_substrate_found: "{n} verified tools declared at /.well-known/mcp.json — NANDA · A2A · Skills doors included.",
+  com_mcp_substrate_none: "No substrate roster found at /.well-known/mcp.json.",
+  com_mcp_registry: "MCP registry (the universe)",
+  com_mcp_search_ph: "Search the official registry…",
+  com_mcp_connect: "Connect",
+  com_mcp_none: "No servers yet — add one below, or connect the substrate.",
+  com_tools_using: "Using {name}…",
+  com_tools_trail: "Work trail",
+  com_tools_calls: "{n} tool calls · each sealed as a PROV-O receipt",
+
+  // side panel
+  com_panel_params: "Parameters",
+  com_panel_model: "Model",
+  com_panel_activity: "Activity",
+  com_panel_temp: "Temperature",
+  com_panel_temp_note: "0 = greedy decode — deterministic, so every answer re-derives (Law L5).",
+  com_panel_max_tokens: "Max output tokens",
+  com_panel_rep_penalty: "Repetition penalty",
+  com_panel_prompt_prefix: "System prompt",
+  com_panel_prompt_prefix_ph: "Instructions prepended to the conversation…",
+  com_panel_save_preset: "Save as preset",
+  com_panel_presets: "Presets",
+  com_panel_default: "Default",
+  com_panel_tokps: "tokens/s",
+  com_panel_ttft: "first token",
+  com_panel_gpu: "GPU resident",
+  com_panel_receipts: "receipts this session",
+  com_panel_verified_model: "verified κ-object",
+
+  // settings
+  com_settings_general: "General",
+  com_settings_chat: "Chat",
+  com_settings_speech: "Speech",
+  com_settings_data: "Data",
+  com_settings_about: "About",
+  com_settings_theme: "Theme",
+  com_settings_theme_auto: "System",
+  com_settings_theme_dark: "Dark",
+  com_settings_theme_light: "Light",
+  com_settings_font_size: "Font size",
+  com_settings_accent: "Accent",
+  com_settings_enter_send: "Enter sends the message",
+  com_settings_show_receipts: "Show inference receipts",
+  com_settings_markdown: "Render markdown",
+  com_settings_tts_enable: "Enable read-aloud (browser voices)",
+  com_settings_tts_rate: "Speech rate",
+  com_settings_stt_note: "Dictation uses your browser's speech engine. Nothing leaves the device on Chromium-class engines with on-device recognition.",
+  com_settings_storage: "Local storage",
+  com_settings_export_all: "Export all conversations",
+  com_settings_import_file: "Import conversations (JSON)",
+  com_settings_clear: "Delete all local data",
+  com_settings_clear_confirm: "Delete ALL conversations, presets and settings stored in this browser? This cannot be undone.",
+  com_settings_about_text: "Holo Q is a substrate-native chat app: the model runs on your GPU from content-addressed κ-objects, conversations persist as a self-verifying Merkle-DAG, and every answer carries a re-derivable PROV-O receipt. No server. No account. Laws L1 · L3 · L5.",
+
+  // export
+  com_export_json: "JSON (full tree)",
+  com_export_md: "Markdown",
+  com_export_txt: "Plain text",
+};
+
+export function makeT(strings) {
+  return (key, vars) => {
+    let s = strings[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    return s;
+  };
+}

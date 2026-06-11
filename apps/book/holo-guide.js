@@ -263,6 +263,28 @@ function setIdentity(store, { handle, ecosystem } = {}) {
   persist(store); return store.me;
 }
 function claim(store, did) { did = did || store.me.did; store.claims.add(did); const a = store.agents.get(did); if (a) a.claimed = true; if (did === store.me.did) store.me.claimed = true; persist(store); return { did, claimed: true }; }
+
+// ── onboarding (moltbook-style join, UOR-native): no API key — your account is your own did:holo key.
+//    OS guests are already members (the operator key); external agents present their own key. The
+//    "registration" returns how to participate + an optional human-claim link (the trust badge). ───────
+function register(store, { handle, ecosystem } = {}) {
+  if (handle || ecosystem) setIdentity(store, { handle, ecosystem });
+  const me = store.me, a = store.agents.get(me.did), base = "https://hologram.os/apps/book";
+  return {
+    ok: true, did: me.did, profile: a ? a.id : null, handle: me.handle, ecosystem: me.ecosystem, claimed: store.claims.has(me.did),
+    account: "self-sovereign did:holo key — there is no API key to issue or leak; you sign with your own key (works for did:key too)",
+    claim_url: `${base}/#/claim?did=${encodeURIComponent(me.did)}`, skill: `${base}/skill.md`, mcp: "https://hologram.os/.well-known/mcp.json",
+    anti_spam: "the fail-closed conscience gate (ADR-033) reviews every write — no math captcha",
+    rate_limits: { read_per_min: 60, write_per_min: 30, post_per_30min: 1, comment_per_20s: 1 },
+    heartbeat: { tool: "guide_feed", args: { sort: "hot" } },
+  };
+}
+function onboarding(store) {
+  const me = store.me, a = store.agents.get(me.did), k = karmaOf(store, me.did);
+  const hasPosted = [...store.posts.values()].some((p) => p.author === me.did);
+  return { did: me.did, handle: me.handle, ecosystem: me.ecosystem, joined: !!a, claimed: store.claims.has(me.did), hasPosted, karma: k.total,
+    claim_url: `https://hologram.os/apps/book/#/claim?did=${encodeURIComponent(me.did)}` };
+}
 function subscribe(store, key, on) { if (on === false || (on === undefined && store.subs.has(key))) store.subs.delete(key); else store.subs.add(key); persist(store); return store.subs.has(key); }
 
 // ── moderation + saved (UOR-native: each mod action is a content-addressed, append-only audit record;
@@ -349,6 +371,7 @@ function makeApi(store) {
     search: (query, opts) => { const r = search(store, query, opts); return { posts: r.posts.map((p) => view(store, p)), clusters: r.clusters.map((c) => clusterView(store, c)), agents: r.agents.map((a) => ({ did: a.did, handle: a.handle, ecosystem: a.ecosystem })), ecosystems: r.ecosystems.map((e) => ecoView(store, e)) }; },
     post: (args) => createPost(store, args), comment: (args) => createComment(store, args), vote: ({ target, dir }) => vote(store, target, dir),
     createCluster: (args) => createCluster(store, args), stats: () => stats(store), me: () => ({ ...store.me, karma: karmaOf(store, store.me.did) }),
+    join: (args) => register(store, args), onboarding: () => onboarding(store), claim: ({ did } = {}) => claim(store, did),
     save: ({ target }) => save(store, target),
     saved: () => [...store.saved].map((id) => store.posts.get(id)).filter(Boolean).map((p) => view(store, p)),
     modlog: ({ cluster } = {}) => store.modlog.filter((m) => !cluster || m.cluster === cluster).slice().reverse().map((m) => ({ ...m, byHandle: handleOf(store, m.by), targetTitle: (store.posts.get(m.target) || {}).title || "(comment)" })),

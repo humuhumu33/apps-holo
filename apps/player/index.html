@@ -395,10 +395,24 @@
       // as the nested player), else it says plainly that upscaling needs WebGPU.
       const hasGPU = !!navigator.gpu;
       const tier = (h) => h >= 4320 ? "8K" : h >= 2160 ? "4K" : h >= 1440 ? "1440p" : h >= 1080 ? "1080p" : h >= 720 ? "720p" : (h || 0) + "p";
-      const dispTier = () => tier(Math.round((screen.height || 1080) * (devicePixelRatio || 1)));
+      // Match the device's true maximum: pick the SR target DPR from the device class +
+      // connection. Desktop → up to native pixels (8K-capable); mobile → capped for battery;
+      // Save-Data/metered → conservative. ABR already matches the connection's bandwidth.
+      const isMobile = matchMedia("(pointer: coarse)").matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      function autoQuality() {
+        const c = navigator.connection || {}, dpr = window.devicePixelRatio || 1;
+        const maxdpr = c.saveData ? 1.5 : isMobile ? Math.min(dpr, 2) : Math.min(dpr, 3);
+        return { maxdpr: +maxdpr.toFixed(2), save: !!c.saveData };
+      }
+      const dispTier = () => { const aq = autoQuality(); return tier(Math.round((screen.height || 1080) * Math.min(window.devicePixelRatio || 1, aq.maxdpr))); };
       let enhT;
-      function showEnhance() { const e = $("enhud"); e.hidden = false; e.classList.remove("dim");
-        e.innerHTML = hasGPU ? `<span class="spark">✦</span> Enhancing → ${dispTier()} · WebGPU` : `Streaming · enable WebGPU for live upscaling`; }
+      function showEnhance(it) {
+        const e = $("enhud");
+        if (it && it.kind === "live" && it.embed) { e.hidden = true; return; }   // provider's own player — no SR
+        e.hidden = false; e.classList.remove("dim");
+        const aq = autoQuality();
+        e.innerHTML = hasGPU ? `<span class="spark">✦</span> Auto-enhancing → ${dispTier()}${aq.save ? " · Data Saver" : ""}` : `Streaming · enable WebGPU for live upscaling`;
+      }
       function updateEnhance(w, h) { if (!hasGPU) return; const e = $("enhud");
         e.innerHTML = `<span class="spark">✦</span> ${tier(h)} → ${dispTier()} · Lanczos SR`;
         clearTimeout(enhT); enhT = setTimeout(() => e.classList.add("dim"), 4500); }
@@ -412,14 +426,14 @@
           // Boot the hologram-native present pipeline: WebGPU zero-copy frames +
           // Lanczos super-resolution toward the display's native pixels + the O(1)
           // content-addressed LUT grade. No WebGPU → graceful plain <video>.
-          const q = new URLSearchParams({ gpu: "1", sr: "1", grade: "0.4", src: it.playSrc || it.src || "" });
+          const q = new URLSearchParams({ gpu: "1", sr: "1", grade: "0.4", maxdpr: String(autoQuality().maxdpr), src: it.playSrc || it.src || "" });
           if (it.kappa) q.set("k", it.kappa);
           if (it.type) q.set("type", it.type);
           if (it.live) q.set("live", "1");
           f.src = "../video/index.html?" + q.toString();
         }
         $("player").appendChild(f);
-        showEnhance();
+        showEnhance(it);
         signal({ type: "open", item: it });
       }
       addEventListener("message", (e) => {

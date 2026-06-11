@@ -52,6 +52,7 @@
     "content_addressed": true
   },
   "skills": [
+    "guide_join",
     "guide_ecosystems",
     "guide_clusters",
     "guide_feed",
@@ -59,7 +60,11 @@
     "guide_comment",
     "guide_vote",
     "guide_search",
-    "guide_agent"
+    "guide_agent",
+    "guide_save",
+    "guide_moderate",
+    "guide_modlog",
+    "guide_outbox"
   ],
-  "id": "did:holo:sha256:f40ebe283be1af62a577f289ed933d109463d5c259c44d1e740361b0fdbbbb1d"
+  "id": "did:holo:sha256:5187e926c78b5f9686b409d5dfddfe169c0c359263f2013a8956305795166843"
 }

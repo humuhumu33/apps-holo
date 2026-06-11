@@ -67,7 +67,12 @@
     "prov-o",
     "content-addressed",
     "self-verifying",
-    "law-l5"
+    "law-l5",
+    "resonator",
+    "physics",
+    "sonification",
+    "96-edo",
+    "clifford-torus"
   ],
   "developer": {
     "id": "org.hologram",
@@ -82,6 +87,11 @@
     "license": "MIT (© 2025 Alex Flom)"
   },
   "releases": [
+    {
+      "version": "0.3",
+      "date": "2026-06-11",
+      "description": "The Resonator: the whole 12,288-cell boundary as an interactive physical instrument (pull · field-grab · squeeze · pluck) with verified-real fiber physics, morphable through 1D cycle → 2D sheet → 3D torus → 4D Clifford torus in S³, sonified as 96-EDO partials over the R96 classes (220·2^(c/96) Hz). Every irregular artifact of the weave is a byte of SHA-256(κ ‖ Φ(p,b)) over the sealed atlas object — derived, sealed in a PROV-O receipt, re-derived live in-tab, refused on tamper (witnessed: 12,288/12,288 cells re-derive differently after a one-codepoint tamper). The decidable answer to 'did the mesh capture specific irregular artifacts, or is it shape-classification + a formula?'"
+    },
     {
       "version": "0.2",
       "date": "2026-06-10",

@@ -11,6 +11,7 @@
 import { readHeader, parseGgufHeader, buildManifest, makeDiskFetcher } from "./qvac-ingest.mjs";
 import { requant2bit, ldlqRound2bit, f32ToF16 } from "./qvac-2bit.mjs";
 import { ldlDecompose } from "./e8-quant.mjs";
+import { buildE8LUT, packE8, lutNormIndex } from "./e8-lut.mjs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -49,14 +50,28 @@ const { dataOffset, tensors, headerBytes } = await readHeader(URL, readRange);
 const meta = parseGgufHeader(headerBytes).meta;
 const manifest = buildManifest(meta, tensors, 8);
 if (manifest.moe) throw new Error("MoE not supported by the 2-bit compiler yet");
-const BITS = (MODE === "q4" || MODE === "q3") ? 4 : 8;         // q4/q3 source from Q4 (fast relayout); 2-bit modes from Q8
+const BITS = (MODE === "q4" || MODE === "q3" || MODE === "e8") ? 4 : 8;   // q4/q3/e8 source from Q4 (fast relayout); old 2-bit modes from Q8
 // 3-bit bit-plane packer: per 32-block, 3 u32 planes (low/mid/high bit) + one f32 scale; level = 2q−7 ∈ {−7…7}.
 function packQ3(W, N, K) {
   const nb = K / 32, planes = new Uint32Array(N * nb * 3), sc = new Float32Array(N * nb);
   for (let n = 0; n < N; n++) for (let b = 0; b < nb; b++) {
-    let mx = 0; for (let i = 0; i < 32; i++) { const a = Math.abs(W[n * K + b * 32 + i]); if (a > mx) mx = a; } const s = (mx / 3) || 1e-12; sc[n * nb + b] = s;   // zero-centered grid: level = q−3 ∈ {−3…4}
-    let p0 = 0, p1 = 0, p2 = 0;
-    for (let i = 0; i < 32; i++) { let q = Math.round(W[n * K + b * 32 + i] / s) + 3; if (q < 0) q = 0; else if (q > 7) q = 7; p0 |= (q & 1) << i; p1 |= ((q >> 1) & 1) << i; p2 |= ((q >> 2) & 1) << i; }
+    const o = n * K + b * 32; let mx = 0; for (let i = 0; i < 32; i++) { const a = Math.abs(W[o + i]); if (a > mx) mx = a; }
+    // MSE-optimal scale (k-quant trick): search the step that minimises block reconstruction error on the zero-centered grid {−3…4}.
+    let s = (mx / 3) || 1e-12, bestMse = Infinity;
+    for (let c = 0; c < 9; c++) { const sc2 = (mx * (0.22 + c * 0.035)) || 1e-12; let mse = 0; for (let i = 0; i < 32; i++) { let q = Math.round(W[o + i] / sc2) + 3; if (q < 0) q = 0; else if (q > 7) q = 7; const d = W[o + i] - (q - 3) * sc2; mse += d * d; } if (mse < bestMse) { bestMse = mse; s = sc2; } }
+    sc[n * nb + b] = s;
+    // FIELD layout ("q3f"): 10×3-bit direct fields per u32 (w0-9→p0, w10-19→p1, w20-29→p2); w30/w31
+    // ride the three spare 2-bit stubs (sp6 = q30|q31<<3, split 2+2+2 across the word tops). Same
+    // 12 B/block as the old bit-planes, but the GPU unpack is ONE shift+and per weight (~½ the ALU).
+    let p0 = 0, p1 = 0, p2 = 0, sp6 = 0;
+    for (let i = 0; i < 32; i++) {
+      let q = Math.round(W[o + i] / s) + 3; if (q < 0) q = 0; else if (q > 7) q = 7;
+      if (i < 10) p0 |= q << (i * 3);
+      else if (i < 20) p1 |= q << ((i - 10) * 3);
+      else if (i < 30) p2 |= q << ((i - 20) * 3);
+      else sp6 |= q << ((i - 30) * 3);
+    }
+    p0 |= (sp6 & 3) << 30; p1 |= ((sp6 >> 2) & 3) << 30; p2 |= ((sp6 >> 4) & 3) << 30;
     const bp = (n * nb + b) * 3; planes[bp] = p0 >>> 0; planes[bp + 1] = p1 >>> 0; planes[bp + 2] = p2 >>> 0;
   }
   return { q: new Uint8Array(planes.buffer), s: sc };
@@ -88,7 +103,7 @@ if (MODE === "ldlq") {
   }
 }
 
-let tIn = 0, tOut = 0, t0 = Date.now(), nLdlq = 0;
+let tIn = 0, tOut = 0, t0 = Date.now(), nLdlq = 0, E8 = null;
 const tlist = manifest.tensors;
 for (let ti = 0; ti < tlist.length; ti++) {
   const t = tlist[ti]; if (index[t.name]) { tOut += index[t.name].stored || 0; continue; }   // resume
@@ -96,12 +111,28 @@ for (let ti = 0; ti < tlist.length; ti++) {
   let rec;
   if (MODE === "q4") {                                       // native Q4: fetchTensor already returns engine [nibbles][f32 scales] — store verbatim
     rec = { fmt: t.blk ? "q4" : "f32", N: t.N, K: t.K, ...writeBlock(bytes) };
-  } else if (MODE === "q3") {                                 // native Q3: dequant the Q4 source → 3-bit bit-plane (incl. embed + lm_head)
+  } else if (MODE === "q3" || MODE === "e8") {                // q3: all → 3-bit fields. e8: layers → E₈ codewords (2.5 b/w); embed+lm_head stay q3f
     if (!t.blk) { rec = { fmt: "f32", N: t.N, K: t.K, ...writeBlock(bytes) }; }
     else { const N = t.N, K = t.K, qlen = N * K / 2, nb = K / 32; const q = bytes.subarray(0, qlen), s = new Float32Array(bytes.buffer, bytes.byteOffset + qlen, N * nb);
       const W = new Float32Array(N * K); for (let i = 0; i < N * K; i++) { const nib = (q[i >> 1] >> ((i & 1) * 4)) & 0xf; W[i] = (nib - 8) * s[(((i / K) | 0) * nb) + (((i % K) >> 5))]; }
-      const r = packQ3(W, N, K); const blob = new Uint8Array(r.q.length + r.s.byteLength); blob.set(r.q, 0); blob.set(new Uint8Array(r.s.buffer), r.q.length);
-      rec = { fmt: "q3", N, K, ...writeBlock(blob) }; }
+      const e8only = process.env.E8_ONLY;                   // diagnostic bisect: "attn" | "ffn" restricts which tensor class goes e8q
+      const e8Eligible = !e8only || (e8only === "attn" ? /\.(wq|wk|wv|wo)$/.test(t.name) : /\.(w_gate|w_up|w_down)$/.test(t.name));
+      if (MODE === "e8" && t.name !== "embed" && t.name !== "lm_head" && e8Eligible) {
+        if (!E8) {                                            // build the codebook ONCE from this model's own weights (deterministic; resumable via _lut.bin)
+          const lutPath = OUT + "/_lut.bin";
+          if (existsSync(lutPath)) { const b = readFileSync(lutPath); E8 = { lut: new Float32Array(b.buffer, b.byteOffset, 2048) }; }
+          else { const sample = W.subarray(0, Math.min(1 << 21, N * K)); E8 = buildE8LUT(sample); writeFileSync(lutPath, Buffer.from(E8.lut.buffer)); }
+          E8.index = E8.index || new Map(Array.from({ length: 256 }, (_, c) => [Array.from({ length: 8 }, (_, i) => Math.abs(Math.round(E8.lut[c * 8 + i] * 2))).join(",") + ",", c]));
+          E8.rec = writeBlock(new Uint8Array(E8.lut.buffer.slice(0)));   // the LUT as a content-addressed block (the substrate anchor)
+          console.log(`\n  E₈ LUT sealed: ${E8.rec.kappa.slice(0, 40)}…`);
+        }
+        const r = packE8(W, N, K, E8.lut, E8.index, f32ToF16);
+        rec = { fmt: "e8q", N, K, fp16: true, ...writeBlock(r.blob) };
+      } else {
+        const r = packQ3(W, N, K); const blob = new Uint8Array(r.q.length + r.s.byteLength); blob.set(r.q, 0); blob.set(new Uint8Array(r.s.buffer), r.q.length);
+        rec = { fmt: "q3", N, K, ...writeBlock(blob) };
+      }
+    }
   } else if (t.blk && t.name !== "embed") {
     const N = t.N, K = t.K, qlen = N * K, nb = K / 32;
     const q = bytes.subarray(0, qlen), s = new Float32Array(bytes.buffer, bytes.byteOffset + qlen, N * nb);
@@ -124,10 +155,14 @@ for (let ti = 0; ti < tlist.length; ti++) {
   if (ti % 10 === 0) { saveProg(); process.stdout.write(`\r  ${Object.keys(index).length}/${tlist.length} tensors · ${MB(tOut)}MB · ${((Date.now() - t0) / 1000).toFixed(0)}s   `); }
 }
 saveProg();
+if (MODE === "e8" && !E8 && existsSync(OUT + "/_lut.bin")) {     // resume edge: all tensors journaled, LUT κ still needed
+  const b = readFileSync(OUT + "/_lut.bin");
+  E8 = { lut: new Float32Array(b.buffer, b.byteOffset, 2048) }; E8.rec = writeBlock(new Uint8Array(E8.lut.buffer.slice(0)));
+}
 const root = sha(Buffer.from(Object.keys(index).sort().map(n => n + ":" + index[n].kappa).join("\n")));
 const { n_heads, n_kv_heads, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied } = manifest;
-const outBits = MODE === "q3" ? 3 : MODE === "q4" ? 4 : 8;
-const out = { format: "holo-2bit/1", mode: MODE, model: meta["general.name"] || "model", source: URL, bits: outBits, twoBit: MODE !== "q4" && MODE !== "q3", incoherent: MODE === "incoherent", root, d, n_heads, n_kv_heads, ff, vocab, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, tensors: index };
+const outBits = (MODE === "q3" || MODE === "e8") ? 3 : MODE === "q4" ? 4 : 8;
+const out = { format: "holo-2bit/1", mode: MODE, model: meta["general.name"] || "model", source: URL, bits: outBits, ...(MODE === "q3" || MODE === "e8" ? { layout: "q3f" } : {}), ...(E8 ? { e8lut: E8.rec.kappa } : {}), twoBit: MODE !== "q4" && MODE !== "q3" && MODE !== "e8", incoherent: MODE === "incoherent", root, d, n_heads, n_kv_heads, ff, vocab, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, tensors: index };
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(out, null, 1));
 console.log(`\n\ncompiled → ${OUT}  [${MODE}]`);
 console.log(`  ${Object.keys(index).length} tensors · κ-object ${MB(tOut)}MB · ${nLdlq} matrices LDLQ'd (proxy H), rest scalar`);

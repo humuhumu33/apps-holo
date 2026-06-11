@@ -28,7 +28,8 @@
   "shared": [
     "holo-theme.js",
     "holo-mobile.css",
-    "holo-conscience.js"
+    "holo-conscience.js",
+    "holo-store.js"
   ],
   "engines": [
     "qvac-gpu",
