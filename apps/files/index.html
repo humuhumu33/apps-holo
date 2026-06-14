@@ -663,6 +663,8 @@ addEventListener("keydown",(e)=>{
   else if((e.key==="ArrowDown"||e.key==="ArrowUp") && items.length){ e.preventDefault(); const i=Math.max(0,Math.min(items.length-1,(sel?items.indexOf(sel):-1)+(e.key==="ArrowDown"?1:-1))); select(items[i]); $(`#list [data-i="${i}"]`)?.scrollIntoView({block:"nearest"}); }
   else if(mod(e) && e.key.toLowerCase()==="f"){ e.preventDefault(); $("#q").focus(); }
   else if(mod(e) && e.key.toLowerCase()==="r"){ e.preventDefault(); listCache.clear(); render(); }
+  else if(mod(e) && e.key.toLowerCase()==="z" && cur()&&cur().source==="desktop"){ e.preventDefault(); e.shiftKey?HoloFiles.deskRedo():HoloFiles.deskUndo(); }
+  else if(mod(e) && e.key.toLowerCase()==="y" && cur()&&cur().source==="desktop"){ e.preventDefault(); HoloFiles.deskRedo(); }
   else if(mod(e) && e.key.toLowerCase()==="a" && !isHome()){ e.preventDefault(); if(items.length){ selSet=new Set(items.map(n=>n.id)); sel=items[items.length-1]; anchorIdx=items.length-1; markSelection(); document.body.classList.remove("nodet"); $("#details").classList.add("on"); renderDetails(sel); setStatus(); } }
   else if(e.ctrlKey && e.key==="Tab"){ e.preventDefault(); loadTab((activeTab + (e.shiftKey?tabs.length-1:1)) % tabs.length); }
 });
