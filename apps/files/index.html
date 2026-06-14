@@ -587,6 +587,16 @@ $("#newfolder").onclick = async ()=>{ const n=cur(); const name = prompt("New fo
 async function renameSel(){ const n=sel; if(!n) return;
   if(n.source==="desktop"){ const name=prompt("Rename",n.name); if(!name||name===n.name) return; HoloFiles.deskRename(n,name); return; }
   if(n.source!=="opfs") return; const name=prompt("Rename",n.name); if(!name||name===n.name) return; const parent=cur(); try{ await HoloFiles.rename(parent.path, n.name, name); listCache.delete(parent.id); sel=null; selSet.clear(); anchorIdx=-1; render(); }catch(e){ toast("Rename failed: "+(e.message||e)); } }
+/* ── clipboard: Cut / Copy / Paste (Home via OPFS · Desktop via the κ bridge) ── */
+let clip=null;
+const clipNodes=()=> selSet.size>1?selectedNodes():(sel?[sel]:[]);
+function copySel(){ const ns=clipNodes(); if(!ns.length) return; clip={mode:"copy",nodes:ns,source:cur().source}; toast(`Copied ${ns.length} item${ns.length===1?"":"s"}`); }
+function cutSel(){ const ns=clipNodes(); if(!ns.length) return; clip={mode:"cut",nodes:ns,source:cur().source}; markSelection(); toast(`Cut ${ns.length} item${ns.length===1?"":"s"} · paste to move`); }
+async function uniqueName(name){ const have=new Set((await childrenOf(cur())).map(k=>k.name)); if(!have.has(name)) return name; const d=name.lastIndexOf("."); const b=d>0?name.slice(0,d):name, x=d>0?name.slice(d):""; let i=1,c; do{ c=`${b} (copy${i>1?" "+i:""})${x}`; i++; }while(have.has(c)); return c; }
+async function pasteHere(){ if(!clip||!clip.nodes.length) return; const dest=cur();
+  if(clip.source==="opfs" && dest.source==="opfs"){ let ok=0; for(const n of clip.nodes){ try{ if(clip.mode==="copy"){ await HoloFiles.copyHome(n.path, dest.path, await uniqueName(n.name)); } else { await HoloFiles.moveHome(n.path, dest.path); } ok++; }catch{} } listCache.clear(); if(clip.mode==="cut") clip=null; sel=null; selSet.clear(); render(); toast(`Pasted ${ok} item${ok===1?"":"s"}`); return; }
+  if(clip.source==="desktop" && dest.source==="desktop"){ for(const n of clip.nodes){ clip.mode==="copy"?HoloFiles.deskCopy(n,dest):HoloFiles.deskMove(n,dest); } if(clip.mode==="cut") clip=null; toast("Pasted"); return; }
+  toast("Paste across Home/Desktop isn't supported yet"); }
 async function deleteSel(){ const all=(selSet.size>1?selectedNodes():(sel?[sel]:[]));
   const desk=all.filter(n=>n.source==="desktop"); if(desk.length){ if(!confirm(`Delete ${desk.length===1?desk[0].name:desk.length+" items"} from the desktop?`)) return; desk.forEach(n=>HoloFiles.deskRemove(n)); sel=null; selSet.clear(); toast(`Deleted ${desk.length} item${desk.length===1?"":"s"}`); return; }
   const tr=all.filter(n=>n.source==="trash"); if(tr.length){ if(!confirm(`Permanently delete ${tr.length===1?tr[0].name:tr.length+" items"}? This cannot be undone.`)) return; for(const n of tr){ try{ await HoloFiles.removeTrash(n); }catch{} } listCache.clear(); sel=null; selSet.clear(); render(); toast(`Permanently deleted ${tr.length} item${tr.length===1?"":"s"}`); return; }
@@ -672,6 +682,9 @@ addEventListener("keydown",(e)=>{
   else if(mod(e) && e.key.toLowerCase()==="z" && cur()&&cur().source==="desktop"){ e.preventDefault(); e.shiftKey?HoloFiles.deskRedo():HoloFiles.deskUndo(); }
   else if(mod(e) && e.key.toLowerCase()==="y" && cur()&&cur().source==="desktop"){ e.preventDefault(); HoloFiles.deskRedo(); }
   else if(mod(e) && e.key.toLowerCase()==="a" && !isHome()){ e.preventDefault(); if(items.length){ selSet=new Set(items.map(n=>n.id)); sel=items[items.length-1]; anchorIdx=items.length-1; markSelection(); document.body.classList.remove("nodet"); $("#details").classList.add("on"); renderDetails(sel); setStatus(); } }
+  else if(mod(e) && e.key.toLowerCase()==="c" && !isHome()){ e.preventDefault(); copySel(); }
+  else if(mod(e) && e.key.toLowerCase()==="x" && !isHome()){ e.preventDefault(); cutSel(); }
+  else if(mod(e) && e.key.toLowerCase()==="v" && !isHome()){ e.preventDefault(); pasteHere(); }
   else if(e.ctrlKey && e.key==="Tab"){ e.preventDefault(); loadTab((activeTab + (e.shiftKey?tabs.length-1:1)) % tabs.length); }
 });
 
