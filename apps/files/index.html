@@ -465,10 +465,12 @@ function wireRows(){
         }catch{}
       });
       el.addEventListener("dragend",()=>{ el.classList.remove("dragging"); dragSrc=null; dragFromPane=null; $$(".dropok").forEach(x=>x.classList.remove("dropok")); });
-      if(n.source==="opfs" && n.kind==="dir"){
+      if((n.source==="opfs" || n.source==="desktop") && n.kind==="dir"){
         el.addEventListener("dragover",(e)=>{ if(dragSrc){ e.preventDefault(); e.stopPropagation(); el.classList.add("dropok"); } });
         el.addEventListener("dragleave",()=> el.classList.remove("dropok"));
-        el.addEventListener("drop", async (e)=>{ if(!dragSrc) return; e.preventDefault(); e.stopPropagation(); el.classList.remove("dropok"); const srcs=dragSrc; dragSrc=null; await dropAcross(n.path, srcs); });
+        el.addEventListener("drop", async (e)=>{ if(!dragSrc) return; e.preventDefault(); e.stopPropagation(); el.classList.remove("dropok"); const srcs=dragSrc; dragSrc=null;
+          if(n.source==="desktop"){ srcs.filter(s=>s.source==="desktop").forEach(s=> HoloFiles.deskMove(s, n)); return; }   // desktop move → the shell applies (unification)
+          await dropAcross(n.path, srcs); });
       }
     }
   });
