@@ -178,6 +178,7 @@
     </div>
     <div id="crumbs"></div>
     <button class="ico" id="newfolder" title="New folder" style="display:none">{i:newfolder}</button>
+    <button class="ico" id="emptybin" title="Empty Recycle Bin" style="display:none">🗑</button>
     <div id="search"><span>{i:search}</span><input id="q" placeholder="Search" autocomplete="off" spellcheck="false"/></div>
     <div class="views" id="views">
       <button class="vbtn" data-v="details" title="Details">{i:vdetails}</button>
@@ -354,6 +355,7 @@ function markSide(){ const cur = trail[0]; $$("#side .sitem").forEach(el=> el.cl
 /* ── navigation ─────────────────────────────────────────────────────────────────────── */
 function openLocation(loc, push=true){ if(push) pushHist(); trail = [loc]; sel=null; selSet.clear(); anchorIdx=-1; render(); }
 async function drillInto(n, push=true){
+  if(n.source==="trash"){ await HoloFiles.restoreTrash(n); listCache.clear(); render(); toast("Restored "+n.name); return; }   // opening a bin item restores it
   if(n.kind==="file"){ select(n); return; }
   if(push) pushHist();
   trail = [...trail, n]; sel=null; selSet.clear(); anchorIdx=-1; render();
@@ -376,7 +378,8 @@ async function render(){
   const list = $("#list");
   if(isHome()){ renderHome(); $("#newfolder").style.display="none"; setStatus(); return; }
   const node = cur();
-  $("#newfolder").style.display = (node.source==="opfs") ? "" : "none";
+  $("#newfolder").style.display = (node.source==="opfs"||node.source==="desktop") ? "" : "none";
+  $("#emptybin").style.display = (node.source==="trash") ? "" : "none";
   list.innerHTML = `<div class="empty">Loading…</div>`;
   let kids; try{ kids = await childrenOf(node); }catch(e){ list.innerHTML = `<div class="empty">Couldn't read this location.<div style="color:var(--faint);font:var(--holo-text-sm, 1rem) var(--mono)">${(e.message||e)}</div></div>`; return; }
   items = sortItems(applyFilter(kids));
@@ -570,12 +573,14 @@ async function renderHome(){
 
 /* ── file open → launch holospaces via the shell; preview others ────────────────────── */
 function openFile(n){
+  if(n.source==="trash"){ HoloFiles.restoreTrash(n).then(()=>{ listCache.clear(); render(); toast("Restored "+n.name); }); return; }
   if(n.kind==="app" || n._appId){ launchHolospace(n._appId || n.role); return; }
   select(n); toast("Selected · use Verify to re-derive its κ");
 }
 function launchHolospace(id){ if(!id) return; try{ parent.postMessage({ type:"holo-open", id }, "*"); }catch{} toast("Opening "+id+" …"); }
 
 /* ── new folder / rename / delete (Home + Desktop) — Desktop ops bridge to the shell (unification) ── */
+$("#emptybin").onclick = async ()=>{ if(!confirm("Empty the Recycle Bin? This permanently deletes all items.")) return; await HoloFiles.emptyTrash(); listCache.clear(); render(); toast("Recycle Bin emptied"); };
 $("#newfolder").onclick = async ()=>{ const n=cur(); const name = prompt("New folder name","untitled folder"); if(!name) return;
   if(n.source==="desktop"){ HoloFiles.deskMkdir(n, name); toast("Created "+name); return; }
   if(n.source!=="opfs") return; try{ await HoloFiles.mkdir(n.path, name); listCache.delete(n.id); render(); toast("Created "+name); }catch(e){ toast("Couldn't create: "+(e.message||e)); } };
@@ -584,7 +589,8 @@ async function renameSel(){ const n=sel; if(!n) return;
   if(n.source!=="opfs") return; const name=prompt("Rename",n.name); if(!name||name===n.name) return; const parent=cur(); try{ await HoloFiles.rename(parent.path, n.name, name); listCache.delete(parent.id); sel=null; selSet.clear(); anchorIdx=-1; render(); }catch(e){ toast("Rename failed: "+(e.message||e)); } }
 async function deleteSel(){ const all=(selSet.size>1?selectedNodes():(sel?[sel]:[]));
   const desk=all.filter(n=>n.source==="desktop"); if(desk.length){ if(!confirm(`Delete ${desk.length===1?desk[0].name:desk.length+" items"} from the desktop?`)) return; desk.forEach(n=>HoloFiles.deskRemove(n)); sel=null; selSet.clear(); toast(`Deleted ${desk.length} item${desk.length===1?"":"s"}`); return; }
-  const sn=all.filter(n=>n.source==="opfs"); if(!sn.length) return; if(!confirm(`Delete ${sn.length===1?sn[0].name:sn.length+" items"}? This cannot be undone.`)) return; const parent=cur(); let ok=0; for(const n of sn){ try{ await HoloFiles.remove(parent.path, n.name); ok++; }catch{} } listCache.delete(parent.id); sel=null; selSet.clear(); render(); toast(`Deleted ${ok} item${ok===1?"":"s"}`); }
+  const tr=all.filter(n=>n.source==="trash"); if(tr.length){ if(!confirm(`Permanently delete ${tr.length===1?tr[0].name:tr.length+" items"}? This cannot be undone.`)) return; for(const n of tr){ try{ await HoloFiles.removeTrash(n); }catch{} } listCache.clear(); sel=null; selSet.clear(); render(); toast(`Permanently deleted ${tr.length} item${tr.length===1?"":"s"}`); return; }
+  const sn=all.filter(n=>n.source==="opfs"); if(!sn.length) return; let ok=0; for(const n of sn){ try{ await HoloFiles.recycle(n); ok++; }catch{} } listCache.clear(); sel=null; selSet.clear(); render(); toast(`Moved ${ok} item${ok===1?"":"s"} to Recycle Bin · ⌘Z or Recycle Bin to restore`); }
 
 /* ── context menu ───────────────────────────────────────────────────────────────────── */
 function openCtx(e,n,pane='a'){
