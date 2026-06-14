@@ -547,7 +547,7 @@ async function renderHome(){
   let count="";
   list.innerHTML = `<div id="homepg">
     <div class="hhead"><img src="icon.svg" alt=""><h1>Holo Files</h1></div>
-    <div class="hsub">One window onto Hologram OS — every object self-verifying by its content address (κ), your Home fully private and writable.</div>
+    <div class="hsub">Every object self-verifying by its content address (κ). Your Home, private and writable.</div>
     <div class="qsec">Quick access</div>
     <div class="qgrid" id="qgrid">${LOCS.map((l,i)=>`
       <div class="qcard" data-loc="${i}">
@@ -563,6 +563,7 @@ async function renderHome(){
   try{ const cat = await HoloFiles.list(LOCS[2]); const x = $('#qgrid .qx[data-c="holospaces"]'); if(x) x.textContent = cat.length+" apps"; }catch{}
   // private storage usage (W3C StorageManager) — Home + Cloud live in this OPFS namespace
   try{ const f = await HoloFiles.freeSpace(); if(f && f.quota){ const pct=Math.min(100,Math.round(f.usage/f.quota*100)); const bar=$("#freewrap .freebar > i"); if(bar) bar.style.width=(pct||0.5)+"%"; const lbl=$("#freewrap .freelbl"); if(lbl) lbl.textContent=`${fmtBytes(f.usage)} used of ${fmtBytes(f.quota)} private storage · ${fmtBytes(f.quota-f.usage)} free`; } else { const lbl=$("#freewrap .freelbl"); if(lbl) lbl.textContent="Private OPFS storage"; } }catch{}
+  try{ window.HoloFacade && window.HoloFacade.cards(); }catch{}   // render the quick-access tiles as the canonical Tile shell object (κ)
 }
 
 /* ── file open → launch holospaces via the shell; preview others ────────────────────── */
@@ -572,10 +573,16 @@ function openFile(n){
 }
 function launchHolospace(id){ if(!id) return; try{ parent.postMessage({ type:"holo-open", id }, "*"); }catch{} toast("Opening "+id+" …"); }
 
-/* ── new folder / rename / delete (Home only) ───────────────────────────────────────── */
-$("#newfolder").onclick = async ()=>{ const n=cur(); if(n.source!=="opfs") return; const name = prompt("New folder name","untitled folder"); if(!name) return; try{ await HoloFiles.mkdir(n.path, name); listCache.delete(n.id); render(); toast("Created "+name); }catch(e){ toast("Couldn't create: "+(e.message||e)); } };
-async function renameSel(){ const n=sel; if(!n||n.source!=="opfs") return; const name=prompt("Rename",n.name); if(!name||name===n.name) return; const parent=cur(); try{ await HoloFiles.rename(parent.path, n.name, name); listCache.delete(parent.id); sel=null; selSet.clear(); anchorIdx=-1; render(); }catch(e){ toast("Rename failed: "+(e.message||e)); } }
-async function deleteSel(){ const sn=(selSet.size>1?selectedNodes():(sel?[sel]:[])).filter(n=>n.source==="opfs"); if(!sn.length) return; if(!confirm(`Delete ${sn.length===1?sn[0].name:sn.length+" items"}? This cannot be undone.`)) return; const parent=cur(); let ok=0; for(const n of sn){ try{ await HoloFiles.remove(parent.path, n.name); ok++; }catch{} } listCache.delete(parent.id); sel=null; selSet.clear(); render(); toast(`Deleted ${ok} item${ok===1?"":"s"}`); }
+/* ── new folder / rename / delete (Home + Desktop) — Desktop ops bridge to the shell (unification) ── */
+$("#newfolder").onclick = async ()=>{ const n=cur(); const name = prompt("New folder name","untitled folder"); if(!name) return;
+  if(n.source==="desktop"){ HoloFiles.deskMkdir(n, name); toast("Created "+name); return; }
+  if(n.source!=="opfs") return; try{ await HoloFiles.mkdir(n.path, name); listCache.delete(n.id); render(); toast("Created "+name); }catch(e){ toast("Couldn't create: "+(e.message||e)); } };
+async function renameSel(){ const n=sel; if(!n) return;
+  if(n.source==="desktop"){ const name=prompt("Rename",n.name); if(!name||name===n.name) return; HoloFiles.deskRename(n,name); return; }
+  if(n.source!=="opfs") return; const name=prompt("Rename",n.name); if(!name||name===n.name) return; const parent=cur(); try{ await HoloFiles.rename(parent.path, n.name, name); listCache.delete(parent.id); sel=null; selSet.clear(); anchorIdx=-1; render(); }catch(e){ toast("Rename failed: "+(e.message||e)); } }
+async function deleteSel(){ const all=(selSet.size>1?selectedNodes():(sel?[sel]:[]));
+  const desk=all.filter(n=>n.source==="desktop"); if(desk.length){ if(!confirm(`Delete ${desk.length===1?desk[0].name:desk.length+" items"} from the desktop?`)) return; desk.forEach(n=>HoloFiles.deskRemove(n)); sel=null; selSet.clear(); toast(`Deleted ${desk.length} item${desk.length===1?"":"s"}`); return; }
+  const sn=all.filter(n=>n.source==="opfs"); if(!sn.length) return; if(!confirm(`Delete ${sn.length===1?sn[0].name:sn.length+" items"}? This cannot be undone.`)) return; const parent=cur(); let ok=0; for(const n of sn){ try{ await HoloFiles.remove(parent.path, n.name); ok++; }catch{} } listCache.delete(parent.id); sel=null; selSet.clear(); render(); toast(`Deleted ${ok} item${ok===1?"":"s"}`); }
 
 /* ── context menu ───────────────────────────────────────────────────────────────────── */
 function openCtx(e,n,pane='a'){
@@ -606,11 +613,19 @@ addEventListener("click",closeCtx); addEventListener("scroll",closeCtx,true);
 
 /* ── status + helpers ───────────────────────────────────────────────────────────────── */
 function setStatus(){
-  if(isHome()){ $("#st-count").textContent=""; $("#st-sel").textContent=""; return; }
-  const dirs=items.filter(n=>n.kind==="dir"||n.kind==="app").length, files=items.length-dirs;
-  $("#st-count").innerHTML = `<b>${items.length}</b> items · ${dirs} folders · ${files} files`;
-  if(selSet.size>1){ const sn=selectedNodes(); const tot=sn.reduce((a,n)=>a+(n.bytes||0),0); $("#st-sel").innerHTML = `<b>${selSet.size}</b> selected${tot?` · ${fmtBytes(tot)}`:""}`; }
-  else $("#st-sel").innerHTML = sel ? `selected <b>${esc(sel.name)}</b>${sel.did?` · <span class="k">${kshort(sel.did)}</span>`:""}` : "";
+  // The status bar is the canonical StatusBar shell object (κ-rendered, see the facade block below).
+  // We compute structured data and feed it; the native spans stay updated as a pre-HoloRender fallback.
+  let data;
+  const stc=$("#st-count"), sts=$("#st-sel");   // null-guarded: gone once the StatusBar κ-object owns #status
+  if(isHome()){ if(stc) stc.textContent=""; if(sts) sts.textContent=""; data={home:true}; }
+  else {
+    const dirs=items.filter(n=>n.kind==="dir"||n.kind==="app").length, files=items.length-dirs;
+    if(stc) stc.innerHTML = `<b>${items.length}</b> items · ${dirs} folders · ${files} files`;
+    if(selSet.size>1){ const sn=selectedNodes(); const tot=sn.reduce((a,n)=>a+(n.bytes||0),0); if(sts) sts.innerHTML = `<b>${selSet.size}</b> selected${tot?` · ${fmtBytes(tot)}`:""}`; data={ items:items.length, folders:dirs, files, sel:`${selSet.size} items${tot?` · ${fmtBytes(tot)}`:""}` }; }
+    else { if(sts) sts.innerHTML = sel ? `selected <b>${esc(sel.name)}</b>${sel.did?` · <span class="k">${kshort(sel.did)}</span>`:""}` : ""; data={ items:items.length, folders:dirs, files, sel: sel?sel.name:null, selKappa:(sel&&sel.did)?kshort(sel.did):null }; }
+  }
+  window.__lastFilesStatus = data;
+  try{ window.HoloFacade && window.HoloFacade.status && window.HoloFacade.status(data); }catch{}
 }
 function applyFilter(list){ const q=$("#q").value.trim().toLowerCase(); return q?list.filter(n=>n.name.toLowerCase().includes(q)):list; }
 function sortItems(list){
@@ -908,19 +923,77 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .gstat{display:inline-flex;align-items:center;gap:5px;font-size:var(--holo-text-sm,1rem)} .gdot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto} .st-sealed{color:var(--ok)} .st-local{color:var(--faint)}
 </style>`);
 
-/* the shell can deep-link Files to a location: ?at=home|fhs|holospaces|os|cloud */
+/* the shell can deep-link Files to a location: ?at=home|fhs|holospaces|os|cloud|desktop
+   or to a specific desktop node: ?go=desktop:<id> (folder-icon → "Open in Files"). */
 const atParam = new URLSearchParams(location.search).get("at");
+const goParam = new URLSearchParams(location.search).get("go");
+const DESKTOP = LOCS[LOCS.length-1];   // the Desktop location (appended last)
+
+/* live unification: when the shell's desktop world changes, refresh if we're viewing Desktop */
+HoloFiles.onDesktopChange(()=>{ const c=cur&&cur(); if(c && c.source==="desktop"){ listCache.clear(); render(); } });
 
 /* ── boot ───────────────────────────────────────────────────────────────────────────── */
 $$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
 tabs=[makeTab()]; activeTab=0; setupDnD();
 renderSide();
-if(atParam==="fhs") openLocation(LOCS[1],false);
+if(goParam && goParam.indexOf("desktop:")===0){ openLocation(DESKTOP,false); const id=goParam.slice("desktop:".length);
+  setTimeout(async()=>{ try{ const kids=await childrenOf(DESKTOP); const t=kids.find(k=>k._deskId===id); if(t) drillInto(t,false); }catch(e){} }, 360); }
+else if(atParam==="desktop") openLocation(DESKTOP,false);
+else if(atParam==="fhs") openLocation(LOCS[1],false);
 else if(atParam==="holospaces") openLocation(LOCS[2],false);
 else if(atParam==="os") openLocation(LOCS[3],false);
 else if(atParam==="cloud") openLocation(LOCS[4],false);
 else if(atParam==="homedir") openLocation(LOCS[0],false);
 else render();   // the Home landing page
+</script>
+<!-- ── Holo UI standardization — composed from CANONICAL SHELL OBJECTS ────────────────────────
+       Not a per-app facade: Holo Files renders the first-party shell objects from apps/ui (Tile,
+       StatusBar) BY THEIR κ, via window.HoloRender. One source of truth, themed by --holo-* tokens,
+       rendered with no compile on the hot path (warm rebind is sub-ms, so the status bar re-renders
+       freely). The native quick-access tiles + status spans remain as a pre-HoloRender fallback only.
+       Stateful / bidirectional controls (search · views · sort · Verify) stay native by design. -->
+<script type="module">
+  const SHELL = {
+    tile:      "holo://sha256:ff5ef77e183baa5bf9d3d25da2c20f876e652f9d9faa3fdfff444e660109b36b",
+    statusbar: "holo://sha256:00304bda8f4ccddcf79d2ad1488ad25cf3ff5d8eced6bc2231728661c96530bb",
+  };
+  const ready = async () => { for (let i = 0; i < 160 && !window.HoloRender; i++) await new Promise((r) => setTimeout(r, 50)); return window.HoloRender || null; };
+  const shieldSvg = () => { const b = document.querySelector("#status .badge svg"); return b ? b.outerHTML : ""; };
+
+  // the Home quick-access tiles → the canonical Tile object (rebuilt one-way each Home visit; we read
+  // the painted native tile so the live "N apps" count + glyph carry over, then delegate the click)
+  function facadeCards() {
+    const HR = window.HoloRender; if (!HR) return;
+    document.querySelectorAll("#qgrid .qcard").forEach((orig) => {
+      if (orig.dataset.holoUi) return; orig.dataset.holoUi = "1";
+      const icon = (orig.querySelector(".qi") || {}).innerHTML || "";
+      const title = (orig.querySelector(".qn") || {}).textContent || "";
+      const subtitle = (orig.querySelector(".qd") || {}).textContent || "";
+      const trailing = (orig.querySelector(".qx") || {}).textContent || "";
+      const s = document.createElement("div"); orig.style.display = "none"; orig.after(s);
+      HR.render(s, SHELL.tile, { props: { icon, title, subtitle, trailing, onClick: () => orig.click() } })
+        .catch(() => { orig.style.display = ""; s.remove(); orig.dataset.holoUi = ""; });
+    });
+  }
+
+  // the status bar → the canonical StatusBar object, re-rendered with fresh data on every setStatus
+  async function statusRender(data) {
+    const HR = window.HoloRender; if (!HR || !data) return false;
+    const st = document.getElementById("status"); if (!st) return false;
+    const d = data.home ? {} : data;
+    try {
+      await HR.render(st, SHELL.statusbar, { props: { items: d.items, folders: d.folders, files: d.files, sel: d.sel, selKappa: d.selKappa, shield: shieldSvg() } });
+      if (!st.dataset.holoK) {                                // strip the app's own bar chrome ONLY once the object mounted — the StatusBar provides it
+        st.dataset.holoK = "1";
+        st.style.height = "auto"; st.style.minHeight = "0"; st.style.padding = "0";
+        st.style.borderTop = "0"; st.style.background = "none"; st.style.gap = "0";
+      }
+      return true;
+    } catch (e) { return false; }                            // resolve failure → the native bar (chrome + spans) stays as fallback
+  }
+
+  window.HoloFacade = { cards: facadeCards, status: statusRender };
+  (async () => { const HR = await ready(); if (!HR) return; facadeCards(); if (window.__lastFilesStatus) statusRender(window.__lastFilesStatus); })();
 </script>
 </body>
 </html>
