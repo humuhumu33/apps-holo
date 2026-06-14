@@ -147,6 +147,18 @@
   #ctx.on{display:block} .mi{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:7px;font-size: var(--holo-text-sm, 1rem);cursor:pointer}
   .mi:hover{background:var(--accent);color:var(--accent-ink)} .mi.sepb{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
   .mi svg{width:15px;height:15px;opacity:.85} .mi.danger{color:var(--bad)} .mi.danger:hover{background:var(--bad);color:#fff}
+  /* the two consolidating popovers (view · ⋯) — abstract the toolbar's many controls into two buttons */
+  .popmenu{position:fixed;z-index:70;min-width:208px;background:#0e1422f7;border:1px solid var(--line2);border-radius:10px;padding:5px;
+    box-shadow:0 16px 50px #000a;backdrop-filter:blur(12px);display:none}
+  .popmenu.on{display:block}
+  .popmenu .views{display:flex;flex-direction:column;gap:1px}
+  .popmenu .mi,.popmenu .vbtn{width:100%;height:auto;justify-content:flex-start;gap:10px;padding:8px 11px;border-radius:7px;
+    background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .popmenu .mi span,.popmenu .vbtn span{font-size:var(--holo-text-sm,1rem)}
+  .popmenu .mi:hover,.popmenu .vbtn:hover{background:var(--accent);color:var(--accent-ink)}
+  .popmenu .vbtn.on{background:var(--accent);color:var(--accent-ink)}
+  .popmenu .mi svg,.popmenu .vbtn svg{width:16px;height:16px;opacity:.9;flex:0 0 auto}
+  #dualToggle.on,#detailsToggle.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 
   /* ── per-OS skins — the same model, the host's native chrome ────────────────────────── */
   html[data-os="macos"], html[data-os="ios"], html[data-os="ipados"]{ --r:9px }
@@ -168,28 +180,37 @@
     <div class="tabstrip" id="tabstrip"></div>
     <button class="ico tabadd" id="tabadd" title="New tab">{i:plus}</button>
   </div>
-  <!-- command bar -->
+  <!-- command bar — nav · address · search · view · ⋯  (everything else folds into the two menus) -->
   <div id="bar">
     <div class="nav">
       <button class="ico" id="back" title="Back" disabled>{i:back}</button>
       <button class="ico" id="fwd" title="Forward" disabled>{i:fwd}</button>
       <button class="ico" id="up" title="Up" disabled>{i:up}</button>
       <button class="ico" id="refresh" title="Refresh">{i:refresh}</button>
+      <button class="ico" id="cmdbtn" title="Commands (Ctrl/⌘ P)">⌘</button>
     </div>
     <div id="crumbs"></div>
-    <button class="ico" id="newfolder" title="New folder" style="display:none">{i:newfolder}</button>
-    <button class="ico" id="emptybin" title="Empty Recycle Bin" style="display:none">🗑</button>
     <div id="search"><span>{i:search}</span><input id="q" placeholder="Search" autocomplete="off" spellcheck="false"/></div>
+    <button class="ico" id="viewBtn" title="View" aria-haspopup="menu">{i:vdetails}</button>
+    <button class="ico" id="moreBtn" title="More" aria-haspopup="menu">{i:more}</button>
+  </div>
+  <!-- view menu — one button opens the five layouts -->
+  <div id="viewmenu" class="popmenu" role="menu">
     <div class="views" id="views">
-      <button class="vbtn" data-v="details" title="Details">{i:vdetails}</button>
-      <button class="vbtn" data-v="list" title="List">{i:vlist}</button>
-      <button class="vbtn" data-v="tiles" title="Tiles">{i:vtiles}</button>
-      <button class="vbtn" data-v="grid" title="Icons">{i:vgrid}</button>
-      <button class="vbtn" data-v="columns" title="Columns">{i:vcolumns}</button>
+      <button class="vbtn" data-v="details" title="Details">{i:vdetails}<span>Details</span></button>
+      <button class="vbtn" data-v="list" title="List">{i:vlist}<span>List</span></button>
+      <button class="vbtn" data-v="tiles" title="Tiles">{i:vtiles}<span>Tiles</span></button>
+      <button class="vbtn" data-v="grid" title="Icons">{i:vgrid}<span>Icons</span></button>
+      <button class="vbtn" data-v="columns" title="Columns">{i:vcolumns}<span>Columns</span></button>
     </div>
-    <button class="ico" id="sortBtn" title="Sort & group">{i:sort}</button>
-    <button class="ico" id="dualToggle" title="Dual pane">{i:splitpane}</button>
-    <button class="ico" id="detailsToggle" title="Details pane">{i:info}</button>
+  </div>
+  <!-- overflow menu — the less-frequent actions, abstracted away -->
+  <div id="moremenu" class="popmenu" role="menu">
+    <button class="mi" id="newfolder" title="New folder" style="display:none">{i:newfolder}<span>New folder</span></button>
+    <button class="mi" id="emptybin" title="Empty Recycle Bin" style="display:none">🗑<span>Empty Recycle Bin</span></button>
+    <button class="mi" id="sortBtn" title="Sort & group">{i:sort}<span>Sort &amp; group</span></button>
+    <button class="mi" id="dualToggle" title="Dual pane">{i:splitpane}<span>Dual pane</span></button>
+    <button class="mi" id="detailsToggle" title="Details pane">{i:info}<span>Details pane</span></button>
   </div>
 
   <div id="body">
@@ -277,6 +298,8 @@ const I = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   splitpane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>',
   sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11M3 12h8M3 18h5M17 6v12M17 18l3-3M17 18l-3-3"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 };
 // inflate {i:name} placeholders in the static HTML
 document.body.innerHTML = document.body.innerHTML.replace(/\{i:(\w+)\}/g, (_, n) => I[n] || "");
@@ -665,14 +688,65 @@ function wireEmpty(){ const b=$("#emk"); if(b) b.onclick=()=>$("#newfolder").cli
 
 /* ── chrome wiring ──────────────────────────────────────────────────────────────────── */
 $("#back").onclick=back; $("#fwd").onclick=fwd; $("#up").onclick=up; $("#refresh").onclick=()=>{ listCache.clear(); render(); };
+{ const cb=$("#cmdbtn"); if(cb) cb.onclick=()=>openPalette(); }   // command palette
 $("#detailsToggle").onclick=()=>{ const on=$("#details").classList.toggle("on"); document.body.classList.toggle("nodet",!on); };
 let searchMode=false, searchTimer=null;
 $("#q").addEventListener("input",()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(runLocalSearch,170); });
 $("#q").addEventListener("keydown",(e)=>{ if(e.key==="Enter"){ e.preventDefault(); runEnter(); } else if(e.key==="Escape"){ $("#q").value=""; searchMode=false; render(); } });
-function setView(v){ view=v; localStorage.setItem("holo.files.view",v); $$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); searchMode?runLocalSearch():render(); }
+const VICON={details:"vdetails",list:"vlist",tiles:"vtiles",grid:"vgrid",columns:"vcolumns"};
+function reflectView(){ reflectView(); const vb=$("#viewBtn"); if(vb) vb.innerHTML=I[VICON[view]]||I.vdetails; }
+function setView(v){ view=v; localStorage.setItem("holo.files.view",v); reflectView(); closeMenus(); searchMode?runLocalSearch():render(); }
 $$("#views .vbtn").forEach(b=> b.onclick=()=>setView(b.dataset.v));
+// ── consolidated toolbar: ONE View button + ONE ⋯ More button front two popovers (abstract complexity) ──
+function closeMenus(){ const v=$("#viewmenu"),m=$("#moremenu"); if(v)v.classList.remove("on"); if(m)m.classList.remove("on"); }
+function popAt(menu,btn){ menu.classList.add("on"); const r=btn.getBoundingClientRect(), w=menu.offsetWidth||210; menu.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px"; menu.style.top=(r.bottom+6)+"px"; }
+function toggleMenu(menu,btn){ const open=menu.classList.contains("on"); closeMenus(); try{closeSortMenu();}catch{} if(!open) popAt(menu,btn); }
+$("#viewBtn").onclick=(e)=>{ e.stopPropagation(); toggleMenu($("#viewmenu"),$("#viewBtn")); };
+$("#moreBtn").onclick=(e)=>{ e.stopPropagation(); toggleMenu($("#moremenu"),$("#moreBtn")); };
+addEventListener("click",closeMenus);
+reflectView();
 
+/* ── Command palette (Ctrl/⌘+P) — fuzzy-run any explorer action, like VS Code / Files ── */
+const modLabel=(k)=> (P.apple?"⌘":"Ctrl")+" "+k;
+let _palItems=[], _palSel=0;
+function paletteCommands(){
+  const C=[]; const add=(label,run,hint)=>C.push({label,run,hint:hint||""});
+  add("New folder",()=>$("#newfolder").click(),"new");
+  if(sel) add("Rename",()=>renameSel(),"F2");
+  if(sel||selSet.size) add("Delete",()=>deleteSel(),"Del");
+  if(sel||selSet.size){ add("Copy",()=>copySel(),modLabel("C")); add("Cut",()=>cutSel(),modLabel("X")); }
+  add("Paste",()=>pasteHere(),modLabel("V"));
+  add("Select all",()=>{ if(items.length){ selSet=new Set(items.map(n=>n.id)); sel=items[items.length-1]; anchorIdx=items.length-1; markSelection(); setStatus(); } },modLabel("A"));
+  add("Refresh",()=>{ listCache.clear(); render(); },modLabel("R"));
+  ["details","list","tiles","grid","columns"].forEach(v=>add("View: "+v.charAt(0).toUpperCase()+v.slice(1),()=>setView(v),"view"));
+  add("Sort by name",()=>{ sortKey="name"; sortDir=1; render(); },"sort");
+  add("Sort by size",()=>{ sortKey="bytes"; sortDir=-1; render(); },"sort");
+  add("Sort by type",()=>{ sortKey="kind"; sortDir=1; render(); },"sort");
+  LOCS.forEach(l=>add("Go to "+l.name,()=>openLocation(l),"go"));
+  if(cur()&&cur().source==="trash") add("Empty Recycle Bin",async()=>{ if(confirm("Empty the Recycle Bin? This is permanent.")){ await HoloFiles.emptyTrash(); listCache.clear(); render(); toast("Recycle Bin emptied"); } },"trash");
+  if(cur()&&cur().source==="desktop"){ add("Undo",()=>HoloFiles.deskUndo(),modLabel("Z")); add("Redo",()=>HoloFiles.deskRedo(),modLabel("⇧Z")); }
+  add("Search…",()=>$("#q").focus(),modLabel("F"));
+  if(sel) add("Properties / Verify",()=>openProperties(sel),"Space");
+  return C;
+}
+function ensurePalette(){ if($("#cmdp")) return;
+  document.head.insertAdjacentHTML("beforeend",`<style>#cmdp{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.42);backdrop-filter:blur(2px)}#cmdp.on{display:flex}#cmdp .box{margin-top:12vh;width:min(560px,92vw);background:var(--chrome,#161b22);border:1px solid var(--line,#30363d);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}#cmdp input{width:100%;box-sizing:border-box;padding:14px 16px;border:0;border-bottom:1px solid var(--line,#30363d);background:transparent;color:var(--ink,#e6edf5);font:16px var(--sys,system-ui);outline:none}#cmdp .pl{max-height:52vh;overflow:auto;padding:4px}#cmdp .row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;cursor:pointer;color:var(--ink,#e6edf5)}#cmdp .row.sel{background:color-mix(in srgb,var(--accent,#2f81f7) 24%,transparent)}#cmdp .row .h{margin-left:auto;color:var(--dim,#8b949e);font:11px var(--mono,ui-monospace,monospace)}#cmdp .none{padding:16px;color:var(--dim,#8b949e)}</style>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="cmdp"><div class="box"><input id="cmdpq" placeholder="Type a command…" spellcheck="false" autocomplete="off"><div class="pl" id="cmdpl"></div></div></div>`);
+  const q=$("#cmdpq");
+  q.addEventListener("input",()=>paintPalette(q.value));
+  q.addEventListener("keydown",(e)=>{ if(e.key==="Escape"){ e.stopPropagation(); closePalette(); } else if(e.key==="ArrowDown"){ e.preventDefault(); _palSel=Math.min(_palSel+1,_palItems.length-1); markPal(); } else if(e.key==="ArrowUp"){ e.preventDefault(); _palSel=Math.max(_palSel-1,0); markPal(); } else if(e.key==="Enter"){ e.preventDefault(); runPal(_palSel); } });
+  $("#cmdp").addEventListener("pointerdown",(e)=>{ if(e.target.id==="cmdp") closePalette(); });
+}
+function openPalette(){ ensurePalette(); $("#cmdp").classList.add("on"); const q=$("#cmdpq"); q.value=""; paintPalette(""); setTimeout(()=>q.focus(),0); }
+function closePalette(){ const p=$("#cmdp"); if(p) p.classList.remove("on"); }
+function paintPalette(term){ const all=paletteCommands(); const t=term.trim().toLowerCase(); _palItems=t?all.filter(c=>c.label.toLowerCase().includes(t)):all; _palSel=0;
+  const l=$("#cmdpl"); l.innerHTML=_palItems.length?_palItems.map((c,i)=>`<div class="row${i===0?" sel":""}" data-i="${i}"><span>${esc(c.label)}</span><span class="h">${esc(c.hint)}</span></div>`).join(""):`<div class="none">No matching command</div>`;
+  $$("#cmdpl .row").forEach(r=>{ r.onclick=()=>runPal(+r.dataset.i); r.onpointerenter=()=>{ _palSel=+r.dataset.i; markPal(); }; }); }
+function markPal(){ $$("#cmdpl .row").forEach((r,i)=>r.classList.toggle("sel",i===_palSel)); const el=$("#cmdpl .row.sel"); el&&el.scrollIntoView({block:"nearest"}); }
+function runPal(i){ const c=_palItems[i]; closePalette(); if(c){ try{ c.run(); }catch(e){ toast("Command failed: "+(e.message||e)); } } }
 addEventListener("keydown",(e)=>{
+  if(mod(e) && e.key.toLowerCase()==="p"){ e.preventDefault(); ($("#cmdp")&&$("#cmdp").classList.contains("on"))?closePalette():openPalette(); return; }
+  if($("#cmdp")&&$("#cmdp").classList.contains("on")) return;   // palette has focus; its own handler runs
   if($("#ql").classList.contains("on")){ if(e.key==="Escape"||e.key===" ") { e.preventDefault(); closeQL(); } return; }
   if(e.target.tagName==="INPUT") { if(e.key==="Escape"){e.target.blur();} return; }
   if(e.key===" " && sel){ e.preventDefault(); openProperties(sel); return; }   // QuickLook
@@ -807,7 +881,7 @@ document.body.insertAdjacentHTML("beforeend", `<div id="ql"></div>`);
 /* ── tabs — each owns its trail/history/view/selection ──────────────────────────────── */
 function makeTab(loc){ return { trail: loc?[loc]:[], histBack:[], histFwd:[], view, sel:null, selSet:new Set(), sortKey, sortDir }; }
 function snapshotTab(){ if(tabs[activeTab]) tabs[activeTab]={ trail, histBack, histFwd, view, sel, selSet, sortKey, sortDir }; }
-function applyTab(){ const t=tabs[activeTab]; if(!t) return; trail=t.trail; histBack=t.histBack; histFwd=t.histFwd; view=t.view; sel=t.sel; selSet=t.selSet; sortKey=t.sortKey; sortDir=t.sortDir; $$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===view)); }
+function applyTab(){ const t=tabs[activeTab]; if(!t) return; trail=t.trail; histBack=t.histBack; histFwd=t.histFwd; view=t.view; sel=t.sel; selSet=t.selSet; sortKey=t.sortKey; sortDir=t.sortDir; reflectView(); }
 function loadTab(i){ if(i===activeTab||i<0||i>=tabs.length) return; snapshotTab(); activeTab=i; applyTab(); searchMode=false; const q=$("#q"); if(q) q.value=""; render(); }
 function newTab(loc){ snapshotTab(); tabs.push(makeTab(loc)); activeTab=tabs.length-1; applyTab(); searchMode=false; const q=$("#q"); if(q) q.value=""; render(); }
 function closeTab(i){ if(tabs.length<=1) return; snapshotTab(); tabs.splice(i,1); if(activeTab>i) activeTab--; else if(activeTab===i) activeTab=Math.min(i,tabs.length-1); applyTab(); render(); }
@@ -926,16 +1000,16 @@ function groupKeyOf(n){
 }
 function groupsOf(){ if(groupBy==="none") return [{key:null,idxs:items.map((_,i)=>i)}]; const m=new Map(); items.forEach((n,i)=>{ const k=groupKeyOf(n); if(!m.has(k)) m.set(k,[]); m.get(k).push(i); }); return [...m.entries()].map(([key,idxs])=>({key,idxs})); }
 function openSortMenu(){
-  const m=$("#sortmenu"), rb=$("#sortBtn").getBoundingClientRect();
+  const m=$("#sortmenu"), rb=($("#moreBtn")||$("#sortBtn")).getBoundingClientRect();   // anchor under ⋯ (the sort control now lives in the More menu)
   const keys=[["name","Name"],["bytes","Size"],["kind","Type"],["did","Content address (κ)"]], grps=[["none","None"],["kind","Kind"],["type","Type"],["tag","Tag"]];
   m.innerHTML=`<div class="mhdr">Sort by</div>`+keys.map(([k,l])=>`<div class="mi" data-sk="${k}"><span class="mck">${sortKey===k?"✓":""}</span><span>${l}</span></div>`).join("")
     +`<div class="mi sepb" data-dir="asc"><span class="mck">${sortDir>0?"✓":""}</span><span>Ascending</span></div><div class="mi" data-dir="desc"><span class="mck">${sortDir<0?"✓":""}</span><span>Descending</span></div>`
     +`<div class="mhdr sepb">Group by</div>`+grps.map(([k,l])=>`<div class="mi" data-gb="${k}"><span class="mck">${groupBy===k?"✓":""}</span><span>${l}</span></div>`).join("");
   $$("#sortmenu .mi").forEach(el=> el.onclick=(ev)=>{ ev.stopPropagation(); if(el.dataset.sk){ if(sortKey===el.dataset.sk) sortDir=-sortDir; else {sortKey=el.dataset.sk;sortDir=1;} } else if(el.dataset.dir){ sortDir=el.dataset.dir==="asc"?1:-1; } else if(el.dataset.gb){ groupBy=el.dataset.gb; try{localStorage.setItem("holo.files.group",groupBy);}catch{} } try{localStorage.setItem("holo.files.sort",sortKey+":"+sortDir);}catch{} closeSortMenu(); searchMode?runLocalSearch():render(); });
-  m.style.left=Math.min(rb.left,innerWidth-250)+"px"; m.style.top=(rb.bottom+5)+"px"; m.classList.add("on");
+  m.style.left=Math.max(8,Math.min(rb.right-250,innerWidth-258))+"px"; m.style.top=(rb.bottom+6)+"px"; m.classList.add("on");
 }
 const closeSortMenu=()=>$("#sortmenu").classList.remove("on");
-$("#sortBtn").onclick=(e)=>{ e.stopPropagation(); $("#sortmenu").classList.contains("on")?closeSortMenu():openSortMenu(); };
+$("#sortBtn").onclick=(e)=>{ e.stopPropagation(); closeMenus(); $("#sortmenu").classList.contains("on")?closeSortMenu():openSortMenu(); };
 addEventListener("click",closeSortMenu);
 
 // .zip archives — extract a dropped/selected archive, or compress files into one (real DEFLATE, no CDN)
@@ -974,7 +1048,7 @@ if(pickMode){
 HoloFiles.onDesktopChange(()=>{ const c=cur&&cur(); if(c && c.source==="desktop"){ listCache.clear(); render(); } });
 
 /* ── boot ───────────────────────────────────────────────────────────────────────────── */
-$$("#views .vbtn").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+reflectView();
 tabs=[makeTab()]; activeTab=0; setupDnD();
 renderSide();
 if(goParam && goParam.indexOf("desktop:")===0){ openLocation(DESKTOP,false); const id=goParam.slice("desktop:".length);
