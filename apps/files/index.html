@@ -287,6 +287,9 @@ const P = HoloFiles.platform();
 const SKIN = HoloFiles.skinFor(P);
 root.setAttribute("data-os", P.os);
 root.setAttribute("data-touch", P.touch ? "1" : "0");
+// Embedded in a holospace (an iframe in the shell)? The holospace already provides tabs + a frame,
+// so drop our OWN tab strip — one toolbar, no overlap, a clean native-explorer window.
+try { if (window.self !== window.top) root.setAttribute("data-embedded", "1"); } catch (e) { root.setAttribute("data-embedded", "1"); }
 root.style.setProperty("--accent", P.accent || "#3aa0ff");
 if (P.font) root.style.setProperty("--sys", P.font);
 document.title = "Holo Files";   // the OS is implicit in the native chrome — not stated in the window
@@ -573,6 +576,7 @@ async function renderHome(){
 
 /* ── file open → launch holospaces via the shell; preview others ────────────────────── */
 function openFile(n){
+  if(typeof pickMode!=="undefined" && pickMode && n.kind==="file"){ choosePick(n); return; }   // picker: double-click a file → choose it
   if(n.source==="trash"){ HoloFiles.restoreTrash(n).then(()=>{ listCache.clear(); render(); toast("Restored "+n.name); }); return; }
   if(n.kind==="app" || n._appId){ launchHolospace(n._appId || n.role); return; }
   select(n); toast("Selected · use Verify to re-derive its κ");
@@ -833,6 +837,7 @@ function setupDnD(){
 /* inject tabs + drag-drop styles + the drop overlay */
 document.head.insertAdjacentHTML("beforeend", `<style>
 #tabs{display:flex;align-items:center;gap:4px;padding:6px 8px 0;background:var(--chrome);border-bottom:1px solid var(--line)}
+html[data-embedded="1"] #tabs{display:none}   /* inside a holospace the tabs live in the shell — one toolbar only, no overlap */
 .tabstrip{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:none} .tabstrip::-webkit-scrollbar{height:0}
 .tab{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px 9px 0 0;background:transparent;color:var(--dim);cursor:default;max-width:200px;min-width:92px;white-space:nowrap;border:1px solid transparent;border-bottom:0}
 .tab:hover{background:var(--hover)} .tab.on{background:var(--bg);color:var(--ink);border-color:var(--line)}
@@ -950,7 +955,20 @@ document.head.insertAdjacentHTML("beforeend", `<style>
    or to a specific desktop node: ?go=desktop:<id> (folder-icon → "Open in Files"). */
 const atParam = new URLSearchParams(location.search).get("at");
 const goParam = new URLSearchParams(location.search).get("go");
+const pickReq = new URLSearchParams(location.search).get("pick");   // the shell's Holo Files service opened us as a modal picker
 const DESKTOP = LOCS[LOCS.length-1];   // the Desktop location (appended last)
+
+/* ── picker mode: return the chosen file's bytes to the shell, which derives its κ for the app ── */
+let pickMode = !!pickReq;
+function choosePick(n){ if(!pickReq||!n||n.kind!=="file") return; HoloFiles.read(n, 256*1024*1024).then(({bytes,mime})=>{ try{ parent.postMessage({type:"holo-files-pick", reqId:pickReq, name:n.name, bytes, mime}, "*"); }catch(e){} }).catch(e=>toast("Couldn't read: "+(e.message||e))); }
+function cancelPick(){ try{ parent.postMessage({type:"holo-files-pick", reqId:pickReq, cancel:true}, "*"); }catch(e){} }
+if(pickMode){
+  document.head.insertAdjacentHTML("beforeend","<style>body.pickmode #list{padding-bottom:62px}#pickbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--chrome,#161b22);border-top:1px solid var(--line,#30363d);z-index:60;font:var(--holo-text-sm,1rem) var(--sys,system-ui)}#pickbar .msg{color:var(--dim,#8b949e)}#pickbar button{padding:7px 16px;border-radius:9px;border:1px solid var(--line,#30363d);background:var(--bg,#0d1117);color:var(--ink,#e6edf5);cursor:pointer;font:inherit}#pickbar button.primary{background:var(--accent,#2f81f7);color:#fff;border-color:transparent;font-weight:600}</style>");
+  document.body.classList.add("pickmode");
+  document.body.insertAdjacentHTML("beforeend",'<div id="pickbar"><span class="msg" id="pickmsg">Choose a file to open</span><span style="flex:1"></span><button id="pickcancel">Cancel</button><button id="pickchoose" class="primary">Choose</button></div>');
+  $("#pickcancel").onclick=cancelPick;
+  $("#pickchoose").onclick=()=>{ if(sel && sel.kind==="file") choosePick(sel); else toast("Select a file first"); };
+}
 
 /* live unification: when the shell's desktop world changes, refresh if we're viewing Desktop */
 HoloFiles.onDesktopChange(()=>{ const c=cur&&cur(); if(c && c.source==="desktop"){ listCache.clear(); render(); } });
@@ -961,6 +979,7 @@ tabs=[makeTab()]; activeTab=0; setupDnD();
 renderSide();
 if(goParam && goParam.indexOf("desktop:")===0){ openLocation(DESKTOP,false); const id=goParam.slice("desktop:".length);
   setTimeout(async()=>{ try{ const kids=await childrenOf(DESKTOP); const t=kids.find(k=>k._deskId===id); if(t) drillInto(t,false); }catch(e){} }, 360); }
+else if(pickMode) openLocation(LOCS[0],false);   // picker starts in Home
 else if(atParam==="desktop") openLocation(DESKTOP,false);
 else if(atParam==="fhs") openLocation(LOCS[1],false);
 else if(atParam==="holospaces") openLocation(LOCS[2],false);
