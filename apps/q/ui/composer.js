@@ -21,6 +21,8 @@ export function makeComposer({ ctx, els, t, act, toast }) {
   });
 
   els.submit.onclick = () => { if (state.streaming) act.stop(); else act.send(); };
+  // "+" = the command door: opens the `/` menu (prompts · presets) right at the caret
+  if (els.plusbtn) els.plusbtn.onclick = () => { if (!/(^|\s)\/$/.test(ta.value)) ta.value += (ta.value && !/\s$/.test(ta.value) ? " " : "") + "/"; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event("input")); };
   bus.on("streaming", (on) => { els.submit.disabled = on ? false : !state.engine; });
   bus.on("engine-ready", () => { els.submit.disabled = false; ta.focus(); });
 
@@ -42,18 +44,36 @@ export function makeComposer({ ctx, els, t, act, toast }) {
   async function openMenu(kind, query) {
     menuKind = kind; menuSel = 0;
     if (kind === "prompt") {
+      // the prompts LIBRARY first (by /command, LibreChat semantics), then parameter presets
+      const q = (query || "").toLowerCase();
+      const groups = ctx.promptsLib ? await ctx.promptsLib.list() : [];
+      const fromLib = groups
+        .filter((g) => !q || (g.command || "").includes(q) || g.name.toLowerCase().includes(q))
+        .map((g) => ({ title: "/" + (g.command || g.name), desc: g.oneliner || g.name, apply: () => applyPromptGroup(g) }));
       const ptrs = await ctx.presets.list();
       const loadedPresets = (await Promise.all(ptrs.map((p) => ctx.presets.get(p.presetId)))).filter(Boolean);
-      menuItems = loadedPresets
-        .filter((p) => !query || p.title.toLowerCase().includes(query.toLowerCase()))
+      const fromPresets = loadedPresets
+        .filter((p) => !q || p.title.toLowerCase().includes(q))
         .map((p) => ({ title: p.title, desc: (p.promptPrefix || "").slice(0, 80) || "parameter preset", apply: () => applyPreset(p) }));
+      menuItems = [...fromLib, ...fromPresets];
     } else {
-      menuItems = ctx.loader.MODELS
+      // @ = agents first (LibreChat's @-mention switches the agent), then models
+      const q = (query || "").toLowerCase();
+      const agents = ctx.agents ? await ctx.agents.list() : [];
+      const fromAgents = agents
+        .filter((a) => !q || a.name.toLowerCase().includes(q))
+        .map((a) => ({ title: "@" + a.name, desc: "agent", apply: async () => { eraseTrigger(); const full = await ctx.agents.get(a.id); if (full) { state.agent = full; state.agentId = a.id; bus.emit("agent-changed"); toast(full.name + " · active"); } } }));
+      const fromModels = ctx.loader.MODELS
         .map((m, i) => ({ m, i }))
-        .filter(({ m }) => !query || m.name.toLowerCase().includes(query.toLowerCase()))
+        .filter(({ m }) => !q || m.name.toLowerCase().includes(q))
         .map(({ m, i }) => ({ title: m.name, desc: `${m.size} · ${m.fmt}`, apply: () => { eraseTrigger(); bus.emit("model-pick", i); } }));
+      menuItems = [...fromAgents, ...fromModels];
     }
-    if (!menuItems.length) return closeMenu();
+    if (!menuItems.length) {   // never a dead door — say what lives here
+      els.cmdmenu.innerHTML = `<button disabled style="cursor:default"><span class="t">${esc(t(kind === "prompt" ? "com_cmd_empty_prompts" : "com_cmd_empty_models"))}</span></button>`;
+      els.cmdmenu.hidden = false;
+      return;
+    }
     els.cmdmenu.innerHTML = menuItems.map((it, i) => `<button data-i="${i}" class="${i === menuSel ? "sel" : ""}"><span class="t">${esc(it.title)}</span><span class="d">${esc(it.desc)}</span></button>`).join("");
     els.cmdmenu.hidden = false;
     els.cmdmenu.querySelectorAll("button").forEach((b) => (b.onclick = () => { menuSel = +b.dataset.i; pickSel(); }));
@@ -71,6 +91,17 @@ export function makeComposer({ ctx, els, t, act, toast }) {
     state.preset = { ...p }; bus.emit("preset-changed");
     toast(`${p.title} · preset applied`);
     ta.focus();
+  }
+  async function applyPromptGroup(g) {
+    eraseTrigger();
+    const prod = await ctx.promptsLib.production(g.groupId);
+    if (!prod) { toast(t("com_ui_integrity_refused")); return; }
+    const { fillPromptDialog } = await import("./vardialog.js");
+    const filled = await fillPromptDialog({ els, t, promptText: prod.prompt, userName: "operator" });
+    if (filled == null) { ta.focus(); return; }
+    await ctx.promptsLib.recordUse(g.groupId);
+    if (prod.type === "chat") { act.send(filled); }                 // chat prompts submit directly
+    else { ta.value = (ta.value ? ta.value + " " : "") + filled; autosize(); ta.focus(); }   // text prompts insert
   }
   document.addEventListener("click", (e) => { if (!els.cmdmenu.contains(e.target) && e.target !== ta) closeMenu(); });
 

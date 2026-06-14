@@ -21,11 +21,13 @@
     ]
   },
   "shared": [
+    "btc-wallet",
     "holo-mobile.css",
     "holo-phi.css",
     "holo-theme.css",
     "holo-theme.js",
     "holo-ux.js",
+    "prism-btc",
     "teleport.js"
   ],
   "engines": [],

@@ -2,7 +2,38 @@
 // namespace convention so future locale files are drop-in. All strings are our own.
 
 export default {
+  // modes — three ways to use the same mind (familiar desktop pattern, substrate-native)
+  com_mode_chat: "Chat",
+  com_mode_cowork: "Cowork",
+  com_mode_code: "Code",
+  com_greet_morning: "Good morning",
+  com_greet_afternoon: "Good afternoon",
+  com_greet_evening: "Good evening",
+  com_tag_chat: "",
+  com_tag_cowork: "Let's get something done — tools armed, every step sealed as a receipt.",
+  com_tag_code: "Describe it and it's built — every creation a verifiable artifact you can run.",
+  com_ph_chat: "How can I help you today?",
+  com_ph_cowork: "What should we get done?",
+  com_ph_code: "Describe what to build…",
+  com_chip_write: "Write",
+  com_chip_learn: "Learn",
+  com_chip_code: "Code",
+  com_chip_prove: "Prove it",
+  com_chip_search: "Search the web",
+  com_chip_resolve: "Resolve anything",
+  com_chip_summarize: "Summarize",
+  com_chip_page: "A page",
+  com_chip_diagram: "A diagram",
+  com_chip_svg: "An SVG",
+  com_ui_plus_tip: "Prompts & commands ( / )",
+  com_cmd_empty_prompts: "No matching prompts — keep typing, or save one from the Library.",
+  com_cmd_empty_models: "No matches.",
+
   // shell / nav
+  com_nav_recents: "Recents",
+  com_nav_artifacts: "Artifacts",
+  com_nav_library: "Library",
+  com_nav_customize: "Customize",
   com_nav_new_chat: "New chat",
   com_nav_search: "Search conversations…",
   com_nav_today: "Today",
@@ -75,7 +106,7 @@ export default {
   com_mcp_tools_live: "tools live",
   com_mcp_add: "Add",
   com_mcp_add_ph: "https://…/mcp endpoint",
-  com_mcp_note: "Connect any Model Context Protocol server. Tool calls run from this tab and every call seals a verifiable receipt.",
+  com_mcp_note: "Connect any MCP server — every tool call seals a verifiable receipt.",
   com_mcp_substrate: "Hologram substrate",
   com_mcp_substrate_found: "{n} verified tools declared at /.well-known/mcp.json — NANDA · A2A · Skills doors included.",
   com_mcp_substrate_none: "No substrate roster found at /.well-known/mcp.json.",
@@ -87,12 +118,44 @@ export default {
   com_tools_trail: "Work trail",
   com_tools_calls: "{n} tool calls · each sealed as a PROV-O receipt",
 
+  // agents
+  com_panel_agent: "Agent",
+  com_agents_title: "Agents",
+  com_agents_active: "active",
+  com_agents_new: "New agent",
+  com_agents_use: "Use",
+  com_agents_deactivate: "Deactivate",
+  com_agents_none: "No agents yet — build one. An agent bundles instructions, a model and armed tools, sealed as a κ-object.",
+  com_agents_name: "Name",
+  com_agents_desc: "Description",
+  com_agents_inst: "Instructions",
+  com_agents_starters: "Conversation starters (one per line)",
+  com_agents_tools: "Armed tools",
+  com_agents_tools_note: "Selected tools arm the MCP loop when this agent is active.",
+
+  // prompts library
+  com_prompts_fill: "Fill in the prompt",
+  com_prompts_preview: "Preview",
+
+  // artifacts
+  com_panel_artifacts: "Artifacts",
+  com_artifacts_none: "No artifacts yet — ask for a web page, an SVG, a diagram or a document and it appears here, sealed as a κ-object.",
+  com_artifacts_preview: "Preview",
+  com_artifacts_code: "Code",
+
+  // memory
+  com_memory_title: "Memory",
+  com_memory_none: "Nothing remembered yet. Say \"remember that …\" in chat, or add one here.",
+  com_memory_add: "Remember",
+  com_memory_key_ph: "key_like_this",
+  com_memory_value_ph: "One complete sentence…",
+
   // side panel
   com_panel_params: "Parameters",
   com_panel_model: "Model",
   com_panel_activity: "Activity",
   com_panel_temp: "Temperature",
-  com_panel_temp_note: "0 = greedy decode — deterministic, so every answer re-derives (Law L5).",
+  com_panel_temp_note: "Greedy decode — deterministic, so every answer re-derives (L5).",
   com_panel_max_tokens: "Max output tokens",
   com_panel_rep_penalty: "Repetition penalty",
   com_panel_prompt_prefix: "System prompt",

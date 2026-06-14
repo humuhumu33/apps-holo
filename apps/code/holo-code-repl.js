@@ -86,7 +86,7 @@ export class REPL {
     this._line(`<span class="dim">› ${esc(text)}</span>`);
     switch (cmd) {
       case "help": return this._line(md(this._helpText()));
-      case "clear": this.els.transcript.innerHTML = ""; return;
+      case "clear": this.els.transcript.innerHTML = ""; this.agent.reset(); return;
       case "provider": { const id = arg || (this.agent.providerId === "local" ? "holo-q" : "local"); this.agent.setProvider(id); if (this.els.provider) this.els.provider.value = id; return this._line(`brain → <strong>${esc(id)}</strong>`); }
       case "mode": { const m = arg || this._nextMode(); this.agent.setMode(m); return; }
       case "plan": this.agent.setMode("plan"); return;
@@ -124,7 +124,8 @@ export class REPL {
       case "user": this._userMsg(ev.text); break;
       case "thinking": this._thinking(ev.text); break;
       case "assistant_delta": this._assistDelta(ev.text); break;
-      case "assistant_done": this.curAssist = null; this.curThinking = null; break;
+      case "stats": this._stats(ev); break;
+      case "assistant_done": this.curAssist = null; this.curThinking = null; this._atps = null; this._tpsHist = null; break;
       case "tool_start": this._toolStart(ev); break;
       case "tool_result": this._toolResult(ev); break;
       case "tool_denied": this._toolDenied(ev); break;
@@ -143,8 +144,19 @@ export class REPL {
     this.els.transcript.append(m);
   }
   _assistDelta(text) {
-    if (!this.curAssist) { const m = el("div", "msg assistant"); m.append(el("div", "role", this.agent.providerId === "local" ? "local agent" : "holo q"), this._abody = el("div", "body")); this.els.transcript.append(m); this.curAssist = this._abody; this._abuf = ""; }
+    if (!this.curAssist) {
+      const m = el("div", "msg assistant");
+      const role = el("div", "role"); role.append(document.createTextNode(this.agent.providerId === "local" ? "local agent" : "holo q"), this._atps = el("span", "tps"));
+      m.append(role, this._abody = el("div", "body")); this.els.transcript.append(m); this.curAssist = this._abody; this._abuf = ""; this._tpsHist = [];
+    }
     this._abuf += text; this.curAssist.innerHTML = md(this._abuf);
+  }
+  // Real tokens/sec from the on-device engine → a live braille sparkline beside the answer's byline.
+  _stats(ev) {
+    if (!this._atps) return;
+    const v = Math.max(0, ev.tokps || 0); (this._tpsHist || (this._tpsHist = [])).push(v); if (this._tpsHist.length > 24) this._tpsHist.shift();
+    const bar = window.HoloFX ? window.HoloFX.graph(this._tpsHist, { width: 12, fill: true, min: 0 }) : "";
+    this._atps.innerHTML = `<span class="bar">${bar}</span><span class="n">${v ? Math.round(v) + " tok/s" : ""}</span>`;
   }
   _thinking(text) {
     const d = el("details", "thinking"); d.append(el("summary", null, "∴ thinking"), el("pre", null, esc(text)));
@@ -157,9 +169,13 @@ export class REPL {
       `<span class="tverdict ${ev.verdict?.outcome === "accept" ? "ok" : ev.verdict?.outcome === "block" ? "bad" : "warn"}">conscience: ${esc(ev.verdict?.outcome || "—")}${ev.verdict?.sealed ? "" : " · unsealed"}</span></div>` +
       `<div class="tbody"></div>`;
     this.els.transcript.append(t); this.tools.set(ev.id, t);
+    // Sharp braille spinner in the status dot while the tool runs (Holo FX / unicode-animations).
+    if (window.HoloFX) { const dot = $(".tdot", t); dot.classList.add("fx"); t._fx = window.HoloFX.spin(dot, "braille"); }
   }
+  _toolStop(t, glyph) { if (t && t._fx) { t._fx.stop(glyph); t._fx = null; const d = $(".tdot", t); if (d) d.classList.remove("fx"); } }
   _toolResult(ev) {
     const t = this.tools.get(ev.id); if (!t) return;
+    this._toolStop(t, "");
     t.classList.remove("pending"); t.classList.add(ev.result.ok ? "done" : "err");
     const body = $(".tbody", t);
     body.innerHTML = `<pre class="tout">${esc(ev.result.text || "")}</pre>` +
@@ -171,10 +187,10 @@ export class REPL {
     }
   }
   _toolDenied(ev) {
-    const t = this.tools.get(ev.id); if (t) { t.classList.remove("pending"); t.classList.add("denied"); $(".tbody", t).innerHTML = `<pre class="tout">⊘ ${esc(ev.reason)}</pre>`; }
+    const t = this.tools.get(ev.id); if (t) { this._toolStop(t, ""); t.classList.remove("pending"); t.classList.add("denied"); $(".tbody", t).innerHTML = `<pre class="tout">⊘ ${esc(ev.reason)}</pre>`; }
   }
   _toolPlanned(ev) {
-    const t = this.tools.get(ev.id); if (t) { t.classList.remove("pending"); t.classList.add("planned"); $(".tbody", t).innerHTML = `<pre class="tout">⏸ queued — run with <code>/run</code></pre>`; }
+    const t = this.tools.get(ev.id); if (t) { this._toolStop(t, ""); t.classList.remove("pending"); t.classList.add("planned"); $(".tbody", t).innerHTML = `<pre class="tout">⏸ queued — run with <code>/run</code></pre>`; }
   }
   _receipt(ev) {
     this._lastReceipt = ev.kappa;
@@ -187,6 +203,9 @@ export class REPL {
   }
 
   _line(html) { this.els.transcript.append(el("div", "note", html)); this._scroll(); }
+  // a line that updates in place — for streaming model-load status (returns an updater).
+  progressLine(html) { const d = el("div", "note", html); this.els.transcript.append(d); this._scroll(); return (h) => { d.innerHTML = h; this._scroll(); }; }
+  setModel(name) { this.modelName = name; this.setStatus(); }
   _scroll() { this.els.transcript.scrollTop = this.els.transcript.scrollHeight; }
 
   // ── permission prompt (returns "allow"|"deny"|"always") ─────────────────────────────────────
@@ -222,7 +241,7 @@ export class REPL {
   _closeViewer() { if (this.els.viewer) { this.els.viewer.hidden = true; document.body.classList.remove("has-viewer"); } }
 
   setStatus() {
-    if (this.els.stProvider) this.els.stProvider.textContent = this.agent.providerId === "local" ? "local agent" : "holo q";
+    if (this.els.stProvider) this.els.stProvider.textContent = this.agent.providerId === "local" ? "local agent" : ("holo q" + (this.modelName ? " · " + this.modelName : ""));
     if (this.els.stMode) this.els.stMode.textContent = this.agent.mode;
     if (this.els.stCtx) this.els.stCtx.textContent = Math.min(100, Math.round((this.ctxTokens / this.maxCtx) * 100)) + "% ctx";
     if (this.els.stCost) this.els.stCost.textContent = "$0.00";

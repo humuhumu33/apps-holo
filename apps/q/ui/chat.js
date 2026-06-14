@@ -8,6 +8,7 @@
 import { normMessage } from "../core/schema.js";
 import { verifyIntegrity } from "../core/kappa.js";
 import { runToolLoop, frameAgenticTurn } from "../core/tools.js";
+import { parseArtifacts, stripArtifacts, artifactInstructions } from "../render/artifacts.js";
 
 export function makeChat({ ctx, view, els, t, toast }) {
   const { state, bus, chatStore } = ctx;
@@ -98,13 +99,29 @@ export function makeChat({ ctx, view, els, t, toast }) {
 
     // 1 · the user turn — framed EXACTLY as it will run (plain, or agentic with the tools
     //     system block), so the stored tokenIds keep the ctx-concat invariant of the tree.
+    //     The system layers compose: preset prefix ⊕ active agent instructions ⊕ memory ⊕ artifacts.
     const ctxIds = threadIds();
-    const liveTools = ctx.mcpHub ? ctx.mcpHub.enabledTools() : [];
-    const isAgentic = liveTools.length > 0 && engine.model.qwen;
+    const mcpTools = ctx.mcpHub ? ctx.mcpHub.enabledTools() : [];
+    const agentSel = state.agent;   // the active agent (κ-verified) shapes tools + instructions
+    const liveTools = [
+      ...(agentSel && agentSel.tools.length ? mcpTools.filter((x) => agentSel.tools.includes(x.def.name)) : mcpTools),
+      ...(ctx.memory ? ctx.memory.localTools() : []),
+      ...(state.mode === "code" ? ctx.codeTools() : []),   // Code mode: native OPFS file tools (read/write/edit/list/grep) → agentic coding
+      ...(state.mode === "code" ? ctx.skillTools() : []),  // self-evolving skills: list/read/save (agentskills.io-compatible, UOR-sealed)
+    ];
+    const sysParts = [];
+    if (state.preset?.promptPrefix?.trim()) sysParts.push(state.preset.promptPrefix.trim());
+    if (agentSel?.instructions?.trim()) sysParts.push(agentSel.instructions.trim());
+    if (ctx.memory) { const mem = await ctx.memory.injection(); if (mem) sysParts.push(mem); }
+    if (state.mode === "code" || ctx.settings.get("artifacts") !== false) sysParts.push(artifactInstructions());   // Code mode always builds
+    if (state.mode === "code" && ctx.skillsDiscoveryPrompt) { try { const sd = await ctx.skillsDiscoveryPrompt(); if (sd) sysParts.push(sd); } catch {} }   // progressive disclosure: learned skills (names+descriptions)
+    const extraSystem = sysParts.join("\n\n");
+    const isAgentic = liveTools.length > 0 && engine.model.qwen && engine.model.tools !== false;   // small ternary models opt out of tool framing
     const framed = isAgentic
-      ? frameAgenticTurn({ tools: liveTools, promptText, hasHistory: ctxIds.length > 0, extraSystem: state.preset?.promptPrefix?.trim() || "" })
+      ? frameAgenticTurn({ tools: liveTools, promptText, hasHistory: ctxIds.length > 0, extraSystem })
       : engine.frameTurn(applyPrefix(promptText, ctxIds.length > 0), ctxIds.length > 0);
     const turnIds = engine.tokenize(framed);
+    if (engine.model.bos && engine.bosId != null && ctxIds.length === 0) turnIds.unshift(engine.bosId);   // models whose chat template REQUIRES a leading BOS (Falcon-E, LLaMA-3)
     const userRow = await persistMessage({
       messageId: chatStore.newId("msg"), conversationId: state.convId, sender: "User",
       isCreatedByUser: true, text: promptText, tokenIds: turnIds,
@@ -124,9 +141,14 @@ export function makeChat({ ctx, view, els, t, toast }) {
         const stream = view.startStream();
         const res = await runToolLoop({
           engine, tools: liveTools, promptText, ctxIds, firstFramed: framed, signal: state.abort.signal,
-          onToken: ({ text, ids: all, stats: s }) => { stream.update(text); stats = s; bus.emit("genstats", s); setStatus(`<span class="gen">${t("com_ui_generating")}</span> · ${kChip(engine.fingerprint(all))}`); },
+          onToken: ({ text, ids: all, stats: s }) => { stream.update(text); stream.stats(s); stats = s; bus.emit("genstats", s); setStatus(`<span class="gen">${t("com_ui_generating")}</span> · ${kChip(engine.fingerprint(all))}`); },
           onToolCall: ({ name, server }) => { stream.trail(t("com_tools_using", { name }) + ` <span style="color:var(--faint)">· ${server}</span>`); },
-          onToolResult: ({ name, ok }) => { stream.trail(`${ok ? "✓" : "✗"} ${name}`); },
+          onToolResult: ({ name, ok, render }) => {
+            stream.trail(`${ok ? "✓" : "✗"} ${name}`);
+            // build_app → render the sealed object LIVE (the neural-computer flagship: agent builds
+            // a real app, it runs in-tab, the κ chip re-derives every byte — serverless, verifiable).
+            if (render && render.kind === "app") { try { bus.emit("app-preview", render); } catch {} }
+          },
         });
         stream.done();
         // the user row carries the framed first turn; the assistant row carries EVERYTHING the
@@ -144,7 +166,7 @@ export function makeChat({ ctx, view, els, t, toast }) {
         const res = await engine.generate(ids, {
           signal: state.abort.signal,
           onToken: ({ text, ids: all, stats: s }) => {
-            stream.update(text);
+            stream.update(text); stream.stats(s);
             stats = s; bus.emit("genstats", s);
             setStatus(`<span class="gen">${t("com_ui_generating")}</span> · ${kChip(engine.fingerprint(all))}`);
           },
@@ -160,6 +182,13 @@ export function makeChat({ ctx, view, els, t, toast }) {
       bus.emit("streaming", false);
     }
     if (!outIds || !outIds.length) { setStatus(""); view.render(activeThread(), siblingsOf); return; }
+
+    // 2b · artifacts: parse :::artifact blocks out of the answer, seal each version as a
+    //      κ-object, open the panel; the message keeps a compact reference card instead.
+    try {
+      const arts = parseArtifacts(outText);
+      if (arts.length && ctx.artifactsTab) { await ctx.artifactsTab.ingest(arts); outText = stripArtifacts(outText); }
+    } catch {}
 
     // 3 · seal the PROV-O receipt (the agentic work-trail rides prov:used) + persist the turn
     const rec = await engine.buildReceipt({

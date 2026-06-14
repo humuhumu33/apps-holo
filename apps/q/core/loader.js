@@ -6,17 +6,37 @@
 // still exposed for the probe + system-monitor panels.)
 
 import init, { kappa, qvac_load_model, qvac_load_gpu, qvac_tokenize, qvac_continue, qvac_gpu_manifest, qvac_gpu_tensor, qvac_gpu_free, qvac_panic_hook } from "../pkg/holospaces_web.js";
-import { createQvacGPU } from "../qvac-gpu.js?v=25";
+import { createQvacGPU } from "../qvac-gpu.js?v=60";
+import { modelAsSource } from "./semantic.js";   // C2: a loaded model carries a W3C @type (schema:SoftwareSourceCode)
+
+// the model κ-object's W3C linked-data view — content-addressed identity (Law L1) + schema.org type.
+const modelLinkedData = (m, root) => modelAsSource({
+  name: m.name, family: m.fam, params: m.size, format: m.fmt,
+  kappa: root ? (String(root).startsWith("did:") ? root : "did:holo:" + String(root)) : "did:holo:sha256:0",
+});
 
 // The compiled κ-objects present on disk (models/<name>, built by compile2bit.mjs). Each loads
 // DIRECT off the substrate (verified by re-derivation, no re-quant) via its `kappaUrl`.
 // cap = max NEW tokens per turn; ctx = KV-cache positions allocated on the GPU (the context
 // window — sized so agentic turns with tool schemas + tool responses fit; KV VRAM scales with it).
 export const MODELS = [
-  { fam: "Qwen2.5", name: "Qwen2.5-1.5B", kappaUrl: "./models/qwen2.5-1.5b-q3", size: "0.7 GB", fmt: "Q3 κ", cap: 900, ctx: 3072, gpu: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, kappa: true },
-  { fam: "Qwen2.5", name: "Qwen2.5-7B", kappaUrl: "./models/qwen2.5-7b-q4", size: "3.6 GB", fmt: "Q4 κ", cap: 900, ctx: 3072, gpu: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, kappa: true },
-  { fam: "Qwen2.5", name: "Qwen2.5-14B · Q3", kappaUrl: "./models/qwen2.5-14b-q3", size: "6.2 GB", fmt: "Q3 κ", cap: 900, ctx: 2048, gpu: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, kappa: true },
-  { fam: "Qwen2.5", name: "Qwen2.5-14B · Q4", kappaUrl: "./models/qwen2.5-14b-q4", size: "7.3 GB", fmt: "Q4 κ", cap: 900, ctx: 2048, gpu: true, gpuOnly: true, chat: true, qwen: true, rep: 1.05, kappa: true },
+  // NATIVELY-TERNARY κ-objects (t2, 1.58 bpw trained-in — see the atlas-bridge witness receipts):
+  // Falcon-E: its declared ChatML template STALLS empirically (instant <|end_of_text|>); the
+  // measured working frame is word-style "User:/Falcon:" with a textual stop (q-falcon-templates sweep).
+  { fam: "Falcon-E", name: "Falcon-E-3B · ternary", kappaUrl: "./models/falcon-e-3b", size: "0.63 GB", fmt: "t2 1.58-bit κ", cap: 200, ctx: 3000, kv4: true, gpu: true, gpuOnly: true, chat: true, userWord: true, stopText: "\nUser:", tools: false, rep: 1.18, kappa: true },
+  { fam: "BitNet", name: "BitNet-2B-4T · ternary", kappaUrl: "./models/bitnet-2b", size: "0.69 GB", fmt: "t2 1.58-bit κ", cap: 900, ctx: 3000, kv4: true, gpu: true, gpuOnly: true, chat: true, llama3: true, tools: false, bos: true, eosText: "<|eot_id|>", rep: 1.05, kappa: true },
+  // TriLM: the LARGEST natively-ternary-trained model (Spectra 3.9B, ICLR'25); per-row/channel
+  // scale structure → t2r (trit codes + per-256-block scales, exact). BASE model → QA frame + stop.
+  { fam: "TriLM", name: "TriLM-3.9B · ternary", kappaUrl: "./models/trilm-3.9b", size: "0.87 GB", fmt: "t2r 2.1-bit κ", cap: 200, ctx: 3000, kv4: true, gpu: true, gpuOnly: true, chat: true, stopText: "\nQuestion:", tools: false, rep: 1.18, kappa: true },
+  // AGENTIC CODER: Qwen2.5-Coder-7B (q3f) — the Holo Code agent brain. Qwen2.5 arch ⇒ ChatML +
+  // agentic tool framing work (capability floor for tool use is ~7B; the small ternary models opt out).
+  // Self-contained κ-object: tokenizer bundled (source="tokenizer.gguf"), no external dependency.
+  { fam: "Qwen2.5-Coder", name: "Qwen2.5-Coder-7B · agentic", kappaUrl: "./models/qwen-coder-7b", size: "3.4 GB", fmt: "q3f κ", cap: 900, ctx: 3000, kv4: true, gpu: true, gpuOnly: true, chat: true, code: true, qwen: true, rep: 1.05, kappa: true },
+  // MIXTURE-OF-EXPERTS (G5): OLMoE-1B-7B (Allen AI, Apache-2.0) — 64 experts, 8 active/token, ~1.3B
+  // active of 7B. The first RESIDENT-MoE κ-object: experts RAM-resident + CPU top-k router (softmax
+  // over all 64, no renorm = OLMoE norm_topk_prob:false). q4 (the engine's resident expert FFN path).
+  { fam: "OLMoE", name: "OLMoE-1B-7B · MoE (64×8)", kappaUrl: "./models/olmoe-1b-7b", size: "3.6 GB", fmt: "q4 MoE κ", cap: 400, ctx: 3000, kv4: false, gpu: true, gpuOnly: true, chat: true, olmo: true, bos: true, eosText: "<|endoftext|>", tools: false, rep: 1.1, kappa: true },
+  // Qwen κ-objects (q3f/q4) were pruned from disk for space — re-derive via compile2bit, then re-list.
 ];
 const kvOf = (m) => Math.max(96, (m.ctx || m.cap) + 8);
 
@@ -91,14 +111,18 @@ async function loadKappa(m, onStatus, onProgress) {
   const hdr = await ing.readHeader(info.source, ing.rangeReader());
   const lr = JSON.parse(qvac_load_gpu(hdr.headerBytes));
   if (lr.error) { onStatus("tokenizer error: " + lr.error); return null; }
+  if (m.eosText) { try { const e = JSON.parse(qvac_tokenize(m.eosText)).ids; if (e && e.length === 1) lr.eos = e[0]; } catch {} }   // chat-stop override (e.g. LLaMA-3 <|eot_id|> ≠ header eos)
   qvac_gpu_free();
-  const sm = m.stream || window.__kappaStream || false;
+  manifest.kv4 = !!m.kv4;                                  // int4 KV cache (E6) — catalog opt-in
+  // MoE forward reads the layer-packed attention (Wb[l]) + RAM-resident experts (readExpert via
+  // fetchTensor) — i.e. stream="layer": attention JS-resident & paged per token, experts cached.
+  const sm = manifest.moe ? "layer" : (m.stream || window.__kappaStream || false);
   onStatus(`Building engine from κ-object (${info.mode === "q4" ? "native Q4" : info.incoherent ? "incoherent 2-bit" : "LDLQ 2-bit"}, ${sm || "resident"}, no requant)…`);
   const prog = (done, total) => onProgress(done, total, "streaming");
   const gpu = await createQvacGPU(manifest, fetchTensor, kvOf(m), lr.eos ?? 2, sm, sm ? prog : null);
   window.__gpu = gpu;
   onStatus("");
-  return { gpu, info: lr, manifest, imageKappa: info.root || null };
+  return { gpu, info: lr, manifest, imageKappa: info.root || null, ld: modelLinkedData(m, info.root) };
 }
 
 // Very-large-model path: the GGUF never enters wasm; only the header does (tokenizer + manifest),

@@ -1,221 +1,355 @@
 {
   "@context": {
-    "dcterms": "http://purl.org/dc/terms/"
+    "dcterms": "http://purl.org/dc/terms/",
+    "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:b43aa2c9c0ba0b35b0201da7afbc1a51a9839b2f583b3d9417b06c9741ec0d53",
+  "root": "did:holo:sha256:95e42ca5bbe1e3b712c3103d9682bf118ffc920814ac92dd0a387602bd57bc9c",
   "identifier": "org.hologram.HoloMusic",
   "algo": "sha256",
-  "files": 35,
+  "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
+  "holo:atlasCoordinate": {
+    "space": "Φ-Atlas-12288",
+    "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
+    "cell": 11420,
+    "page": 44,
+    "byte": 156,
+    "r96": 60,
+    "phi": 11420
+  },
+  "files": 37,
   "closure": {
+    "apps/music/feed/make-showcase.mjs": {
+      "kappa": "did:holo:sha256:b5b20fde56a17c570d5e88e69f82f4bea3743d950e9597b342b4223ebf2fcb50",
+      "sri": "sha256-tbIP3lahfFcNXojmn4L0vqN0PZUOlZezQrQiPr8vy1A=",
+      "multibase": "uEiC1sg_eVqF8Vw1eiOafgvS-o3Q9lQ6Vl7NCtCI-vy_LUA",
+      "bytes": 3297,
+      "alsoKnownAs": [
+        "did:holo:blake3:c293cf234b9a9d8417ebd75c305429b7e64c29cfcd01c11cf05c8c573ecfb74a"
+      ]
+    },
+    "apps/music/feed/showcase.json": {
+      "kappa": "did:holo:sha256:316267adacf8552070aedb5edf191b3866d339e946cb3338854476e9cdd474f1",
+      "sri": "sha256-MWJnraz4VSBwrtte3xkbOGbTOelGyzM4hUR26c3UdPE=",
+      "multibase": "uEiAxYmetrPhVIHCu217fGRs4ZtM56UbLMziFRHbpzdR08Q",
+      "bytes": 4167,
+      "alsoKnownAs": [
+        "did:holo:blake3:3cb7c7d17971d57dcc6bddec437e016755b8486b32270322cd5a95a05946bdf8"
+      ]
+    },
     "apps/music/holospace.json": {
-      "kappa": "did:holo:sha256:77572d435da28133a6e15e2c8807fb9959fc874d3117e7b744351738f43cbe9b",
-      "sri": "sha256-d1ctQ12igTOm4V4siAf7mVn8h00xF+e3RDUXOPQ8vps=",
-      "multibase": "uEiB3Vy1DXaKBM6bhXiyIB_uZWfyHTTEX57dENRc49Dy-mw",
-      "bytes": 1976
+      "kappa": "did:holo:sha256:e675de108f5eb4a0684c26a0e926b0d03a3702dbabe1b7317266a986dfb9abbe",
+      "sri": "sha256-5nXeEI9etKBoTCag6Saw0Do3Atur4bcxcmapht+5q74=",
+      "multibase": "uEiDmdd4Qj160oGhMJqDpJrDQOjcC26vhtzFyZqmG37mrvg",
+      "bytes": 1964,
+      "alsoKnownAs": [
+        "did:holo:blake3:78f488c4234c01758bf1475f9d5c2657c327cbd62aa3d29940404c96d8b66733"
+      ]
     },
     "apps/music/icon.svg": {
       "kappa": "did:holo:sha256:6dc8db50c31378a05fa6d7f3a3cf1ddcc29d5ffc628dd2361f8ae01c3d2d0296",
       "sri": "sha256-bcjbUMMTeKBfptfzo88d3MKdX/xijdI2H4rgHD0tApY=",
       "multibase": "uEiBtyNtQwxN4oF-m1_Ojzx3cwp1f_GKN0jYfiuAcPS0Clg",
-      "bytes": 293
+      "bytes": 293,
+      "alsoKnownAs": [
+        "did:holo:blake3:e104e556d1a2357d4c4b4d900ef3c957c582f0684e220eae8c11efed74ae233d"
+      ]
     },
     "apps/music/index.html": {
-      "kappa": "did:holo:sha256:877b26e81c3b4b70c03832bb5cacfd97a1fd98c28a62e760b57e73807dbc4d5c",
-      "sri": "sha256-h3sm6Bw7S3DAODK7XKz9l6H9mMKKYudgtX5zgH28TVw=",
-      "multibase": "uEiCHeyboHDtLcMA4MrtcrP2Xof2Ywopi52C1fnOAfbxNXA",
-      "bytes": 136188
+      "kappa": "did:holo:sha256:94d178369f09b63e4bf3f16b6890fe62e9847ec3116474d2cee3008f32558fcd",
+      "sri": "sha256-lNF4Np8Jtj5L8/FraJD+YumEfsMRZHTSzuMAjzJVj80=",
+      "multibase": "uEiCU0Xg2nwm2Pkvz8WtokP5i6YR-wxFkdNLO4wCPMlWPzQ",
+      "bytes": 138794,
+      "alsoKnownAs": [
+        "did:holo:blake3:92f67ce68f8e897b1e900089d2d228df25b8289fbae383328fe25b8c058ba930"
+      ]
     },
     "apps/music/music/Hologram Collective/Kappa Sessions/01 - Boot Chime.wav": {
       "kappa": "did:holo:sha256:758a2ad5cd9512ae347efdb1ec0bb3f67d9a9071d193e64f6125ad0541afee7f",
       "sri": "sha256-dYoq1c2VEq40fv2x7Auz9n2akHHRk+ZPYSWtBUGv7n8=",
       "multibase": "uEiB1iirVzZUSrjR-_bHsC7P2fZqQcdGT5k9hJa0FQa_ufw",
-      "bytes": 962360
+      "bytes": 962360,
+      "alsoKnownAs": [
+        "did:holo:blake3:e4310bb6ae07184e5b6bce67ba770993dd3d9f0f4c5ebe9e7f12889bec4a664a"
+      ]
     },
     "apps/music/music/Hologram Collective/Kappa Sessions/02 - Kappa Groove.wav": {
       "kappa": "did:holo:sha256:3f7ef97d8f16bc5231ccddf6ec7c7fdc12b85377752c2fe1478656150586173c",
       "sri": "sha256-P375fY8WvFIxzN327Hx/3BK4U3d1LC/hR4ZWFQWGFzw=",
       "multibase": "uEiA_fvl9jxa8UjHM3fbsfH_cErhTd3UsL-FHhlYVBYYXPA",
-      "bytes": 962362
+      "bytes": 962362,
+      "alsoKnownAs": [
+        "did:holo:blake3:0146d2c752fa83674bc69467668f571025cb53f0b06a2827b0e31b1a62b7cb69"
+      ]
     },
     "apps/music/music/Hologram Collective/Kappa Sessions/03 - Content Address.wav": {
       "kappa": "did:holo:sha256:b2e5bef4fdb398147c9e36af427cbe385c14153f755ee9f113416c065ed55fb2",
       "sri": "sha256-suW+9P2zmBR8njavQny+OFwUFT91XunxE0FsBl7VX7I=",
       "multibase": "uEiCy5b70_bOYFHyeNq9CfL44XBQVP3Ve6fETQWwGXtVfsg",
-      "bytes": 1122724
+      "bytes": 1122724,
+      "alsoKnownAs": [
+        "did:holo:blake3:5e5ab202b332f94733d7b325c509a6bf32224769e940d30672eae85202eae959"
+      ]
     },
     "apps/music/music/Hologram Collective/Kappa Sessions/04 - Merkle Dance.wav": {
       "kappa": "did:holo:sha256:9a68453f141d66fe138ef33d709e8cf359bcf896070049d8b5834832704a92a6",
       "sri": "sha256-mmhFPxQdZv4TjvM9cJ6M81m8+JYHAEnYtYNIMnBKkqY=",
       "multibase": "uEiCaaEU_FB1m_hOO8z1wnozzWbz4lgcASdi1g0gycEqSpg",
-      "bytes": 962362
+      "bytes": 962362,
+      "alsoKnownAs": [
+        "did:holo:blake3:c429281851ebdbdaee1b9b018639f8f75bd5f00af1453c3525f2c9a4bfe436f9"
+      ]
     },
     "apps/music/music/Hologram Collective/Kappa Sessions/cover.svg": {
       "kappa": "did:holo:sha256:539df0b0514af0918a168dd8dad5f2f928e947847ace80c770e3d1676dd9d031",
       "sri": "sha256-U53wsFFK8JGKFo3Y2tXy+SjpR4R6zoDHcOPRZ23Z0DE=",
       "multibase": "uEiBTnfCwUUrwkYoWjdja1fL5KOlHhHrOgMdw49FnbdnQMQ",
-      "bytes": 2833
+      "bytes": 2833,
+      "alsoKnownAs": [
+        "did:holo:blake3:300bc8c5fe7cf6dfcfc61a0601b4e16082990da558f93b2408c74ab451228d59"
+      ]
     },
     "apps/music/music/Merkle Forest/Verifiable Dawn/01 - Quiet Root.wav": {
       "kappa": "did:holo:sha256:72815ca36307aba3ea0b427b2a17780238f71cf73db6e59087c112f162974df3",
       "sri": "sha256-coFco2MHq6PqC0J7Khd4Ajj3HPc9tuWQh8ES8WKXTfM=",
       "multibase": "uEiBygVyjYwero-oLQnsqF3gCOPcc9z225ZCHwRLxYpdN8w",
-      "bytes": 1260192
+      "bytes": 1260192,
+      "alsoKnownAs": [
+        "did:holo:blake3:46352d9e4c5085593a58c138dd9d0f674c110b2ce7db7a2bcc861ec38403a2da"
+      ]
     },
     "apps/music/music/Merkle Forest/Verifiable Dawn/02 - Branch & Leaf.wav": {
       "kappa": "did:holo:sha256:431c5bcf205bbbaa41f733844a859314a8689df515ba67b3c4395753ec460349",
       "sri": "sha256-QxxbzyBbu6pB9zOESoWTFKhonfUVumezxDlXU+xGA0k=",
       "multibase": "uEiBDHFvPIFu7qkH3M4RKhZMUqGid9RW6Z7PEOVdT7EYDSQ",
-      "bytes": 1008194
+      "bytes": 1008194,
+      "alsoKnownAs": [
+        "did:holo:blake3:747ceb3782306112e8798f633336d4396f3f868c7768aa229b618a76657da1bd"
+      ]
     },
     "apps/music/music/Merkle Forest/Verifiable Dawn/03 - Proof of Light.wav": {
       "kappa": "did:holo:sha256:0c139113742d13b894b0ea370c1ef8150bd0a58f9133aa1f29b11e2396b06e66",
       "sri": "sha256-DBORE3QtE7iUsOo3DB74FQvQpY+RM6ofKbEeI5awbmY=",
       "multibase": "uEiAME5ETdC0TuJSw6jcMHvgVC9Clj5Ezqh8psR4jlrBuZg",
-      "bytes": 1008196
+      "bytes": 1008196,
+      "alsoKnownAs": [
+        "did:holo:blake3:573092383deb82e607ece508c19b6960e2a97932b7258192a3ce98d65da22bb4"
+      ]
     },
     "apps/music/music/Merkle Forest/Verifiable Dawn/cover.svg": {
       "kappa": "did:holo:sha256:b1264bf73f455119dac61b611215f6cf3393aee9022c46ffa98a2ff060b9f5fd",
       "sri": "sha256-sSZL9z9FURnaxhthEhX2zzOTrukCLEb/qYov8GC59f0=",
       "multibase": "uEiCxJkv3P0VRGdrGG2ESFfbPM5Ou6QIsRv-pii_wYLn1_Q",
-      "bytes": 2821
+      "bytes": 2821,
+      "alsoKnownAs": [
+        "did:holo:blake3:81c85dd7fb63647ddb2577449320e596ade0e9092ff6f8a0b43311d41c127451"
+      ]
     },
     "apps/music/music/PROVENANCE.txt": {
       "kappa": "did:holo:sha256:dd570311f238291b7fa4b4d314b81ea20e27fc275434717a2f39d92a7cf6a4f2",
       "sri": "sha256-3VcDEfI4KRt/pLTTFLgeog4n/CdUNHF6LznZKnz2pPI=",
       "multibase": "uEiDdVwMR8jgpG3-ktNMUuB6iDif8J1Q0cXovOdkqfPak8g",
-      "bytes": 772
+      "bytes": 772,
+      "alsoKnownAs": [
+        "did:holo:blake3:8e14538bbbdaf172b343ed5347a4fd975828efaddfbfba75a7876b2583667aa6"
+      ]
     },
     "apps/music/music/The Content Address/Law L5/01 - Re-derive.wav": {
       "kappa": "did:holo:sha256:8be5cb42d0e06fde21b80eef06a4f96e0b3f8635d396ce41f02cc2de2d41b1ed",
       "sri": "sha256-i+XLQtDgb94huA7vBqT5bgs/hjXTls5B8CzC3i1Bse0=",
       "multibase": "uEiCL5ctC0OBv3iG4Du8GpPluCz-GNdOWzkHwLMLeLUGx7Q",
-      "bytes": 769918
+      "bytes": 769918,
+      "alsoKnownAs": [
+        "did:holo:blake3:2410870932372a916e6d9b32893253c6c06118cc02f72b62d07c7d4c2abf0061"
+      ]
     },
     "apps/music/music/The Content Address/Law L5/02 - Sealed Bytes.wav": {
       "kappa": "did:holo:sha256:d89bee015342dd878c68a4f65ee2040b940ec79ba42a3ec58768b5070e9c9a14",
       "sri": "sha256-2JvuAVNC3YeMaKT2XuIEC5QOx5ukKj7Fh2i1Bw6cmhQ=",
       "multibase": "uEiDYm-4BU0Ldh4xopPZe4gQLlA7Hm6QqPsWHaLUHDpyaFA",
-      "bytes": 769922
+      "bytes": 769922,
+      "alsoKnownAs": [
+        "did:holo:blake3:96d5c3325d3b4ab75d77c7cfa39d97b677582d79909898acf9cf1471a61ece96"
+      ]
     },
     "apps/music/music/The Content Address/Law L5/03 - Verified at Rest.wav": {
       "kappa": "did:holo:sha256:a8b7da68912b5330139c5abd74b69fd4b03e42a42a4e5efdd34adf69381aba3f",
       "sri": "sha256-qLfaaJErUzATnFq9dLaf1LA+QqQqTl7900rfaTgauj8=",
       "multibase": "uEiCot9pokStTMBOcWr10tp_UsD5CpCpOXv3TSt9pOBq6Pw",
-      "bytes": 962358
+      "bytes": 962358,
+      "alsoKnownAs": [
+        "did:holo:blake3:5c17dcb828edf41cf1d1cef6f5eddae70418a34cf9b93dbafc7c1fb354a91b80"
+      ]
     },
     "apps/music/music/The Content Address/Law L5/04 - Forge Refused.wav": {
       "kappa": "did:holo:sha256:5fefbce6cccb9e1856cc7838e7e931a930a52ab8ed56c1eca5b7ceea05ec6a20",
       "sri": "sha256-X++85szLnhhWzHg45+kxqTClKrjtVsHspbfO6gXsaiA=",
       "multibase": "uEiBf77zmzMueGFbMeDjn6TGpMKUquO1Wweylt87qBexqIA",
-      "bytes": 769922
+      "bytes": 769922,
+      "alsoKnownAs": [
+        "did:holo:blake3:0658aa65f6da3fa35f226db9eef4f15a729c3e297ccd7037da7dd3f76a1cf9b8"
+      ]
     },
     "apps/music/music/The Content Address/Law L5/cover.svg": {
       "kappa": "did:holo:sha256:a5a163b442962915dd90c8ed7ee19002e44d156f15cbc5988e22fcb69cb41337",
       "sri": "sha256-paFjtEKWKRXdkMjtfuGQAuRNFW8Vy8WYjiL8tpy0Ezc=",
       "multibase": "uEiCloWO0QpYpFd2QyO1-4ZAC5E0VbxXLxZiOIvy2nLQTNw",
-      "bytes": 2816
+      "bytes": 2816,
+      "alsoKnownAs": [
+        "did:holo:blake3:497888060ee0cbfe33422266d66ea63cd880f86c5a16771f07b2a2b3cd9e4fb9"
+      ]
     },
     "apps/music/music/art/539df0b0514af0918a168dd8dad5f2f928e947847ace80c770e3d1676dd9d031.svg": {
       "kappa": "did:holo:sha256:539df0b0514af0918a168dd8dad5f2f928e947847ace80c770e3d1676dd9d031",
       "sri": "sha256-U53wsFFK8JGKFo3Y2tXy+SjpR4R6zoDHcOPRZ23Z0DE=",
       "multibase": "uEiBTnfCwUUrwkYoWjdja1fL5KOlHhHrOgMdw49FnbdnQMQ",
-      "bytes": 2833
+      "bytes": 2833,
+      "alsoKnownAs": [
+        "did:holo:blake3:300bc8c5fe7cf6dfcfc61a0601b4e16082990da558f93b2408c74ab451228d59"
+      ]
     },
     "apps/music/music/art/a5a163b442962915dd90c8ed7ee19002e44d156f15cbc5988e22fcb69cb41337.svg": {
       "kappa": "did:holo:sha256:a5a163b442962915dd90c8ed7ee19002e44d156f15cbc5988e22fcb69cb41337",
       "sri": "sha256-paFjtEKWKRXdkMjtfuGQAuRNFW8Vy8WYjiL8tpy0Ezc=",
       "multibase": "uEiCloWO0QpYpFd2QyO1-4ZAC5E0VbxXLxZiOIvy2nLQTNw",
-      "bytes": 2816
+      "bytes": 2816,
+      "alsoKnownAs": [
+        "did:holo:blake3:497888060ee0cbfe33422266d66ea63cd880f86c5a16771f07b2a2b3cd9e4fb9"
+      ]
     },
     "apps/music/music/art/b1264bf73f455119dac61b611215f6cf3393aee9022c46ffa98a2ff060b9f5fd.svg": {
       "kappa": "did:holo:sha256:b1264bf73f455119dac61b611215f6cf3393aee9022c46ffa98a2ff060b9f5fd",
       "sri": "sha256-sSZL9z9FURnaxhthEhX2zzOTrukCLEb/qYov8GC59f0=",
       "multibase": "uEiCxJkv3P0VRGdrGG2ESFfbPM5Ou6QIsRv-pii_wYLn1_Q",
-      "bytes": 2821
+      "bytes": 2821,
+      "alsoKnownAs": [
+        "did:holo:blake3:81c85dd7fb63647ddb2577449320e596ade0e9092ff6f8a0b43311d41c127451"
+      ]
     },
     "apps/music/music/library.json": {
       "kappa": "did:holo:sha256:b6209a8211c4d40adf5e62dcee75fbf9d35410d7871fa70ca9ca8c6dc7eb60da",
       "sri": "sha256-tiCaghHE1ArfXmLc7nX7+dNUENeHH6cMqcqMbcfrYNo=",
       "multibase": "uEiC2IJqCEcTUCt9eYtzudfv501QQ14cfpwypyoxtx-tg2g",
-      "bytes": 13286
+      "bytes": 13286,
+      "alsoKnownAs": [
+        "did:holo:blake3:b1db6a3a7c679cc6b2ad5a4bc65d4f66ae34b94ea66a8bf46d18d0a1b990c32c"
+      ]
     },
     "apps/music/music/library.uor.json": {
       "kappa": "did:holo:sha256:cc4a3b5905f355502156de73682bc238823d49b31ac8279d4f78470fd9fa9d48",
       "sri": "sha256-zEo7WQXzVVAhVt5zaCvCOII9SbMayCedT3hHD9n6nUg=",
       "multibase": "uEiDMSjtZBfNVUCFW3nNoK8I4gj1JsxrIJ51PeEcP2fqdSA",
-      "bytes": 26967
+      "bytes": 26967,
+      "alsoKnownAs": [
+        "did:holo:blake3:72c679d17a468ba4ee4a46e924babf5587521d87aee286a45f81a104020afe5b"
+      ]
     },
     "apps/music/music/make-music.mjs": {
       "kappa": "did:holo:sha256:5d9f8dd82dc745ea189c21f257ddb562c13ada20aa84a9f2d3eb35d15f670acd",
       "sri": "sha256-XZ+N2C3HReoYnCHyV921YsE62iCqhKny0+s10V9nCs0=",
       "multibase": "uEiBdn43YLcdF6hicIfJX3bViwTraIKqEqfLT6zXRX2cKzQ",
-      "bytes": 13487
+      "bytes": 13487,
+      "alsoKnownAs": [
+        "did:holo:blake3:51e1f3b01364d4c3db83ebc47e01caec49f182289349a671eee5862cd073be07"
+      ]
     },
     "apps/music/music/music-manifest.json": {
       "kappa": "did:holo:sha256:8a5f6f095e227d178a4dfca47edced8bb0583ec11c0a22d53eaa3686aa3b7e44",
       "sri": "sha256-il9vCV4ifReKTfykftzti7BYPsEcCiLVPqo2hqo7fkQ=",
       "multibase": "uEiCKX28JXiJ9F4pN_KR-3O2LsFg-wRwKItU-qjaGqjt-RA",
-      "bytes": 561
+      "bytes": 561,
+      "alsoKnownAs": [
+        "did:holo:blake3:70765658a818b7ce7974a52ef92620f9f07c4d5133143897d01bb0354b5b3e07"
+      ]
     },
     "_shared/favicon.png": {
       "kappa": "did:holo:sha256:d6b1ebebae5132c2a1169af9c2094776a80d13e0169e2be8a0c1ad82e5acbd19",
       "sri": "sha256-1rHr665RMsKhFpr5wglHdqgNE+AWnivooMGtguWsvRk=",
       "multibase": "uEiDWsevrrlEywqEWmvnCCUd2qA0T4BaeK-igwa2C5ay9GQ",
-      "bytes": 4962
+      "bytes": 4962,
+      "alsoKnownAs": [
+        "did:holo:blake3:9601169b558b478af1ad1e5483bae5a97bf655e930580f6179bd1e18238514e3"
+      ]
     },
     "_shared/holo-audio.js": {
       "kappa": "did:holo:sha256:712ae4a08fa2396c85773b0202f0839b5c022f455e67d4ad905c6a84e86be864",
       "sri": "sha256-cSrkoI+iOWyFdzsCAvCDm1wCL0VeZ9StkFxqhOhr6GQ=",
       "multibase": "uEiBxKuSgj6I5bIV3OwIC8IObXAIvRV5n1K2QXGqE6GvoZA",
-      "bytes": 8639
+      "bytes": 8639,
+      "alsoKnownAs": [
+        "did:holo:blake3:5fb78c04fe7e1e663b0542aee02e3f34cc9cead835e142fa37dd03cd3004272b"
+      ]
     },
     "_shared/holo-manage.js": {
-      "kappa": "did:holo:sha256:e6b9058059b3b13e7d9d2879ea2f99881d66c8974b7bcfc774f1c3b9f5b09183",
-      "sri": "sha256-5rkFgFmzsT59nSh56i+ZiB1myJdLe8/HdPHDufWwkYM=",
-      "multibase": "uEiDmuQWAWbOxPn2dKHnqL5mIHWbIl0t7z8d08cO59bCRgw",
-      "bytes": 23450
+      "kappa": "did:holo:sha256:92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f",
+      "sri": "sha256-ktysDeRFMP56GYYHvT2vc04CEZo8nBuhW4cfj8PAeC8=",
+      "multibase": "uEiCS3KwN5EUw_noZhge9Pa9zTgIRmjycG6Fbhx-Pw8B4Lw",
+      "bytes": 25578,
+      "alsoKnownAs": [
+        "did:holo:blake3:c3f48e07cfdc9c74a91bcf5602af32e239242960bdf20105b42935d9ffbdabf4"
+      ]
     },
     "_shared/holo-mobile.css": {
-      "kappa": "did:holo:sha256:590dedd73cbdd94a82bf83b0bb2a4b2d3cb062cd7b7ef5ed6039e8460c8568a8",
-      "sri": "sha256-WQ3t1zy92UqCv4OwuypLLTywYs17fvXtYDnoRgyFaKg=",
-      "multibase": "uEiBZDe3XPL3ZSoK_g7C7KkstPLBizXt-9e1gOehGDIVoqA",
-      "bytes": 5187
+      "kappa": "did:holo:sha256:c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210",
+      "sri": "sha256-w3ql+l9cag2ft5/luYZhHSnJpcssr4AXZ7tgx0ENwhA=",
+      "multibase": "uEiDDeqX6X1xqDZ-3n-W5hmEdKcmlyyyvgBdnu2DHQQ3CEA",
+      "bytes": 5530,
+      "alsoKnownAs": [
+        "did:holo:blake3:05e0fa8c144dc445885bb830e9e6dd7bef5cc91090047fb06b637d8027f94e3b"
+      ]
     },
     "_shared/holo-object.js": {
       "kappa": "did:holo:sha256:ae2f0809078dc2eacfb8f3b4f114922e71b603b9ff1098fbdb203baeaac32335",
       "sri": "sha256-ri8ICQeNwurPuPO08RSSLnG2A7n/EJj72yA7rqrDIzU=",
       "multibase": "uEiCuLwgJB43C6s-487TxFJIucbYDuf8QmPvbIDuuqsMjNQ",
-      "bytes": 2247
+      "bytes": 2247,
+      "alsoKnownAs": [
+        "did:holo:blake3:d142ec120f22c8a7b6089c2a461c7e57d18396e082d82475cd14d503b280ab71"
+      ]
     },
     "_shared/holo-stations.js": {
       "kappa": "did:holo:sha256:151e9369bcbeed84e3c4ad80c1dfee60178de37883ceaeb938e4cb6ef510fc9c",
       "sri": "sha256-FR6Taby+7YTjxK2Awd/uYBeN43iDzq65OOTLbvUQ/Jw=",
       "multibase": "uEiAVHpNpvL7thOPErYDB3-5gF43jeIPOrrk45Mtu9RD8nA",
-      "bytes": 20067
+      "bytes": 20067,
+      "alsoKnownAs": [
+        "did:holo:blake3:04a0d5d588b91e1f3cc350c36152c26d4ad4f507bbcadcf3df641406716b481b"
+      ]
     },
     "_shared/holo-subsonic.js": {
       "kappa": "did:holo:sha256:e714066ead15b5e498acac7c67a25d170b47fc183f6d8ab840f1e87a195f6a8b",
       "sri": "sha256-5xQGbq0VteSYrKx8Z6JdFwtH/Bg/bYq4QPHoehlfaos=",
       "multibase": "uEiDnFAZurRW15JisrHxnol0XC0f8GD9tirhA8eh6GV9qiw",
-      "bytes": 23654
+      "bytes": 23654,
+      "alsoKnownAs": [
+        "did:holo:blake3:7dd1b79ba091d2d40d63dd8b337de883f13a98c881c55a47cef81a2edccfd87a"
+      ]
     },
     "_shared/holo-theme.js": {
-      "kappa": "did:holo:sha256:293a9ac28f6139046ef0300a444579adbee5eb7fb2e3f86f9305507cacc497c0",
-      "sri": "sha256-KTqawo9hOQRu8DAKREV5rb7l63+y4/hvkwVQfKzEl8A=",
-      "multibase": "uEiApOprCj2E5BG7wMApERXmtvuXrf7Lj-G-TBVB8rMSXwA",
-      "bytes": 40976
+      "kappa": "did:holo:sha256:ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7",
+      "sri": "sha256-zjg1mOtWMLE6C61ZqbQ1DZKQlLAcDNomyvJo9yeBzfc=",
+      "multibase": "uEiDOODWY61YwsToLrVmptDUNkpCUsBwM2ibK8mj3J4HN9w",
+      "bytes": 52285,
+      "alsoKnownAs": [
+        "did:holo:blake3:d2c97f86c9f27c4b75c5dbff9f07153255107932c4d62f5edfd2d4d87db05f61"
+      ]
     },
     "_shared/teleport.js": {
-      "kappa": "did:holo:sha256:e9464e1ccc25bd0ba2840ced25d7d1199794be73cf1c1ee98f7513bd0b6fd892",
-      "sri": "sha256-6UZOHMwlvQuihAztJdfRGZeUvnPPHB7pj3UTvQtv2JI=",
-      "multibase": "uEiDpRk4czCW9C6KEDO0l19EZl5S-c88cHumPdRO9C2_Ykg",
-      "bytes": 7931
+      "kappa": "did:holo:sha256:a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa",
+      "sri": "sha256-oOu8aWvaUVRye3a0LBGSEjHLxlLePnBd1rYyRW5vNKo=",
+      "multibase": "uEiCg67xpa9pRVHJ7drQsEZISMcvGUt4-cF3WtjJFbm80qg",
+      "bytes": 7973,
+      "alsoKnownAs": [
+        "did:holo:blake3:ccdc4c592f48919e1f0c142dbc677a7b2820e662d4c35ad5b02210b66955985b"
+      ]
     },
     "_shared/holo-conscience.js": {
-      "kappa": "did:holo:sha256:7be6f57e82f90eb55b0d4bc74e18cff9a944d9ba88d1d5ceccaf32d2bf4cf2b7",
-      "sri": "sha256-e+b1foL5DrVbDUvHThjP+alE2bqI0dXOzK8y0r9M8rc=",
-      "multibase": "uEiB75vV-gvkOtVsNS8dOGM_5qUTZuojR1c7MrzLSv0zytw",
-      "bytes": 18905
+      "kappa": "did:holo:sha256:27416ca6efa96e495734ba64d72011df21b33239a7fe0e6d230e30cbb0a5cb45",
+      "sri": "sha256-J0Fspu+pbklXNLpk1yAR3yGzMjmn/g5tIw4wy7Cly0U=",
+      "multibase": "uEiAnQWym76luSVc0umTXIBHfIbMyOaf-Dm0jDjDLsKXLRQ",
+      "bytes": 18905,
+      "alsoKnownAs": [
+        "did:holo:blake3:b54db6c7e89e3bb0deb0345ce9af80a5289496e4b13e9adfebf436c4964a1c1b"
+      ]
     }
   }
 }

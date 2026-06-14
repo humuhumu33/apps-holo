@@ -29,7 +29,7 @@ export function makeState() {
 
     // ui
     navOpen: window.innerWidth > 900,
-    panelOpen: window.innerWidth > 1280,
+    panelOpen: false,            // the chat is the product — the panel opens on demand
     panelTab: "params",
     settingsOpen: false,
 

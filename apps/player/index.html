@@ -29,7 +29,7 @@
         --t1: 16px; --t2: 20px; --t3: 26px; --t4: 42px; --t-hero: clamp(2.1rem, 4.4vw, 4.2rem);
         --hero-h: 62vh;                 /* ≈ 100vh / φ */
         --card-w: 16.2rem;              /* rail card; height = 9/16 */
-        --rad: 12px; --rad-lg: 16px;
+        --rad: 12px; --rad-lg: 16px; --top-h: 56px;   /* slim top bar (YouTube-clean) */
         --bg: var(--holo-bg, #0b0d10); --panel: var(--holo-surface, #14161b);
         --line: var(--holo-border, #23272f); --ink: var(--holo-ink, #f1f1f1);
         --dim: var(--holo-ink-dim, #9aa3ad); --acc: var(--holo-accent, #5b8cff);
@@ -48,12 +48,14 @@
 
       /* ── Top chrome — slim, only what's needed ──────────────────────────────── */
       header {
-        position: fixed; inset: 0 0 auto 0; height: var(--s6); z-index: 40;
+        position: fixed; inset: 0 0 auto 0; height: var(--top-h); z-index: 40;
         display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s4);
-        background: linear-gradient(180deg, rgba(8,10,13,0.92), rgba(8,10,13,0));
-        transition: background 0.25s;
+        background: linear-gradient(180deg, rgba(8,10,13,0.94), rgba(8,10,13,0));
+        transition: background 0.2s;
       }
       header.solid { background: rgba(9,11,14,0.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+      /* Keep the bar YouTube-clean: hide any OS-injected docked buttons (manage/share/etc.). */
+      #top > :not(.brand):not(nav):not(.sp):not(.search):not(.me) { display: none !important; }
       .brand { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 800; font-size: var(--t2); letter-spacing: -0.02em; }
       .brand .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--acc); box-shadow: 0 0 14px var(--acc); }
       nav { display: flex; gap: var(--s3); }
@@ -148,9 +150,44 @@
         padding: var(--s1) var(--s3); font-size: var(--t1); font-weight: 700; color: var(--ink); transition: opacity 0.6s; }
       .enhud .spark { color: #d2a8ff; }
       .enhud.dim { opacity: 0; }
+      /* Watch Together — overlay controls + reaction cameras */
+      .player-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding: var(--s4); pointer-events: none; }
+      .player-top .back { position: static; top: auto; left: auto; }   /* override the global absolute .back so the bar lays out */
+      .player-top .btn { pointer-events: auto; background: rgba(2,6,12,0.55); backdrop-filter: blur(8px); }
+      .watchbtn.on { background: var(--acc); color: #06101f; }
+      .watchpanel { position: absolute; top: calc(var(--s4) + var(--s6)); right: var(--s4); z-index: 7; width: 20rem; max-width: calc(100vw - 2 * var(--s4));
+        background: rgba(13,17,23,0.97); backdrop-filter: blur(20px) saturate(1.2); border: 1px solid var(--line); border-radius: var(--rad-lg);
+        padding: var(--s3); display: flex; flex-direction: column; gap: var(--s3); box-shadow: 0 1.5rem 3rem rgba(0,0,0,0.6); animation: wp-in 0.18s ease; }
+      @keyframes wp-in { from { opacity: 0; transform: translateY(-6px); } }
+      .wp-head { display: flex; align-items: center; gap: var(--s2); }
+      .wp-live { width: 9px; height: 9px; border-radius: 50%; background: #ff5c5c; box-shadow: 0 0 0 0 rgba(255,92,92,0.6); animation: wp-pulse 1.6s infinite; }
+      @keyframes wp-pulse { 70% { box-shadow: 0 0 0 7px rgba(255,92,92,0); } 100% { box-shadow: 0 0 0 0 rgba(255,92,92,0); } }
+      .wp-title { font-size: var(--t2); font-weight: 700; letter-spacing: -0.01em; }
+      .wp-x { margin-left: auto; width: var(--s4); height: var(--s4); border-radius: 50%; background: var(--chip); border: 0; color: var(--dim); font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; }
+      .wp-x:hover { background: var(--chip-hi); color: var(--ink); }
+      .wp-who { display: flex; align-items: center; gap: var(--s2); color: var(--dim); font-size: var(--t1); }
+      .wp-dots { display: flex; }
+      .wp-dots i { width: 1.4rem; height: 1.4rem; border-radius: 50%; margin-left: -0.45rem; border: 2px solid #0d1117; }
+      .wp-dots i:first-child { margin-left: 0; }
+      .wp-host { color: #06101f; background: var(--acc); border-radius: 999px; padding: 1px 9px; font-size: 0.78rem; font-weight: 700; }
+      .wp-link { display: flex; gap: var(--s1); }
+      .wp-link input { flex: 1; min-width: 0; background: #0b0f14; border: 1px solid var(--line); border-radius: 9px; color: var(--dim); font: var(--t1) ui-monospace, Menlo, monospace; padding: 0 var(--s2); height: var(--s5); outline: 0; }
+      .wp-link input:focus { border-color: var(--acc); color: var(--ink); }
+      .wp-link button { height: var(--s5); padding: 0 var(--s3); border-radius: 9px; background: var(--ink); color: #06101f; border: 0; font-weight: 700; }
+      .wp-link button:hover { filter: brightness(0.92); }
+      .wp-actions { display: flex; gap: var(--s2); }
+      .wp-cam { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); height: var(--s5); border-radius: 999px; background: var(--chip); border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+      .wp-cam:hover { background: var(--chip-hi); }
+      .wp-cam.on { background: #7ee787; color: #06101f; border-color: #7ee787; }
+      .wp-cam .icon { width: 1.15rem; height: 1.15rem; }
+      .wp-leave { height: var(--s5); padding: 0 var(--s4); border-radius: 999px; background: transparent; border: 1px solid var(--line); color: #ff8a80; font-weight: 600; }
+      .wp-leave:hover { background: rgba(248,81,73,0.14); border-color: #f85149; }
+      .camtiles { position: absolute; bottom: var(--s4); left: var(--s4); z-index: 6; display: flex; gap: var(--s2); }
+      .camtiles video { width: 9rem; height: 6.75rem; object-fit: cover; border-radius: var(--rad); border: 2px solid var(--acc); background: #000; box-shadow: 0 8px 22px rgba(0,0,0,0.55); }
+      .camtiles video.me { border-color: #7ee787; transform: scaleX(-1); }
 
       /* ── Library ────────────────────────────────────────────────────────────── */
-      #library { padding: calc(var(--s6) + var(--s3)) var(--s5) var(--s6); }
+      #library { padding: calc(var(--top-h) + var(--s4)) var(--s5) var(--s6); }
       .lib-bar { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); flex-wrap: wrap; }
       .lib-bar h2 { font-size: var(--t3); font-weight: 800; margin: 0 var(--s3) 0 0; }
       select { background: var(--chip); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem var(--s3); font: inherit; height: var(--s4); }
@@ -158,7 +195,7 @@
       .grid .card { width: auto; }
 
       /* ── Search results ─────────────────────────────────────────────────────── */
-      #search { padding: calc(var(--s6) + var(--s3)) var(--s5) var(--s6); }
+      #search { padding: calc(var(--top-h) + var(--s4)) var(--s5) var(--s6); }
       #search h2 { font-size: var(--t2); font-weight: 700; margin: 0 0 var(--s4); color: var(--dim); }
       .empty { color: var(--dim); font-size: var(--t2); padding: var(--s6) 0; text-align: center; }
 
@@ -204,8 +241,13 @@
       </section>
 
       <section id="player" class="view" hidden>
-        <button class="btn back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>Back</button>
+        <div class="player-top">
+          <button class="btn back" data-back><svg class="icon" viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>Back</button>
+          <button class="btn watchbtn" id="watchBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6m0 2c-2.7 0-8 1.3-8 4v2h9v-2c0-1 .4-1.9 1.1-2.6C9.4 13.1 8.6 13 8 13m8 0c-.3 0-.7 0-1.1.1C16 14 17 15.3 17 17v2h7v-2c0-2.7-5.3-4-8-4Z"/></svg>Watch together</button>
+        </div>
         <div class="enhud" id="enhud" hidden></div>
+        <div class="watchpanel" id="watchPanel" hidden></div>
+        <div class="camtiles" id="camtiles"></div>
       </section>
 
       <section id="library" class="view" hidden>
@@ -426,7 +468,7 @@
           // Boot the hologram-native present pipeline: WebGPU zero-copy frames +
           // Lanczos super-resolution toward the display's native pixels + the O(1)
           // content-addressed LUT grade. No WebGPU → graceful plain <video>.
-          const q = new URLSearchParams({ gpu: "1", sr: "1", grade: "0.4", maxdpr: String(autoQuality().maxdpr), src: it.playSrc || it.src || "" });
+          const q = new URLSearchParams({ gpu: "1", sr: "1", grade: "0.4", muted: "0", maxdpr: String(autoQuality().maxdpr), src: it.playSrc || it.src || "" });
           if (it.kappa) q.set("k", it.kappa);
           if (it.type) q.set("type", it.type);
           if (it.live) q.set("live", "1");
@@ -434,6 +476,7 @@
         }
         $("player").appendChild(f);
         showEnhance(it);
+        if (watch) watch.setVideo(it.id);                 // watch-together: keep the room on the same title
         signal({ type: "open", item: it });
       }
       addEventListener("message", (e) => {
@@ -445,9 +488,64 @@
           const pct = m.duration ? m.currentTime / m.duration : 0;
           if (pct > 0.4 && !watched40.has(current.id)) { watched40.add(current.id); signal({ type: "watch", item: current, pct }); }
           if (m.state === "ended") { WATCHED.add(current.id); lsave("holoplayer.watched", WATCHED); signal({ type: "complete", item: current }); }
+          // watch-together: mirror local play/pause/seek to the room
+          const playing = m.state === "playing"; lastStatus = { time: m.currentTime || 0, playing };
+          if (watch) {
+            if (playing !== prevPlaying) { watch.broadcast({ type: playing ? "play" : "pause" }); prevPlaying = playing; }
+            else if (Math.abs((m.currentTime || 0) - prevTime) > 1.6) watch.broadcast({ type: "seek", time: m.currentTime });
+          }
+          prevTime = m.currentTime || 0;
         }
       });
       const post = (msg) => { try { $("player").querySelector("iframe")?.contentWindow.postMessage(msg, "*"); } catch {} };
+
+      // ── Watch Together — one link, synced playback + reaction cameras ───────────
+      let watch = null, lastStatus = { time: 0, playing: false }, prevPlaying = false, prevTime = 0, camOn = false;
+      const watchApply = (a) => { if (a.type === "seek") post({ type: "holo-video-control", action: "seek", time: a.time }); else post({ type: "holo-video-control", action: a.type }); };
+      const inviteLink = (room) => { const u = new URL(location.href); u.search = `?room=${room}` + (current ? "&watch=" + encodeURIComponent(current.id) : ""); return u.toString(); };
+      async function copyInvite(room) { try { await navigator.clipboard.writeText(inviteLink(room)); toast("Invite link copied — share to watch together"); } catch { toast(inviteLink(room)); } }
+      function joinRoom(room) {
+        if (!window.HoloWatch || watch) return;
+        watch = HoloWatch.join(room, {
+          apply: watchApply, getState: () => ({ time: lastStatus.time, playing: lastStatus.playing }),
+          onPresence: (n, host) => renderWatchPanel(room, n, host),
+          onVideo: (id) => { const it = byId(id); if (it && (!current || current.id !== id)) play(it); },
+          onRemoteStream: (peer, s) => addCam(peer, s, false), onPeerLeave: (peer) => removeCam(peer),
+        });
+        $("watchBtn").classList.add("on"); renderWatchPanel(room, 1, true);
+      }
+      function startWatch() {
+        if (watch) { $("watchPanel").hidden = !$("watchPanel").hidden; return; }
+        const room = HoloWatch.newRoom();
+        history.replaceState(null, "", `?room=${room}` + (current ? "&watch=" + encodeURIComponent(current.id) : ""));
+        joinRoom(room); copyInvite(room);
+      }
+      const DOTC = ["#5b8cff", "#7ee787", "#ffd866", "#d2a8ff", "#ff8a80"];
+      function renderWatchPanel(room, n, host) {
+        const p = $("watchPanel"); p.hidden = false;
+        const dots = Array.from({ length: Math.min(n, 5) }, (_, i) => `<i style="background:${DOTC[i % 5]}"></i>`).join("");
+        p.innerHTML = `
+          <div class="wp-head"><span class="wp-live"></span><span class="wp-title">Watch together</span><button class="wp-x" id="wX" title="Hide">✕</button></div>
+          <div class="wp-who"><span class="wp-dots">${dots}</span><span>${n} watching</span>${host ? `<span class="wp-host">host</span>` : ""}</div>
+          <div class="wp-link"><input id="wLink" readonly value="${esc(inviteLink(room))}" aria-label="invite link" /><button id="wCopy">Copy</button></div>
+          <div class="wp-actions">
+            <button class="wp-cam${camOn ? " on" : ""}" id="wCam"><svg class="icon" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>${camOn ? "Camera on" : "Camera"}</button>
+            <button class="wp-leave" id="wLeave">Leave</button>
+          </div>`;
+        $("wX").onclick = () => { $("watchPanel").hidden = true; };
+        $("wLink").onclick = () => $("wLink").select();
+        $("wCopy").onclick = () => { copyInvite(room); $("wLink").select(); };
+        $("wCam").onclick = async () => {
+          const s = await watch.toggleCamera();
+          camOn = !!s; if (s) addCam(watch.peerId, s, true); else removeCam(watch.peerId);
+          $("wCam").classList.toggle("on", camOn); $("wCam").lastChild.textContent = camOn ? "Camera on" : "Camera";
+        };
+        $("wLeave").onclick = leaveWatch;
+      }
+      function leaveWatch() { if (watch) watch.leave(); watch = null; camOn = false; $("watchPanel").hidden = true; $("watchBtn").classList.remove("on"); $("camtiles").innerHTML = ""; history.replaceState(null, "", location.pathname); }
+      function addCam(peer, stream, me) { let v = document.getElementById("cam-" + peer); if (!v) { v = document.createElement("video"); v.id = "cam-" + peer; v.autoplay = true; v.playsInline = true; if (me) { v.muted = true; v.className = "me"; } $("camtiles").appendChild(v); } v.srcObject = stream; }
+      function removeCam(peer) { const v = document.getElementById("cam-" + peer); if (v) v.remove(); }
+      $("watchBtn").addEventListener("click", startWatch);
 
       // ── make native (develop to κ) ─────────────────────────────────────────────
       // Develop to 8K — POST the source to the offline SR→κ-pin pipeline, stream its
@@ -538,11 +636,17 @@
             posterUrl: x.poster || null, backdrop: x.poster ? x.poster.replace("hqdefault", "maxresdefault") : null, page: null, blurb: x.blurb }));
         } catch { developedItems = []; }
       }
-      window.holoPlayer = { get items() { return items; }, get catalogItems() { return catalogItems; }, get pool() { return pool(); }, openDetail, play, show, renderHome, loadNative };
+      window.holoPlayer = { get items() { return items; }, get catalogItems() { return catalogItems; }, get pool() { return pool(); }, get currentId() { return current && current.id; }, get inRoom() { return !!watch; }, openDetail, play, show, renderHome, loadNative };
 
-      (async () => { await loadCatalog(); await Promise.all([loadNative(), loadDeveloped()]); fillGenres(); renderHome(); show("home"); })();
+      (async () => {
+        await loadCatalog(); await Promise.all([loadNative(), loadDeveloped()]); fillGenres(); renderHome(); show("home");
+        // Watch-together invite: a single link opens the same title + joins the room.
+        const p = new URLSearchParams(location.search), room = p.get("room"), w = p.get("watch");
+        if (w) { const it = byId(w); if (it) { play(it); if (room) setTimeout(() => joinRoom(room), 600); } }
+        else if (room) setTimeout(() => joinRoom(room), 300);
+      })();
     </script>
-    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="holo-watch.js"></script>
+    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
   </body>
 </html>

@@ -568,7 +568,33 @@
         storeBlocks: async () => (await store.stats()).blocks,
       };
     </script>
-      <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
+      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
+<!-- ── Holo UI standardization — composed from CANONICAL SHELL OBJECTS (apps/ui) ───────────────
+       Holo Cloud composes the same first-party shell objects Holo Files does, by their κ via
+       window.HoloRender. Here: every zero-state (empty folder · no files · no photos · no activity)
+       becomes the one canonical EmptyState object — consistent across the whole OS, themed by
+       --holo-* tokens. Views re-render, so a MutationObserver re-composes new empty states; the
+       native markup stays as a pre-HoloRender fallback. One source of truth, no per-app empty-state CSS. -->
+<script type="module">
+  const SHELL = { emptystate: "holo://sha256:c7c761a1cdb715253bd5177a25427eabb0f689cc256a2a7f43d50580a9563417" };
+  const ready = async () => { for (let i = 0; i < 160 && !window.HoloRender; i++) await new Promise((r) => setTimeout(r, 50)); return window.HoloRender || null; };
+  function composeEmpties() {
+    const HR = window.HoloRender; if (!HR) return;
+    document.querySelectorAll(".empty:not([data-holo-ui])").forEach((orig) => {
+      orig.dataset.holoUi = "1";
+      const txt = (orig.textContent || "").trim(); if (!txt) return;
+      // split "headline — detail" into title + message where the app used an em-dash
+      const m = txt.split(/\s+—\s+/); const title = m[0]; const message = m.slice(1).join(" — ") || null;
+      const s = document.createElement("div"); orig.style.display = "none"; orig.after(s);
+      HR.render(s, SHELL.emptystate, { props: { title, message } })
+        .catch(() => { orig.style.display = ""; s.remove(); orig.dataset.holoUi = ""; });
+    });
+  }
+  (async () => {
+    const HR = await ready(); if (!HR) return; composeEmpties();
+    try { new MutationObserver(composeEmpties).observe(document.getElementById("main") || document.body, { childList: true, subtree: true }); } catch (e) {}
+  })();
+</script>
   </body>
 </html>

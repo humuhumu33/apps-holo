@@ -107,6 +107,25 @@
       #nativepop .row .primary { background: var(--acc); border-color: var(--acc); color: #fff; }
       @media (max-width: 760px) { #gonative .lbl { display: none; } }
 
+      /* ── window controls (native tier only) — frameless host: Hologram owns the chrome ── */
+      #winctl { position: fixed; top: 0; right: 0; height: 40px; display: none; align-items: center; gap: 2px;
+        padding: 0 6px 0 10px; z-index: 300; -webkit-app-region: no-drag; }
+      body.native #winctl { display: flex; }
+      body.native #tabstrip { padding-right: 132px; }   /* keep tabs clear of the controls */
+      .wc { width: 40px; height: 30px; border: 0; background: transparent; color: var(--dim); border-radius: 8px;
+        display: grid; place-items: center; cursor: pointer; transition: background 0.12s, color 0.12s; }
+      .wc:hover { background: #ffffff16; color: var(--ink); }
+      .wc:active { transform: translateY(0.5px); }
+      .wc svg { width: 15px; height: 15px; }
+      .wc-close:hover { background: var(--bad); color: #fff; }
+      #wc-max .ic-restore { display: none; }
+      body.maximized #wc-max .ic-max { display: none; }
+      body.maximized #wc-max .ic-restore { display: block; }
+      /* native tier: strip the OS dock and the redundant "Open in…" handoffs — this IS the native
+         Chromium window, so it should feel like Chrome, not carry pointers back to itself. */
+      body.native #holo-dock { display: none !important; }
+      body.native #native, body.native #gonative { display: none !important; }
+
       /* ── omnibox suggestions ── */
       #sugg { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--panel); border: 1px solid var(--line);
         border-radius: var(--holo-radius, 12px); box-shadow: 0 18px 50px #0009; overflow: hidden; display: none; z-index: 80; }
@@ -151,9 +170,19 @@
     </style>
   </head>
   <body>
-    <!-- ── tab strip (the WebContents list) ── -->
-    <div id="tabstrip" role="tablist" aria-label="Browser tabs">
+    <!-- ── tab strip (the WebContents list) — also the window drag handle in the native tier ── -->
+    <div id="tabstrip" role="tablist" aria-label="Browser tabs" data-tauri-drag-region>
       <button id="newtab" title="New tab (the New Tab Page)" aria-label="New tab">+</button>
+    </div>
+
+    <!-- ── window controls — shown only in the native (frameless) host; wired to Tauri's window API ── -->
+    <div id="winctl" role="group" aria-label="Window controls">
+      <button class="wc" id="wc-min" title="Collapse" aria-label="Minimize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+      <button class="wc" id="wc-max" title="Expand" aria-label="Maximize">
+        <svg class="ic-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        <svg class="ic-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 16V7a2 2 0 0 1 2-2h9"/></svg>
+      </button>
+      <button class="wc wc-close" id="wc-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <!-- ── nav bar + omnibox (the toolbar + AutocompleteController) ── -->
@@ -220,6 +249,33 @@
       const $ = (id) => document.getElementById(id);
       const BASE = location.pathname.replace(/[^/]*$/, "");          // e.g. "/" or "/repo/"
       const VIEW = BASE + "webview/";
+
+      // ── native multiwebview tier: each tab renders in its OWN real Chromium webview (no iframe) ──
+      // Content webviews are same-origin (holo://os), so the same service worker (browser-sw.js — the
+      // Law-L5 κ seam) controls them and serves/verifies/mints just as it did for the iframe. We point
+      // each tab at the same VIEW urls and report where the page area begins so they align to the pixel.
+      const TAURI = window.__TAURI__;
+      const NATIVE_MW = !!(TAURI && TAURI.core && TAURI.window);
+      const invoke = NATIVE_MW ? TAURI.core.invoke : null;
+      function reportContentTop() {
+        if (!NATIVE_MW) return;
+        const s = $("stage"); if (!s) return;
+        invoke("holo_set_content_top", { top: Math.round(s.getBoundingClientRect().top) });
+      }
+      if (NATIVE_MW) {
+        document.body.classList.add("native");
+        addEventListener("resize", reportContentTop);
+        requestAnimationFrame(reportContentTop);
+        setTimeout(reportContentTop, 250);
+        // a tab's native webview committed a navigation → if it's the active tab, sync the omnibox.
+        TAURI.event.listen("holo://navigated", (e) => {
+          try {
+            const [id, u] = e.payload;
+            const at = browser.activeTab;
+            if (at && at.id === id) setOmni(unwrap(String(u)));
+          } catch {}
+        });
+      }
       const browser = new B.Browser();
 
       let toastT; const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); };
@@ -324,7 +380,11 @@
           wrap.appendChild(g); ds.appendChild(wrap);
         }
       }
-      function showNTP(on) { $("ntp").classList.toggle("on", on); $("renderer").classList.toggle("on", !on); }
+      function showNTP(on) {
+        $("ntp").classList.toggle("on", on);
+        $("renderer").classList.toggle("on", !on);
+        if (NATIVE_MW && on && invoke) invoke("tab_ntp");   // hide all tab webviews → the NTP shows
+      }
 
       // ── navigation (NavigationController.navigate → the loading seam → the renderer) ──
       let demoKappa = null;
@@ -368,6 +428,17 @@
 
       function loadFrame(viewUrl, tab, t0, scheme) {
         showNTP(false);
+        // Native tier: render in this tab's OWN Chromium webview (no iframe). Same-origin → the SW
+        // serves/verifies/mints it just like the iframe. Pass the tab id + absolute holo://os url.
+        if (NATIVE_MW && invoke) {
+          const abs = new URL(viewUrl, location.href).href;
+          invoke("tab_navigate", { id: tab.id, url: abs }).catch((e) => toast("native render failed: " + e));
+          const dt = Math.max(0, Math.round(performance.now() - t0)); $("lat").innerHTML = "<b>" + dt + "</b> ms";
+          tab.loading = false;
+          if (scheme === "holo" && tab.lastKappa == null) setVerify({ verified: true, kappa: (B.classifyInput(tab.url).kappa || ""), minted: false, scheme: "holo" });
+          browser.recordVisit(tab.url, tab.title, tab.lastKappa); syncNav();
+          return;
+        }
         pendingByView.set(viewUrl, { tab, t0, input: viewUrl });
         const f = $("renderer");
         f.onload = () => {
@@ -391,10 +462,18 @@
       // ── controls ───────────────────────────────────────────────────────────────────
       function newTab(url = "chrome://newtab") { browser.newTab(url); renderTabs(); go(url); $("addr").focus(); }
       function selectTab(i) { browser.selectTab(i); const t = browser.activeTab; renderTabs(); setOmni(t.url); setSecurity(); syncNav(); restore(t); }
-      function closeTab(i) { const a = browser.closeTab(i); renderTabs(); if (!a) { newTab(); } else { setOmni(a.url); setSecurity(); syncNav(); restore(a); } }
+      function closeTab(i) {
+        const closing = browser.tabs[i]; const cid = closing && closing.id;
+        const a = browser.closeTab(i);
+        if (NATIVE_MW && invoke && cid) invoke("tab_close", { id: cid });   // destroy the tab's native webview
+        renderTabs(); if (!a) { newTab(); } else { setOmni(a.url); setSecurity(); syncNav(); restore(a); }
+      }
       function restore(tab) {   // re-show a tab's current entry
         const cls = B.classifyInput(tab.url);
-        if (cls.scheme === "chrome") { showNTP(true); } else { go(tab.url, { record: false }); }
+        if (cls.scheme === "chrome") { showNTP(true); return; }
+        // Native tier: just REVEAL this tab's existing webview — instant, no reload, page state intact.
+        if (NATIVE_MW && invoke) { invoke("tab_select", { id: tab.id }); setOmni(tab.url); setSecurity(); syncNav(); return; }
+        go(tab.url, { record: false });
       }
       function back() { const t = browser.activeTab; if (t && t.nav.canGoBack) { t.nav.goBack(); setOmni(t.url); syncNav(); go(t.url, { record: false }); } }
       function fwd() { const t = browser.activeTab; if (t && t.nav.canGoForward) { t.nav.goForward(); setOmni(t.url); syncNav(); go(t.url, { record: false }); } }
@@ -517,6 +596,33 @@
         window.HoloBrowser.ready = true;
         // deep link: ?go=<url>
         const q = new URLSearchParams(location.search).get("go"); if (q) go(q);
+      })();
+    </script>
+    <!-- ── in-app task bridge (ADR in OS2 holo-sdk.js): let the shell / Q DRIVE the browser by voice —
+         "go to example.com" / "back" / "reload". Self-contained inbox (no import, works in any serve
+         context); mirrors HoloSDK.registerCommand's protocol. Maps onto the existing window.HoloBrowser
+         agent API, which already does navigation, tabs, snapshot, click/fill. ── -->
+    <script>
+      (function () {
+        var B = function () { return window.HoloBrowser; };
+        function url(u) { u = String(u || "").trim().replace(/\s+/g, ""); return /^(https?:\/\/|holo:\/\/|chrome:\/\/)/i.test(u) ? u : (u ? "https://" + u : u); }
+        var CMD = {
+          navigate: function (p) { var u = url(p.url || p.query || p.text || ""); if (!u) return { error: "no url" }; if (B() && B().navigate) B().navigate(u); return { say: "Going to " + u.replace(/^https?:\/\//, "") + "." }; },
+          back: function () { if (B() && B().back) B().back(); return { say: "Back." }; },
+          forward: function () { if (B() && B().forward) B().forward(); return { say: "Forward." }; },
+          reload: function () { if (B() && B().reload) B().reload(); return { say: "Reloading." }; },
+          new_tab: function (p) { var u = url(p.url || p.query || ""); if (B() && B().newTab) B().newTab(u || "chrome://newtab"); return { say: "New tab." }; },
+          read: function () { var s = B() && B().snapshot ? B().snapshot() : null; return { say: s ? ("This page is " + (s.title || "untitled") + ".") : "Nothing's loaded.", snapshot: s }; }
+        };
+        var names = Object.keys(CMD);
+        window.addEventListener("message", function (e) {
+          var d = e.data; if (!d || d.type !== "holo-app:command") return;
+          var reply = function (x) { try { (e.source || window.parent || window.top).postMessage(Object.assign({ type: "holo-app:command-result", id: d.id }, x), "*"); } catch (_) {} };
+          if (d.name === "__commands") return reply({ result: names });
+          var fn = CMD[d.name]; if (!fn) return reply({ error: "no such command: " + d.name });
+          try { var r = fn(d.params || {}); Promise.resolve(r).then(function (res) { reply({ result: res }); }, function (err) { reply({ error: String(err && err.message || err) }); }); }
+          catch (err) { reply({ error: String(err && err.message || err) }); }
+        });
       })();
     </script>
     <!-- ── the κ-addressed extension store — discover + install any Chrome extension, anchored in UOR.
@@ -771,10 +877,26 @@
       render(); hydrate();
       } catch (err) { console.error("[holo-ext] store init failed:", err); }
     </script>
-    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
+    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
     <!-- The dock is Holo Browser's shortcut bar (ADR-0059): a tap opens that object in a tab. -->
     <script defer src="/_shared/holo-dock.js" data-holo-shared="holo-dock.js"></script>
     <script defer src="/_shared/holo-install.js" data-holo-shared="holo-install.js"></script>
+    <!-- Window controls: native tier only. Uses Tauri's official window API (withGlobalTauri). -->
+    <script>
+      (function () {
+        var TW = window.__TAURI__;
+        if (!TW || !TW.window) return;                 // browser tier → OS/Chrome already owns window controls
+        document.body.classList.add("native");
+        var win = TW.window.getCurrentWindow();
+        var on = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+        on("wc-min", function () { win.minimize(); });
+        on("wc-max", function () { win.toggleMaximize(); });
+        on("wc-close", function () { win.close(); });
+        var sync = function () { win.isMaximized().then(function (m) { document.body.classList.toggle("maximized", m); }).catch(function () {}); };
+        sync();
+        if (win.onResized) win.onResized(sync);          // keep the expand/restore icon in sync
+      })();
+    </script>
   </body>
 </html>

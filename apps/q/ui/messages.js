@@ -9,10 +9,14 @@ import { renderMarkdown } from "../render/markdown.js";
 const eh = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const shortK = (k) => { const s = String(k || ""); const ax = s.split(":").slice(0, 2).join(":"); const h = s.split(":").pop(); return ax + ":" + (h.length > 18 ? h.slice(0, 12) + "…" + h.slice(-4) : h); };
 
+// Fallback frames if the OS motion engine (window.HoloFX, the faithful unicode-animations
+// adoption) isn't present. When it is, the streaming row uses the house `dna` spinner — the
+// shared, sharp vocabulary for generative/inference states.
 const SPIN_FRAMES = ["⠋","⠙","⠹","⠸","⠼","⠴","⠦","⠧","⠇","⠏"];
 
 export function makeMessagesView({ els, t, act, settings }) {
-  let spinTimer = null;
+  let spinTimer = null, spinHandle = null;
+  const stopSpin = () => { clearInterval(spinTimer); spinTimer = null; if (spinHandle) { spinHandle.stop(); spinHandle = null; } };
 
   function sibPager(msg, siblings) {
     if (siblings.length < 2) return null;
@@ -64,7 +68,7 @@ export function makeMessagesView({ els, t, act, settings }) {
     meta.appendChild(iact(t("com_ui_feedback_down"), SVG.thumbD, (btn) => act.feedback(msg, "thumbsDown", btn), msg.feedback?.rating === "thumbsDown" ? "on" : ""));
     if (settings.get("tts") && "speechSynthesis" in window) meta.appendChild(iact(t("com_ui_read_aloud"), SVG.speak, (btn) => act.speak(msg, btn)));
     m.appendChild(meta);
-    if (msg.receiptKappa && settings.get("receipts")) m.appendChild(receiptCard(msg));
+    if (msg.receiptKappa && settings.get("receipts") === true) m.appendChild(receiptCard(msg));   // opt-IN (clean UX default; receipts still seal underneath)
     return m;
   }
 
@@ -112,10 +116,14 @@ export function makeMessagesView({ els, t, act, settings }) {
   function flash(btn) { const old = btn.innerHTML; btn.innerHTML = SVG.ok; setTimeout(() => (btn.innerHTML = old), 1100); }
 
   // Render the whole active thread. `thread` = [{...msg}], `siblingsOf(msg)` = ordered sibling ids.
+  // Empty thread = LANDING mode: the scroller hides and the composer rises to the golden line
+  // with the greeting + suggestion chips (body.landing drives it all in CSS).
   function render(thread, siblingsOf) {
-    clearInterval(spinTimer);
+    stopSpin();
     els.thread.innerHTML = "";
-    els.landing.style.display = thread.length ? "none" : "";
+    const landing = !thread.length;
+    document.body.classList.toggle("landing", landing);
+    els.greet.hidden = !landing; els.chips.hidden = !landing;
     thread.forEach((msg, i) => {
       const siblings = siblingsOf(msg);
       els.thread.appendChild(msg.isCreatedByUser ? userRow(msg, siblings) : assistantRow(msg, siblings, { isLeaf: i === thread.length - 1 }));
@@ -126,13 +134,16 @@ export function makeMessagesView({ els, t, act, settings }) {
   // with a live WORK TRAIL for agentic turns (tool calls appear as they happen — the Claude
   // desktop "using tool…" feel, but each line is backed by a sealed receipt).
   function startStream() {
-    els.landing.style.display = "none";
+    document.body.classList.remove("landing");
+    els.greet.hidden = true; els.chips.hidden = true;
     const m = document.createElement("div"); m.className = "msg assistant streaming";
-    m.innerHTML = `<div class="trail" hidden></div><div class="body stream"></div><div class="meta pinned"><span class="spin"></span></div>`;
+    m.innerHTML = `<div class="trail" hidden></div><div class="body stream"></div><div class="meta pinned"><span class="spin"></span><span class="tps" hidden><span class="bar"></span><span class="n"></span></span></div>`;
     els.thread.appendChild(m);
     const body = m.querySelector(".body"), spin = m.querySelector(".spin"), trailEl = m.querySelector(".trail");
-    let i = 0; spinTimer = setInterval(() => { spin.textContent = SPIN_FRAMES[i++ % SPIN_FRAMES.length]; }, 80);
-    let lastMd = 0;
+    const tpsEl = m.querySelector(".tps"), tpsBar = m.querySelector(".tps .bar"), tpsN = m.querySelector(".tps .n");
+    if (window.HoloFX) spinHandle = window.HoloFX.spin(spin, "dna");
+    else { let i = 0; spinTimer = setInterval(() => { spin.textContent = SPIN_FRAMES[i++ % SPIN_FRAMES.length]; }, 80); }
+    let lastMd = 0; const tpsHist = [];                // live tokens/sec → a braille pulse (the speed IS the signal)
     return {
       el: m,
       update(text) {
@@ -141,12 +152,20 @@ export function makeMessagesView({ els, t, act, settings }) {
         if (now - lastMd > 400) { lastMd = now; renderMarkdown(body, text).then(() => body.classList.remove("stream")); }
         maybeScroll();
       },
+      // Real per-token decode telemetry (engine stats.tokps) plotted as a live braille sparkline.
+      stats(s) {
+        const v = Math.max(0, (s && s.tokps) || 0); if (!v && !tpsHist.length) return;
+        tpsHist.push(v); if (tpsHist.length > 28) tpsHist.shift();
+        tpsEl.hidden = false;
+        if (window.HoloFX) tpsBar.textContent = window.HoloFX.graph(tpsHist, { width: 14, fill: true, min: 0 });
+        tpsN.textContent = v ? Math.round(v) + " tok/s" : "";
+      },
       trail(html) {
         trailEl.hidden = false;
         const d = document.createElement("div"); d.className = "trail-item"; d.innerHTML = html;
         trailEl.appendChild(d); maybeScroll();
       },
-      done() { clearInterval(spinTimer); m.classList.remove("streaming"); m.querySelector(".meta")?.remove(); },
+      done() { stopSpin(); m.classList.remove("streaming"); m.querySelector(".meta")?.remove(); },
     };
   }
 

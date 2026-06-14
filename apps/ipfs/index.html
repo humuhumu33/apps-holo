@@ -147,10 +147,18 @@
       #viewToggle button.on { background: var(--acc); color: #04121f; font-weight: 700; }
       #viewToggle button:disabled { opacity: 0.35; cursor: default; }
       #main.site { display: flex; flex-direction: column; overflow: hidden; }
-      #siteWrap { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+      #siteWrap { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; position: relative; }
       #siteWrap.on { display: flex; }
       #main.site #view { display: none; }
       #siteFrame { flex: 1 1 auto; min-height: 0; width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; }
+      /* a "verifying" veil that hides the SW cold-start (and any retry) so the first paint is seamless —
+         it only appears if the load is actually slow, so warm navigations never flash. */
+      #siteVeil { position: absolute; inset: 0; display: grid; place-items: center; background: var(--holo-bg, #0b0e13);
+        border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .14s ease; z-index: 3; }
+      #siteWrap.verifying #siteVeil { opacity: 1; pointer-events: auto; }
+      #siteVeil .sv { display: flex; align-items: center; gap: 10px; color: var(--holo-ink-dim, #8aa); font-size: 13px; }
+      #siteVeil .sv b { width: 9px; height: 9px; border-radius: 50%; background: var(--holo-accent, #4dd0e1); animation: svpulse 1s ease-in-out infinite; }
+      @keyframes svpulse { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
       .fil { display: flex; gap: 0.5rem; flex-wrap: wrap; }
       #providers .fc { color: var(--acc); }
       @media (max-width: 860px) {
@@ -196,6 +204,7 @@
         <div id="siteWrap">
           <iframe id="siteFrame" title="IPFS site — every subresource is re-derived against its CID by the service worker before it loads"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+          <div id="siteVeil"><span class="sv"><b></b> Verifying every block…</span></div>
         </div>
         <div id="view">
           <div id="home"></div>
@@ -439,7 +448,22 @@
         if (!swReady) { applyMode("files"); setVerify("ok", "✓ κ verified"); return; }
         const path = S.path.map(encodeURIComponent).join("/");
         const slash = (S.cur && S.cur.kind === "dir" && path) ? "/" : "";   // trailing "/" only when there's a subpath
-        $("siteFrame").src = `${BASE}ipfsview/${S.root}/${path}${slash}`;
+        const url = `${BASE}ipfsview/${S.root}/${path}${slash}`;
+        const fr = $("siteFrame"), wrap = $("siteWrap");
+        // Cold start: a fresh iframe can navigate a tick before the verifying SW controls the /ipfsview/
+        // scope, so the first request falls through to the host stub. We retry BEHIND a "verifying" veil
+        // that only appears if the load is actually slow — so the first-ever paint is SEAMLESS (no blank,
+        // no visible reload) and warm navigations never flash. By the retry the SW is serving every block.
+        let tries = 0;
+        const veilT = setTimeout(() => wrap.classList.add("verifying"), 160);
+        const done = () => { clearTimeout(veilT); wrap.classList.remove("verifying"); fr.onload = null; };
+        fr.onload = () => {
+          let stub = false;
+          try { const d = fr.contentDocument; stub = !!(d && /not found:[^<]*ipfsview/i.test(d.body ? d.body.textContent : "")); } catch { /* SW serving cross-context → success */ }
+          if (stub && tries < 5) { tries++; setTimeout(() => { try { fr.contentWindow.location.reload(); } catch { fr.src = url; } }, 120); return; }
+          done();
+        };
+        fr.src = url;
         setVerify("ok", "✓ verified · site");
       }
 
@@ -748,7 +772,6 @@
       window.holoIpfs.ready = true;
       try { parent !== window && parent.postMessage({ type: "holo-ipfs-ready", version: IPFS.VERSION }, "*"); } catch {}
     </script>
-    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
-  </body>
+    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+</body>
 </html>

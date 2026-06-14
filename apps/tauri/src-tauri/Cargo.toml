@@ -24,7 +24,9 @@ tauri-build = { version = "2", features = [] }
 # Tauri core + the OFFICIAL plugins that give the native powers a sandboxed browser can’t:
 #   deep-link → hologram:// (one link boots the host)        shell → a real terminal
 #   fs        → the real filesystem                          http  → live web with NO CORS (the proxy disappears)
-tauri = { version = "2", features = [] }
+# `unstable` enables multi-webview (Window::add_child) — Route A: each tab is a real native
+# Chromium WebContents rather than an iframe. Part of Tauri, behind the unstable flag.
+tauri = { version = "2", features = ["unstable"] }
 tauri-plugin-deep-link = "2"
 tauri-plugin-shell = "2"
 tauri-plugin-fs = "2"

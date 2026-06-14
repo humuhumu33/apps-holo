@@ -28,6 +28,12 @@ export const SVG = {
   archive: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>',
   thumbU: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.9 14 10h5.5a2 2 0 0 1 1.9 2.6l-2.2 7A2 2 0 0 1 17.3 21H7V10l4.5-7a2.4 2.4 0 0 1 3.5 2.9z"/></svg>',
   thumbD: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.1 10 14H4.5a2 2 0 0 1-1.9-2.6l2.2-7A2 2 0 0 1 6.7 3H17v11l-4.5 7a2.4 2.4 0 0 1-3.5-2.9z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.5-2.5A8 8 0 1 1 21 12z"/></svg>',
+  cowork: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>',
+  codeMode: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg>',
+  box: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+  book: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2c.6 4.8 2.4 7.4 5 8.6 1.6.8 3.3 1.2 5 1.4-4.8.6-7.4 2.4-8.6 5-.8 1.6-1.2 3.3-1.4 5-.6-4.8-2.4-7.4-5-8.6-1.6-.8-3.3-1.2-5-1.4 4.8-.6 7.4-2.4 8.6-5 .8-1.6 1.2-3.3 1.4-5z"/></svg>',
 };
 
 export function mountShell(root, { t }) {
@@ -37,20 +43,28 @@ export function mountShell(root, { t }) {
         <div class="nav-head">
           <span class="brand"><img src="./icon.svg" alt="" /><span class="word">Holo Q</span></span>
         </div>
-        <button class="newchat-btn" id="newchat"><span class="plus">${SVG.plus}</span> ${t("com_nav_new_chat")} <span style="margin-left:auto;color:var(--faint);font-size:12px">Alt+N</span></button>
+        <div class="mode-switch" id="modeswitch" role="tablist" aria-label="Mode">
+          <button data-mode="chat" role="tab">${SVG.chat} ${t("com_mode_chat")}</button>
+          <button data-mode="cowork" role="tab">${SVG.cowork} ${t("com_mode_cowork")}</button>
+          <button data-mode="code" role="tab">${SVG.codeMode} ${t("com_mode_code")}</button>
+        </div>
+        <button class="newchat-btn" id="newchat"><span class="plus">${SVG.plus}</span> ${t("com_nav_new_chat")} <span class="kbd">Alt+N</span></button>
+        <div class="nav-links">
+          <button id="navartifacts">${SVG.box} ${t("com_nav_artifacts")}</button>
+          <button id="navlibrary">${SVG.book} ${t("com_nav_library")}</button>
+          <button id="navcustomize">${SVG.gear} ${t("com_nav_customize")}</button>
+        </div>
         <div class="nav-search"><span class="mag">${SVG.search}</span><input id="navsearch" placeholder="${t("com_nav_search")}" aria-label="${t("com_nav_search")}" /></div>
+        <div class="nav-group recents-label">${t("com_nav_recents")}</div>
         <div class="nav-list" id="navlist"></div>
         <div class="nav-foot">
           <button id="navarchived">${SVG.archive} ${t("com_nav_show_archived")}</button>
-          <button id="navsettings">${SVG.gear} ${t("com_nav_settings")}</button>
         </div>
       </nav>
 
       <main class="main" id="main">
         <header class="chat-head">
-          <button class="iconbtn" id="navtoggle" title="${t("com_nav_new_chat")} (Alt+S)" aria-label="Toggle sidebar">${SVG.menu}</button>
-          <button class="model-pill" id="modelbtn" aria-haspopup="menu"><span class="vbadge" id="modelbadge" hidden></span><span class="nm" id="modelname">${t("com_ui_choose_model")}</span><span class="chev">${SVG.chev}</span></button>
-          <div class="model-menu" id="modelmenu" hidden role="menu"></div>
+          <button class="iconbtn" id="navtoggle" title="Sidebar (Alt+S)" aria-label="Toggle sidebar">${SVG.menu}</button>
           <span class="spacer"></span>
           <span class="chat-title" id="chattitle"></span>
           <span class="spacer"></span>
@@ -59,21 +73,26 @@ export function mountShell(root, { t }) {
         </header>
 
         <div class="scroller" id="scroller">
-          <div class="landing" id="landing"><div class="ebrow">${t("com_ui_landing_brow")}</div><div class="eh">${t("com_ui_landing_title")}</div></div>
+          <div class="landing" id="landing" hidden></div>
           <div class="thread" id="thread"></div>
         </div>
 
         <div class="composer"><div class="inner" style="position:relative">
+          <div class="greet" id="greet" hidden><span class="gspark">${SVG.spark}</span><span id="greettext"></span><div class="gtag" id="greettag"></div></div>
           <div class="status" id="status"></div>
           <div class="cmd-menu" id="cmdmenu" hidden></div>
+          <div class="model-menu" id="modelmenu" hidden role="menu"></div>
           <div class="cbox">
             <textarea id="user" placeholder="${t("com_ui_ask_anything")}" rows="1" aria-label="${t("com_ui_ask_anything")}"></textarea>
             <div class="crow">
+              <button class="iconbtn" id="plusbtn" title="${t("com_ui_plus_tip")}">${SVG.plus}</button>
               <button class="iconbtn mic" id="micbtn" title="${t("com_ui_speech_input")}">${SVG.mic}</button>
               <span class="grow"></span>
+              <button class="model-chip" id="modelbtn" aria-haspopup="menu"><span class="vbadge" id="modelbadge" hidden></span><span class="nm" id="modelname">${t("com_ui_choose_model")}</span><span class="chev">${SVG.chev}</span></button>
               <button class="send" id="submit" title="${t("com_ui_send")}" disabled>↑</button>
             </div>
           </div>
+          <div class="chips" id="chips" hidden></div>
         </div></div>
       </main>
 
@@ -88,9 +107,13 @@ export function mountShell(root, { t }) {
 
   const $ = (id) => root.querySelector("#" + id);
   const els = {};
-  for (const id of ["nav","newchat","navsearch","navlist","navarchived","navsettings","main","navtoggle","modelbtn","modelbadge","modelname","modelmenu","chattitle","sharebtn","paneltoggle","scroller","landing","thread","status","cmdmenu","user","micbtn","submit","panel","paneltabs","panelbody","backdrop","modals","toasts"]) els[id] = $(id);
+  for (const id of ["nav","modeswitch","newchat","navartifacts","navlibrary","navcustomize","navsearch","navlist","navarchived","main","navtoggle","modelbtn","modelbadge","modelname","modelmenu","chattitle","sharebtn","paneltoggle","scroller","landing","thread","greet","greettext","greettag","status","cmdmenu","user","plusbtn","micbtn","submit","chips","panel","paneltabs","panelbody","backdrop","modals","toasts"]) els[id] = $(id);
 
-  const syncBackdrop = () => { els.backdrop.hidden = !(window.innerWidth <= 900 && (!document.body.classList.contains("nav-closed") || document.body.classList.contains("panel-open"))); };
+  const syncBackdrop = () => {
+    const navDrawer = window.innerWidth <= 900 && !document.body.classList.contains("nav-closed");
+    const panelSheet = window.innerWidth <= 1100 && document.body.classList.contains("panel-open");
+    els.backdrop.hidden = !(navDrawer || panelSheet);
+  };
   const setNav = (open) => { document.body.classList.toggle("nav-closed", !open); syncBackdrop(); };
   const setPanel = (open) => { document.body.classList.toggle("panel-open", open); syncBackdrop(); };
   els.backdrop.onclick = () => { setNav(false); setPanel(false); };

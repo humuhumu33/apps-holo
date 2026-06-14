@@ -8,7 +8,7 @@
 // the token embeddings (real per-layer calibration needs running the model — a GPU-box job); applied to every
 // K=d matrix, scalar fallback for the FFN down-proj (K=ff). Resumable: re-running skips tensors already done.
 // Usage: node compile2bit.mjs <gguf-url> <out-dir> [ldlq|incoherent]
-import { readHeader, parseGgufHeader, buildManifest, makeDiskFetcher } from "./qvac-ingest.mjs";
+import { readHeader, parseGgufHeader, buildManifest, makeDiskFetcher, ggufNameFor } from "./qvac-ingest.mjs";
 import { requant2bit, ldlqRound2bit, f32ToF16 } from "./qvac-2bit.mjs";
 import { ldlDecompose } from "./e8-quant.mjs";
 import { buildE8LUT, packE8, lutNormIndex } from "./e8-lut.mjs";
@@ -36,12 +36,26 @@ example: npm run compile2bit qwen2.5-7b          → ./models/qwen2.5-7b-q4`);
   process.exit(arg ? 0 : 1);
 }
 const isUrl = /^https?:\/\//.test(arg);
-const URL = isUrl ? arg : REGISTRY[arg];
-if (!URL) { console.error(`unknown model "${arg}". known: ${Object.keys(REGISTRY).join(", ")} (or pass a GGUF URL)`); process.exit(1); }
+const isLocal = !isUrl && existsSync(arg);                       // a local GGUF path (browser-downloaded — sidesteps HF throttle)
+const URL = isUrl || isLocal ? arg : REGISTRY[arg];
+if (!URL) { console.error(`unknown model "${arg}". known: ${Object.keys(REGISTRY).join(", ")} (or pass a GGUF URL / local path)`); process.exit(1); }
 const name = isUrl ? "model" : arg;
 const MODE = process.argv[3] || "q4";                          // q4 = coherent default
 const OUT = process.argv[4] || `./models/${name}-${MODE}`;
-const readRange = async (url, start, len) => { for (let a = 0; a < 8; a++) { try { const r = await fetch(url, { headers: { Range: `bytes=${start}-${start + len - 1}` }, redirect: "follow" }); if (r.ok || r.status === 206) return new Uint8Array(await r.arrayBuffer()); } catch {} await new Promise(z => setTimeout(z, 500 * (a + 1))); } throw new Error("range fetch failed @" + start); };
+// local-file OR http range reader: a non-http arg is treated as a path on disk (sidesteps the
+// HF throttle — download the GGUF in a browser, point us at the file).
+let _localFd = null;
+const readRange = async (url, start, len) => {
+  if (!/^https?:\/\//.test(url)) {
+    const fs = await import("node:fs");
+    if (_localFd === null) _localFd = fs.openSync(url, "r");
+    const buf = Buffer.allocUnsafe(len);
+    let got = 0;
+    while (got < len) { const n = fs.readSync(_localFd, buf, got, len - got, start + got); if (n <= 0) break; got += n; }
+    return new Uint8Array(buf.buffer, buf.byteOffset, got);
+  }
+  for (let a = 0; a < 8; a++) { try { const r = await fetch(url, { headers: { Range: `bytes=${start}-${start + len - 1}` }, redirect: "follow" }); if (r.ok || r.status === 206) return new Uint8Array(await r.arrayBuffer()); } catch {} await new Promise(z => setTimeout(z, 500 * (a + 1))); } throw new Error("range fetch failed @" + start);
+};
 const sha = (b) => "sha256:" + createHash("sha256").update(b).digest("hex");
 const MB = (n) => (n / 1e6).toFixed(1);
 
@@ -49,7 +63,22 @@ console.log(`compiling [${MODE}] ${URL}`);
 const { dataOffset, tensors, headerBytes } = await readHeader(URL, readRange);
 const meta = parseGgufHeader(headerBytes).meta;
 const manifest = buildManifest(meta, tensors, 8);
-if (manifest.moe) throw new Error("MoE not supported by the 2-bit compiler yet");
+// MoE (G5): buildManifest enumerates only the router per layer (experts are too many to stream-name);
+// the κ-object compiler DOES enumerate every expert slice so each is packed + content-addressed. The
+// expert FFN runs in the engine's Q4 path (ExpQ/ExpS expect engine-Q4 [nibbles][f32 scales]), so MoE
+// compiles in q4 mode only. makeDiskFetcher resolves `l{i}.e{e}.{role}` → the e-th slab of ffn_*_exps.
+if (manifest.moe) {
+  if (MODE !== "q4") throw new Error(`MoE compiles in q4 mode only (got "${MODE}") — the resident expert FFN runs the engine's Q4 GEMV`);
+  const { n_experts } = manifest.moe, { d: dM, ff: ffM, n_layers: nL } = manifest;
+  const exp = [];
+  for (let i = 0; i < nL; i++) for (let e = 0; e < n_experts; e++) {
+    exp.push({ name: `l${i}.e${e}.gate`, N: ffM, K: dM, blk: true });
+    exp.push({ name: `l${i}.e${e}.up`, N: ffM, K: dM, blk: true });
+    exp.push({ name: `l${i}.e${e}.down`, N: dM, K: ffM, blk: true });
+  }
+  manifest.tensors = manifest.tensors.concat(exp);
+  console.log(`  MoE: ${n_experts} experts × ${nL} layers × 3 = ${exp.length} expert matrices enumerated (+ routers)`);
+}
 const BITS = (MODE === "q4" || MODE === "q3" || MODE === "e8") ? 4 : 8;   // q4/q3/e8 source from Q4 (fast relayout); old 2-bit modes from Q8
 // 3-bit bit-plane packer: per 32-block, 3 u32 planes (low/mid/high bit) + one f32 scale; level = 2q−7 ∈ {−7…7}.
 function packQ3(W, N, K) {
@@ -76,10 +105,99 @@ function packQ3(W, N, K) {
   }
   return { q: new Uint8Array(planes.buffer), s: sc };
 }
-const fetchTensor = makeDiskFetcher({ url: URL, readRange, dataOffset, tensors, manifest, bits: BITS });
+// ── bitnet raw fetch: i2_s (ternary), f16, f32 read straight off the GGUF (makeDiskFetcher
+// doesn't know i2_s). i2_s layout (ground-truthed vs the bf16 master, 0 non-boundary misses):
+// 128-weight blocks → 32 bytes; weight j of a block lives in byte (j mod 32) at bit-pair
+// (j div 32), MSB-first (shift = 6−2·plane); codes {0,1,2} = {−1,0,+1}; ONE f32 tensor scale
+// in a 32-byte tail. We re-pack to the engine's canonical t2 order: 16 codes per u32, LSB-first.
+const GGML_I2S_BYTES = (el) => el / 4 + 32;
+const rawFetch = async (name) => {
+  const gname = ggufNameFor(name, !manifest.tied); const t = tensors.find((x) => x.name === gname);
+  if (!t) throw new Error("no gguf tensor for " + name);
+  const el = t.dims.reduce((a, b) => a * b, 1);
+  const ty = t.ggmlType;
+  const len = ty === 0 ? el * 4 : ty === 1 ? el * 2 : ty === 35 ? el / 256 * 66 : ty === 12 ? el / 256 * 144 : ty === 14 ? el / 256 * 210 : GGML_I2S_BYTES(el);
+  return { t, el, ty, bytes: await readRange(URL, dataOffset + Number(t.offset), len) };
+};
+const f16f = (u) => { const s = (u >> 15) & 1, e = (u >> 10) & 31, m = u & 1023; const v = e === 0 ? m / 1024 * 2 ** -14 : e === 31 ? (m ? NaN : Infinity) : (1 + m / 1024) * 2 ** (e - 15); return s ? -v : v; };
+const decodeT = (bytes, el) => {                            // i2_s → codes {0,1,2} in natural order + scale
+  const dv = new DataView(bytes.buffer, bytes.byteOffset + el / 4, 32);
+  const scale = dv.getFloat32(0, true);
+  const codes = new Uint8Array(el);
+  let bad = 0;
+  for (let i = 0; i < el; i++) { const blk = (i / 128) | 0, j = i % 128; const c = (bytes[blk * 32 + (j % 32)] >> (6 - 2 * ((j / 32) | 0))) & 3; if (c === 3) bad++; codes[i] = c; }
+  if (bad > 0) throw new Error(`i2_s alphabet violation: ${bad} fields decode to 3 — layout differs for this model`);
+  if (!(scale > 0 && scale < 1e3)) throw new Error(`implausible i2_s scale ${scale}`);
+  return { codes, scale };
+};
+const packT2 = (codes, el) => {                             // canonical t2: 16 codes/u32, LSB-first
+  const w = new Uint32Array(el / 16);
+  for (let i = 0; i < el; i++) w[i >> 4] |= codes[i] << ((i & 15) * 2);
+  return new Uint8Array(w.buffer);
+};
+// TQ2_0 (mainline llama.cpp ternary, type 35): 256-w blocks of 66 B = qs[64] (four 32-byte planes,
+// LSB-first: trit j of a 128-w half in byte (j mod 32) at bit-pair (j div 32)) + ONE f16 scale/block.
+// Returns codes {0,1,2} + the per-block scales (collapsed to per-tensor upstream when uniform).
+const decodeTQ2 = (bytes, el) => {
+  const nb = el / 256, codes = new Uint8Array(el), scales = new Float32Array(nb);
+  let bad = 0;
+  for (let b = 0; b < nb; b++) {
+    const o = b * 66;
+    for (let i = 0; i < 256; i++) {
+      const half = (i / 128) | 0, j = i % 128;
+      const c = (bytes[o + half * 32 + (j % 32)] >> (2 * ((j / 32) | 0))) & 3;
+      if (c === 3) bad++;
+      codes[b * 256 + i] = c;
+    }
+    scales[b] = f16f(bytes[o + 64] | (bytes[o + 65] << 8));
+  }
+  if (bad > 0) throw new Error(`TQ2_0 alphabet violation: ${bad} fields = 3`);
+  return { codes, scales };
+};
+// K-quant dequant (verbatim ggml layouts) — for the 8B's Q4_K embed / Q6_K output
+const decodeQ4K = (bytes, el) => {
+  const nb = el / 256, W = new Float32Array(el);
+  for (let b = 0; b < nb; b++) {
+    const o = b * 144, d = f16f(bytes[o] | (bytes[o + 1] << 8)), dmin = f16f(bytes[o + 2] | (bytes[o + 3] << 8));
+    const sc = bytes.subarray(o + 4, o + 16), qs = bytes.subarray(o + 16, o + 144);
+    const sm = (j) => j < 4 ? [sc[j] & 63, sc[j + 4] & 63] : [(sc[j + 4] & 0xF) | ((sc[j - 4] >> 6) << 4), (sc[j + 4] >> 4) | ((sc[j] >> 6) << 4)];
+    let y = b * 256, is = 0, q = 0;
+    for (let j = 0; j < 256; j += 64) {
+      const [s1, m1] = sm(is), [s2, m2] = sm(is + 1);
+      for (let l = 0; l < 32; l++) W[y + l] = d * s1 * (qs[q + l] & 0xF) - dmin * m1;
+      for (let l = 0; l < 32; l++) W[y + 32 + l] = d * s2 * (qs[q + l] >> 4) - dmin * m2;
+      y += 64; q += 32; is += 2;
+    }
+  }
+  return W;
+};
+const decodeQ6K = (bytes, el) => {
+  const nb = el / 256, W = new Float32Array(el);
+  for (let b = 0; b < nb; b++) {
+    const o = b * 210, ql = bytes.subarray(o, o + 128), qh = bytes.subarray(o + 128, o + 192);
+    const sc = new Int8Array(bytes.buffer, bytes.byteOffset + o + 192, 16), d = f16f(bytes[o + 208] | (bytes[o + 209] << 8));
+    let y = b * 256, pql = 0, pqh = 0, psc = 0;
+    for (let n = 0; n < 256; n += 128) {
+      for (let l = 0; l < 32; l++) {
+        const is = (l / 16) | 0;
+        W[y + l] = d * sc[psc + is] * (((ql[pql + l] & 0xF) | (((qh[pqh + l] >> 0) & 3) << 4)) - 32);
+        W[y + l + 32] = d * sc[psc + is + 2] * (((ql[pql + l + 32] & 0xF) | (((qh[pqh + l] >> 2) & 3) << 4)) - 32);
+        W[y + l + 64] = d * sc[psc + is + 4] * (((ql[pql + l] >> 4) | (((qh[pqh + l] >> 4) & 3) << 4)) - 32);
+        W[y + l + 96] = d * sc[psc + is + 6] * (((ql[pql + l + 32] >> 4) | (((qh[pqh + l] >> 6) & 3) << 4)) - 32);
+      }
+      y += 128; pql += 64; pqh += 32; psc += 8;
+    }
+  }
+  return W;
+};
+const fetchTensor = MODE === "bitnet" ? null : makeDiskFetcher({ url: URL, readRange, dataOffset, tensors, manifest, bits: BITS });
 const { d, ff, vocab } = manifest, nbD = d / 32;
 
 mkdirSync(OUT + "/b", { recursive: true });
+// self-contained tokenizer: bundle the GGUF header (tokenizer + arch kv) into the κ-object so the
+// browser loader needs NO external source URL (works offline / when HF is unreachable).
+const LOCAL_SRC = !/^https?:\/\//.test(URL);
+if (LOCAL_SRC) writeFileSync(OUT + "/tokenizer.gguf", headerBytes);
 const progPath = OUT + "/progress.json";
 const index = existsSync(progPath) ? JSON.parse(readFileSync(progPath, "utf8")) : {};
 const saveProg = () => writeFileSync(progPath, JSON.stringify(index));
@@ -103,10 +221,58 @@ if (MODE === "ldlq") {
   }
 }
 
-let tIn = 0, tOut = 0, t0 = Date.now(), nLdlq = 0, E8 = null;
+let tIn = 0, tOut = 0, t0 = Date.now(), nLdlq = 0, E8 = null, embedQ3 = null;
 const tlist = manifest.tensors;
 for (let ti = 0; ti < tlist.length; ti++) {
   const t = tlist[ti]; if (index[t.name]) { tOut += index[t.name].stored || 0; continue; }   // resume
+  if (MODE === "bitnet") {
+    const { el, ty, bytes } = await rawFetch(t.name);
+    let rec;
+    if (t.name === "embed" || t.name === "lm_head") {       // f16/Q4_K/Q6_K → q3f pack (tied models reuse ONE block — content-address dedups)
+      let blk3 = manifest.tied ? embedQ3 : null;
+      if (!blk3) {
+        let W;
+        if (ty === 1) { W = new Float32Array(el); const u16 = new Uint16Array(bytes.buffer, bytes.byteOffset, el); for (let i = 0; i < el; i++) W[i] = f16f(u16[i]); }
+        else if (ty === 12) W = decodeQ4K(bytes, el);
+        else if (ty === 14) W = decodeQ6K(bytes, el);
+        else throw new Error(`unsupported ${t.name} ggml type ${ty}`);
+        const r = packQ3(W, t.N, t.K); const blob = new Uint8Array(r.q.length + r.s.byteLength); blob.set(r.q, 0); blob.set(new Uint8Array(r.s.buffer), r.q.length);
+        blk3 = writeBlock(blob);
+        if (manifest.tied) embedQ3 = blk3;
+      }
+      rec = { fmt: "q3", N: t.N, K: t.K, ...blk3 };
+    } else if (t.blk && ty === 35) {                        // TQ2_0 ternary: collapse per-block scales when uniform (trained per-tensor) → t2; else q3 fallback
+      const { codes, scales } = decodeTQ2(bytes, el);
+      // all-zero blocks quantize to d=0 with codes=1 — exact under ANY scale, so they don't break
+      // uniformity (TriLM has many; treating them as deviation forced 209 tensors into q3f).
+      let s0 = 0; for (const s of scales) if (s > s0) s0 = s;
+      let dev = 0, zeroOk = true;
+      for (let b = 0; b < scales.length; b++) {
+        const s = scales[b];
+        if (s === 0) { for (let i = b * 256; i < (b + 1) * 256; i++) if (codes[i] !== 1) { zeroOk = false; break; } }
+        else dev = Math.max(dev, Math.abs(s - s0) / s0);
+      }
+      if (dev < 1e-3 && zeroOk) {
+        rec = { fmt: "t2", N: t.N, K: t.K, s: s0, ...writeBlock(packT2(codes, el)) };
+      } else {                                              // non-uniform (per-row/channel scale structure, e.g. TriLM):
+        // t2r = EXACT TQ2_0 re-layout — trit codes (the lattice residents) + per-256-block f32
+        // scales. 2.125 bpw, runs the ternary kernel, and the atlas-bridge witness reads the codes.
+        const blob = new Uint8Array(el / 4 + scales.byteLength);
+        blob.set(packT2(codes, el), 0); blob.set(new Uint8Array(scales.buffer), el / 4);
+        rec = { fmt: "t2r", N: t.N, K: t.K, ...writeBlock(blob) };
+        if (!rawFetch.warned) { console.log(`\n  NOTE: ${t.name} has non-uniform TQ2_0 scales (dev ${dev.toFixed(4)}) → t2r (per-block scales)`); rawFetch.warned = true; }
+      }
+    } else if (t.blk) {                                     // i2_s ternary matrix → canonical t2 + per-tensor scale in the manifest
+      const { codes, scale } = decodeT(bytes, el);
+      rec = { fmt: "t2", N: t.N, K: t.K, s: scale, ...writeBlock(packT2(codes, el)) };
+    } else {                                                // norms (f32) verbatim
+      if (ty !== 0) throw new Error(`expected f32 norm ${t.name}, got ggml type ${ty}`);
+      rec = { fmt: "f32", N: t.N, K: t.K, ...writeBlock(bytes) };
+    }
+    index[t.name] = rec; tIn += bytes.length; tOut += rec.stored;
+    if (ti % 10 === 0) { saveProg(); process.stdout.write(`\r  ${Object.keys(index).length}/${tlist.length} tensors · ${MB(tOut)}MB · ${((Date.now() - t0) / 1000).toFixed(0)}s   `); }
+    continue;
+  }
   const bytes = await fetchTensor(t.name); if (!bytes || bytes.length === 0) continue;
   let rec;
   if (MODE === "q4") {                                       // native Q4: fetchTensor already returns engine [nibbles][f32 scales] — store verbatim
@@ -160,9 +326,10 @@ if (MODE === "e8" && !E8 && existsSync(OUT + "/_lut.bin")) {     // resume edge:
   E8 = { lut: new Float32Array(b.buffer, b.byteOffset, 2048) }; E8.rec = writeBlock(new Uint8Array(E8.lut.buffer.slice(0)));
 }
 const root = sha(Buffer.from(Object.keys(index).sort().map(n => n + ":" + index[n].kappa).join("\n")));
-const { n_heads, n_kv_heads, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied } = manifest;
-const outBits = (MODE === "q3" || MODE === "e8") ? 3 : MODE === "q4" ? 4 : 8;
-const out = { format: "holo-2bit/1", mode: MODE, model: meta["general.name"] || "model", source: URL, bits: outBits, ...(MODE === "q3" || MODE === "e8" ? { layout: "q3f" } : {}), ...(E8 ? { e8lut: E8.rec.kappa } : {}), twoBit: MODE !== "q4" && MODE !== "q3" && MODE !== "e8", incoherent: MODE === "incoherent", root, d, n_heads, n_kv_heads, ff, vocab, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, tensors: index };
+const { n_heads, n_kv_heads, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, sub_norm, ffn_act } = manifest;
+const NATIVE3 = MODE === "q3" || MODE === "e8" || MODE === "bitnet";
+const outBits = NATIVE3 ? 3 : MODE === "q4" ? 4 : 8;
+const out = { format: "holo-2bit/1", mode: MODE, model: meta["general.name"] || "model", source: LOCAL_SRC ? "tokenizer.gguf" : URL, bits: outBits, ...(NATIVE3 ? { layout: "q3f" } : {}), ...(E8 ? { e8lut: E8.rec.kappa } : {}), ...(sub_norm ? { sub_norm: true } : {}), ...(ffn_act ? { ffn_act } : {}), ...(manifest.moe ? { moe: manifest.moe } : {}), twoBit: !NATIVE3 && MODE !== "q4", incoherent: MODE === "incoherent", root, d, n_heads, n_kv_heads, ff, vocab, n_layers, hd, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, tensors: index };
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(out, null, 1));
 console.log(`\n\ncompiled → ${OUT}  [${MODE}]`);
 console.log(`  ${Object.keys(index).length} tensors · κ-object ${MB(tOut)}MB · ${nLdlq} matrices LDLQ'd (proxy H), rest scalar`);

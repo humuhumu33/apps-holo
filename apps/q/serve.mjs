@@ -11,7 +11,7 @@ import { dirname } from "node:path";
 const ROOT = dirname(fileURLToPath(import.meta.url));                                  // this app dir (apps/q)
 const SHARED = "C:/Users/pavel/Desktop/Hologram OS2/system/os/usr/lib/holo";          // shared engine modules (dev sibling)
 const PORT = +(process.argv[2] || process.env.PORT || 8231);
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".css": "text/css", ".svg": "image/svg+xml", ".gz": "application/gzip", ".png": "image/png", ".gguf": "application/octet-stream" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".css": "text/css", ".svg": "image/svg+xml", ".gz": "application/gzip", ".png": "image/png", ".gguf": "application/octet-stream" };
 
 createServer(async (req, res) => {
   try {

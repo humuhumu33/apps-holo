@@ -78,7 +78,7 @@ export function makeSettings({ ctx, els, t, toast, act }) {
   function renderChat(pane) {
     pane.innerHTML =
       row(t("com_settings_enter_send"), "Shift+Enter inserts a newline. Ctrl+Enter always sends.", sw("s-enter", settings.get("enterSend") !== false)) +
-      row(t("com_settings_show_receipts"), "Every answer carries a verifiable PROV-O receipt (Law L5).", sw("s-receipts", settings.get("receipts") !== false)) +
+      row(t("com_settings_show_receipts"), "Every answer carries a verifiable PROV-O receipt (Law L5).", sw("s-receipts", settings.get("receipts") === true)) +
       row(t("com_settings_markdown"), "", sw("s-md", settings.get("markdown") !== false));
     wireSwitch(pane, "s-enter", "enterSend");
     wireSwitch(pane, "s-receipts", "receipts", () => act.rerender());
@@ -98,11 +98,32 @@ export function makeSettings({ ctx, els, t, toast, act }) {
   async function renderData(pane) {
     const { usage, quota } = await storageEstimate();
     const gb = (n) => (n / 1073741824).toFixed(2);
+    const mems = ctx.memory ? await ctx.memory.list() : [];
     pane.innerHTML =
       row(t("com_settings_storage"), `${gb(usage)} GB of ${gb(quota)} GB used`, "") +
+      `<div class="set-row" style="flex-direction:column;align-items:stretch"><div><span class="lab">${t("com_memory_title")}</span><span class="sub">${mems.length ? mems.reduce((n, m) => n + (m.tokenCount || 0), 0) + " / " + ctx.memory.tokenLimit + " tokens" : t("com_memory_none")}</span></div>
+        <div id="d-mems" style="display:flex;flex-direction:column;gap:5px;margin-top:8px"></div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id="d-mkey" placeholder="${t("com_memory_key_ph")}" style="width:140px;background:var(--field);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:var(--fs)" />
+          <input id="d-mval" placeholder="${t("com_memory_value_ph")}" style="flex:1;min-width:0;background:var(--field);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:var(--fs)" />
+          <button class="btn" id="d-madd">${t("com_memory_add")}</button>
+        </div></div>` +
       row(t("com_settings_export_all"), "Conversations + presets, as verifiable JSON.", `<button class="btn" id="d-exp">${t("com_ui_export")}</button>`) +
       row(t("com_settings_import_file"), "", `<button class="btn" id="d-imp">${t("com_ui_import")}</button>`) +
       row(t("com_settings_clear"), "", `<button class="btn" id="d-clear" style="color:var(--bad)">${t("com_ui_delete")}</button>`);
+    const memsEl = pane.querySelector("#d-mems");
+    for (const m of mems) {
+      const r2 = document.createElement("div");
+      r2.style.cssText = "display:flex;align-items:center;gap:8px;font-size:var(--fs)";
+      r2.innerHTML = `<b style="font-family:var(--mono);flex:none">${m.key}</b><span style="flex:1;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="iact" style="width:24px;height:24px">✕</button>`;
+      r2.querySelector("span").textContent = m.value;
+      r2.querySelector("button").onclick = async () => { await ctx.memory.remove(m.key); renderData(pane); };
+      memsEl.appendChild(r2);
+    }
+    pane.querySelector("#d-madd").onclick = async () => {
+      const r3 = await ctx.memory.set(pane.querySelector("#d-mkey").value, pane.querySelector("#d-mval").value);
+      if (!r3.ok) toast(r3.error); else renderData(pane);
+    };
     pane.querySelector("#d-exp").onclick = () => exportAll(ctx);
     pane.querySelector("#d-imp").onclick = async () => { const n = await importFile(ctx); if (n >= 0) { toast(`${t("com_ui_import")} ✓ ${n}`); bus.emit("conversations-changed"); } };
     pane.querySelector("#d-clear").onclick = async () => {

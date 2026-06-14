@@ -10,12 +10,18 @@
 //   2. The SESSION is a content-addressed object. Each turn records its steps (tool · input · κ ·
 //      verdict) and seals to a did:holo you can re-derive — a session you can prove, not just recall.
 
-import { runTool, TOOLS } from "./holo-code-tools.mjs";
-import { getProvider } from "./holo-code-providers.mjs";
+import { runTool, TOOLS, toolDefs } from "./holo-code-tools.mjs";
+import { getProvider, DEFAULT_PERSONA } from "./holo-code-providers.mjs";
+
+// the agent's system persona — armed onto the Holo Q model so it drives the substrate tools itself.
+const HOLO_CODE_PERSONA = DEFAULT_PERSONA;
 // conscience imported directly (not via the SDK global) so the gate is reliable in any context.
 let _conscience = { evaluate: () => ({ outcome: "block", sealed: false, reason: "conscience not loaded — fail closed" }), sealed: () => false };
 try { _conscience = await import("./_shared/holo-conscience.js"); } catch {}
 let SDK = {}; try { SDK = await import("@hologram/sdk"); } catch {}
+// content addressing imported directly (not via the SDK global) so the receipt always seals to a
+// re-derivable κ, independent of global load order. holo-object.address/verify mirror holo-uor exactly.
+let _obj = null; try { _obj = await import("./_shared/holo-object.js"); } catch {}
 
 // map a tool call → a constitutional decision. We always KEEP an audit trace (the receipt), so the
 // caretaker/kill-switch/provenance duties are met by construction; ordinary edits evaluate to accept
@@ -40,9 +46,15 @@ export class HoloCodeAgent {
     this.plan = [];                                // queued tool_uses while in plan mode
     this.steps = [];                               // receipt steps for the live turn
     this.busy = false;
+    this._defs = toolDefs();                        // Qwen function schemas (arm the Holo Q model)
+    this._abort = null;                            // per-turn AbortController (interrupt generation)
   }
   setMode(m) { this.mode = m; this.onEvent({ type: "mode", mode: m }); }
   setProvider(id) { this.providerId = id; this.onEvent({ type: "provider", id }); }
+  stop() { try { this._abort && this._abort.abort(); } catch {} }
+  // start a fresh session — clears the history AND the Holo Q model's running context (so the KV cache
+  // stays aligned with the messages). Wired to /clear.
+  reset() { this.messages = []; this.rules = new Set(); this.plan = []; this.steps = []; this._lastReceipt = ""; try { const p = getProvider("holo-q"); p.resetContext && p.resetContext(); } catch {} }
 
   // does this tool need a human prompt, given the mode + the verdict?
   _needsPrompt(name, danger, verdict) {
@@ -60,18 +72,22 @@ export class HoloCodeAgent {
   async send(userText) {
     if (this.busy) return; this.busy = true;
     this.steps = [];
+    try { this._abort = new AbortController(); } catch { this._abort = null; }
     this.messages.push({ role: "user", content: userText });
     this.onEvent({ type: "user", text: userText });
     const provider = getProvider(this.providerId);
+    const opts = { tools: Object.keys(TOOLS), toolDefs: this._defs, persona: HOLO_CODE_PERSONA, signal: this._abort ? this._abort.signal : undefined };
     try {
       let guard = 0;
       while (guard++ < 24) {
+        if (this._abort && this._abort.signal.aborted) break;
         let producedTool = false;
-        const it = provider.stream(this.messages, { tools: Object.keys(TOOLS) });
+        const it = provider.stream(this.messages, opts);
         let asstText = "";
         for await (const ev of it) {
           if (ev.type === "thinking") this.onEvent({ type: "thinking", text: ev.text });
           else if (ev.type === "text") { asstText += ev.text; this.onEvent({ type: "assistant_delta", text: ev.text }); }
+          else if (ev.type === "stats") this.onEvent({ type: "stats", tokps: ev.tokps });
           else if (ev.type === "tool_use") { producedTool = true; await this._handleTool(ev); break; }
           else if (ev.type === "end") break;
         }
@@ -145,7 +161,10 @@ export class HoloCodeAgent {
       "hcode:steps": this.steps.length,
     };
     let kappa = "", ok = null;
-    try { if (SDK.address) { kappa = await SDK.address(activity); if (SDK.verify) ok = await SDK.verify({ id: kappa, ...activity }); } } catch {}
+    try {
+      const addr = _obj?.address || SDK.address, ver = _obj?.verify || SDK.verify;
+      if (addr) { kappa = await addr(activity); if (ver) ok = await ver({ id: kappa, ...activity }); }
+    } catch {}
     this.onEvent({ type: "receipt", kappa, ok, steps: this.steps.length, sealed: _conscience.sealed ? _conscience.sealed() : false });
   }
 }

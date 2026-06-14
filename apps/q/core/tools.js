@@ -29,6 +29,11 @@ export function parseToolCalls(text) {
   const re = /<tool_call>\s*([\s\S]*?)\s*<\/tool_call>/g;
   let m;
   while ((m = re.exec(text))) { try { const j = JSON.parse(m[1]); if (j && j.name) calls.push({ name: j.name, arguments: j.arguments || {} }); } catch {} }
+  // ```json fenced code blocks with {name, arguments} (Qwen2.5-Coder often emits this form)
+  if (!calls.length) {
+    const cb = /```(?:json|tool_call)?\s*(\{[\s\S]*?\})\s*```/g;
+    while ((m = cb.exec(text))) { try { const j = JSON.parse(m[1]); if (j && j.name && ("arguments" in j)) calls.push({ name: j.name, arguments: j.arguments || {} }); } catch {} }
+  }
   if (!calls.length) {
     const t = text.trim();
     if (t.startsWith("{") && t.includes('"name"')) { try { const j = JSON.parse(t); if (j.name && ("arguments" in j)) calls.push({ name: j.name, arguments: j.arguments || {} }); } catch {} }
@@ -36,7 +41,10 @@ export function parseToolCalls(text) {
   return calls;
 }
 
-export const stripToolCalls = (text) => text.replace(/<tool_call>[\s\S]*?<\/tool_call>/g, "").trim();
+export const stripToolCalls = (text) => text
+  .replace(/<tool_call>[\s\S]*?<\/tool_call>/g, "")
+  .replace(/```(?:json|tool_call)?\s*\{[\s\S]*?"name"[\s\S]*?\}\s*```/g, "")   // strip fenced tool calls too
+  .trim();
 
 // Seal one tool call as a PROV-O activity (its own did:holo — tamper → refuse).
 export async function sealToolReceipt({ server, tool, args, resultText, ok }) {
@@ -69,7 +77,11 @@ export async function runToolLoop({ engine, tools, promptText, ctxIds, firstFram
   for (; rounds < maxRounds; rounds++) {
     const turnIds = engine.tokenize(framed);
     ids = ids.concat(turnIds);
-    const res = await engine.generate(ids, { signal, onToken });
+    // tight per-round budget: a tool_call is ~50 tokens, a final answer ~300 — snappy rounds,
+    // the same total work, far lower latency than letting one round run the whole cap.
+    // generous budget: tool calls that carry CODE (write_file, build_app) need room — a truncated
+    // call is invalid JSON and silently fails. 1536 fits a small app; plain rounds end early on EOS.
+    const res = await engine.generate(ids, { signal, onToken, maxNew: 1536 });
     ids = res.ids;
     const calls = parseToolCalls(res.text);
     if (!calls.length || (signal && signal.aborted)) { finalText = stripToolCalls(res.text); break; }
@@ -80,16 +92,16 @@ export async function runToolLoop({ engine, tools, promptText, ctxIds, firstFram
       if (signal && signal.aborted) break;
       const t = tools.find((x) => x.def.name === c.name);
       onToolCall && onToolCall({ name: c.name, args: c.arguments, server: t ? t.serverName : "?" });
-      let text, ok = true;
+      let text, ok = true, render = null;
       try {
         if (!t) throw new Error("unknown tool: " + c.name);
         const r = await t.call(c.arguments);
-        text = r.text; ok = !r.isError;
+        text = r.text; ok = !r.isError; render = r.render || null;   // build_app → live preview payload
       } catch (e) { text = "ERROR: " + (e && e.message || e); ok = false; }
       const receipt = await sealToolReceipt({ server: t ? t.serverName : "?", tool: c.name, args: c.arguments, resultText: text, ok });
       toolReceipts.push(receipt);
       trace.push({ name: c.name, args: c.arguments, text: text.slice(0, 4000), ok, receiptId: receipt.id, server: t ? t.serverName : "?" });
-      onToolResult && onToolResult({ name: c.name, text, ok, receipt });
+      onToolResult && onToolResult({ name: c.name, text, ok, receipt, render });
       responses.push(`<tool_response>\n${text.slice(0, 2400)}\n</tool_response>`);   // bounded — tool output must fit the local context window
     }
     // feed results back (user role per the Qwen convention) and continue

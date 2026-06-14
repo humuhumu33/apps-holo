@@ -3,9 +3,15 @@
 // dims), Activity (live tok/s · first-token · GPU resident · receipts). Honest controls only:
 // greedy decode is the deterministic, verifiable path, so temperature is shown but fixed at 0.
 
-export function makeSidePanel({ ctx, els, t }) {
+import { makeAgentTab, makeArtifactsTab } from "./power-panels.js";
+
+export function makeSidePanel({ ctx, els, t, toast }) {
   const { state, bus } = ctx;
-  const TABS = [["params", t("com_panel_params")], ["tools", t("com_panel_tools")], ["model", t("com_panel_model")], ["activity", t("com_panel_activity")]];
+  const TABS = [["params", t("com_panel_params")], ["agent", t("com_panel_agent")], ["tools", t("com_panel_tools")], ["artifacts", t("com_panel_artifacts")], ["activity", t("com_panel_activity")]];
+  const agentTab = makeAgentTab({ ctx, els, t, toast });
+  const artifactsTab = makeArtifactsTab({ ctx, els, t });
+  ctx.artifactsTab = artifactsTab;   // chat ingests parsed artifacts through this
+  bus.on("artifacts-changed", () => { state.panelTab = "artifacts"; document.body.classList.add("panel-open"); render(); });
   let stats = { tokps: 0, ttft: 0 };
   let receiptsCount = 0;
 
@@ -23,8 +29,9 @@ export function makeSidePanel({ ctx, els, t }) {
   function render() {
     els.paneltabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === state.panelTab));
     if (state.panelTab === "params") renderParams();
+    else if (state.panelTab === "agent") agentTab.render();
     else if (state.panelTab === "tools") renderTools();
-    else if (state.panelTab === "model") renderModel();
+    else if (state.panelTab === "artifacts") artifactsTab.render();
     else renderActivity();
   }
 
@@ -38,7 +45,7 @@ export function makeSidePanel({ ctx, els, t }) {
         <div class="plab">${t("com_mcp_servers")} <span class="v">${enabled} ${t("com_mcp_tools_live")}</span></div>
         <div id="mcp-list" style="display:flex;flex-direction:column;gap:7px"></div>
         <div style="display:flex;gap:6px;margin-top:9px">
-          <input id="mcp-url" placeholder="${t("com_mcp_add_ph")}" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:max(16px,13px)" />
+          <input id="mcp-url" placeholder="${t("com_mcp_add_ph")}" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:var(--fs)" />
           <button class="btn" id="mcp-add">${t("com_mcp_add")}</button>
         </div>
         <div class="note">${t("com_mcp_note")}</div>
@@ -50,7 +57,7 @@ export function makeSidePanel({ ctx, els, t }) {
       <div class="pcard">
         <div class="plab">${t("com_mcp_registry")}</div>
         <div style="display:flex;gap:6px">
-          <input id="mcp-q" placeholder="${t("com_mcp_search_ph")}" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:max(16px,13px)" />
+          <input id="mcp-q" placeholder="${t("com_mcp_search_ph")}" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--field-b);border-radius:9px;color:var(--text);padding:7px 9px;font-size:var(--fs)" />
           <button class="btn" id="mcp-search">⌕</button>
         </div>
         <div id="mcp-results" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
@@ -65,7 +72,7 @@ export function makeSidePanel({ ctx, els, t }) {
       row.style.cssText = "display:flex;align-items:center;gap:8px";
       const dot = s.status === "connected" ? "var(--mint)" : s.status === "error" ? "var(--bad)" : "var(--faint)";
       row.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${dot};flex:none"></span>
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.url)}">${esc(s.name)} <span style="color:var(--faint);font-size:12px">· ${s.tools.length || 0} tools${s.error ? " · " + esc(s.error.slice(0, 40)) : ""}</span></span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.url)}">${esc(s.name)} <span style="color:var(--faint);font-size:var(--fs)">· ${s.tools.length || 0} tools${s.error ? " · " + esc(s.error.slice(0, 40)) : ""}</span></span>
         <button class="switch ${s.enabled ? "on" : ""}" data-a="toggle"></button>
         <button class="iact" data-a="rm" title="${t("com_ui_delete")}" style="width:24px;height:24px">✕</button>`;
       row.querySelector('[data-a="toggle"]').onclick = () => hub.setEnabled(s.id, !s.enabled);
@@ -82,7 +89,7 @@ export function makeSidePanel({ ctx, els, t }) {
       const toolCount = entries.reduce((n, e) => n + (Array.isArray(e.tools) ? e.tools.length : 0), 0);
       el.innerHTML = entries.length
         ? `${t("com_mcp_substrate_found", { n: String(toolCount || entries.length) })}<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:6px">` +
-          candidates.map((c) => `<button class="btn" data-u="${esc(c)}" style="font-size:12.5px">${t("com_mcp_connect")} ${esc(c.replace(location.origin, ""))}</button>`).join("") + `</div>`
+          candidates.map((c) => `<button class="btn" data-u="${esc(c)}" style="font-size:var(--fs)">${t("com_mcp_connect")} ${esc(c.replace(location.origin, ""))}</button>`).join("") + `</div>`
         : t("com_mcp_substrate_none");
       el.querySelectorAll("button[data-u]").forEach((b) => (b.onclick = () => hub.add({ url: b.dataset.u, name: "hologram", source: "substrate" })));
     }).catch(() => {});
@@ -97,8 +104,8 @@ export function makeSidePanel({ ctx, els, t }) {
         for (const r of found.slice(0, 12)) {
           const row = document.createElement("div");
           row.style.cssText = "display:flex;align-items:center;gap:8px";
-          row.innerHTML = `<span style="flex:1;min-width:0"><b style="font-size:13px">${esc(r.name)}</b><br><span style="color:var(--faint);font-size:12px">${esc((r.description || "").slice(0, 70))}</span></span>` +
-            (r.url ? `<button class="btn" style="font-size:12.5px">${t("com_mcp_connect")}</button>` : `<span class="note" style="flex:none">${esc(r.transport)}</span>`);
+          row.innerHTML = `<span style="flex:1;min-width:0"><b style="font-size:var(--fs)">${esc(r.name)}</b><br><span style="color:var(--faint);font-size:var(--fs)">${esc((r.description || "").slice(0, 70))}</span></span>` +
+            (r.url ? `<button class="btn" style="font-size:var(--fs)">${t("com_mcp_connect")}</button>` : `<span class="note" style="flex:none">${esc(r.transport)}</span>`);
           if (r.url) row.querySelector("button").onclick = () => hub.add({ url: r.url, name: r.name, source: "registry" });
           el.appendChild(row);
         }
@@ -178,13 +185,17 @@ export function makeSidePanel({ ctx, els, t }) {
   }
 
   function renderActivity() {
+    const e = state.engine, d = e?.dims;
     els.panelbody.innerHTML = `
       <div class="pgrid">
         <div class="pcard"><div class="plab">${t("com_panel_tokps")}</div><div class="stat">${(stats.tokps || 0).toFixed(1)}</div></div>
         <div class="pcard"><div class="plab">${t("com_panel_ttft")}</div><div class="stat">${stats.ttft ? (stats.ttft / 1000).toFixed(2) : "—"} <small>s</small></div></div>
-        <div class="pcard"><div class="plab">${t("com_panel_gpu")}</div><div class="stat">${state.engine ? (state.engine.gpuBytes / 1e6).toFixed(0) : 0} <small>MB</small></div></div>
+        <div class="pcard"><div class="plab">${t("com_panel_gpu")}</div><div class="stat">${e ? (e.gpuBytes / 1e6).toFixed(0) : 0} <small>MB</small></div></div>
         <div class="pcard"><div class="plab">${t("com_panel_receipts")}</div><div class="stat">${receiptsCount}</div></div>
       </div>
+      ${e ? `<div class="pcard"><div class="plab">${esc(e.model.name)} · ${t("com_panel_verified_model")}</div>
+        <div class="note" style="font-family:var(--mono)">d=${d?.d} · layers=${d?.n_layers} · heads=${d?.n_heads}/${d?.n_kv_heads} · vocab=${d?.vocab} · ${d?.bits}-bit</div>
+        <div class="kv" style="margin-top:6px">${esc(e.modelKappa)}</div></div>` : ""}
       <div class="pcard"><div class="plab">conscience</div>
         <div class="note">${state.gateOk ? "Constitution ✓ — self-verified, every answer judged (fail-closed)." : "unsealed — running outside the OS frame; answers marked unverified."}</div>
       </div>`;

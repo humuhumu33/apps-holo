@@ -26,7 +26,8 @@
     "holo-collab.js",
     "holo-manage.js",
     "holo-mobile.css",
-    "holo-theme.js"
+    "holo-theme.js",
+    "holo-zip.js"
   ],
   "engines": [],
   "loader": "docs.html",

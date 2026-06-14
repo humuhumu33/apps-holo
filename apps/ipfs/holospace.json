@@ -21,9 +21,13 @@
     ]
   },
   "shared": [
+    "holo-dweb.js",
+    "holo-eth.js",
+    "holo-ipfs.js",
     "holo-manage.js",
     "holo-mobile.css",
     "holo-phi.css",
+    "holo-snapshot.js",
     "holo-theme.js",
     "teleport.js"
   ],

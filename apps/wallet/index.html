@@ -6,7 +6,7 @@
     <title>Holo Wallet — Hologram OS</title>
     <meta name="description" content="Holo Wallet — Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it — agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
     <script src="coi-serviceworker.min.js"></script>
-    <link rel="stylesheet" href="/.holo/sha256/15e309fde5073d129496a2dc5452b222e59f58ceb32c941373b6ea6bd2d0c929.css" data-holo-shared="holo-theme.css" />
+    <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --ink: var(--holo-ink); --line: var(--holo-border);
@@ -190,14 +190,14 @@
         </div>
 
         <div id="pane-swap" class="hidden">
-          <h3>Swap &amp; bridge — WDK Swidge</h3>
-          <p class="muted">Swidge is WDK's unified swap/bridge/lend aggregator interface. Holo Wallet ships the faithful protocol surface; a routing provider registers per-account at runtime.</p>
+          <h3>Swap — Solana spot via Jupiter</h3>
+          <p class="muted">Jupiter is the WDK Swidge provider for Solana spot. The route is computed off-chain and <b>never trusted</b>: your wallet re-derives a min-received floor, requires the sealed Jupiter program, and simulates the swap — then the consent gate shows you those verified numbers before it signs.</p>
           <div class="card">
             <label>From</label><select id="swapFrom"></select>
             <label>To</label><select id="swapTo"></select>
             <label>Amount</label><input id="swapAmt" inputmode="decimal" placeholder="0.0" />
-            <div class="row" style="margin-top:.8rem"><button class="btn wide ghost" id="swapQuote">Quote route</button></div>
-            <p class="muted" id="swapOut">No swidge provider registered in this build — quotes route through a registered <span class="mono">SwidgeProtocol</span>. The interface, types and gate are live.</p>
+            <div class="row" style="margin-top:.8rem"><button class="btn wide ghost" id="swapQuote">Get quote</button><button class="btn wide" id="swapGo" disabled>Swap</button></div>
+            <p class="muted" id="swapOut">Pick two Solana tokens and an amount, then fetch a live route.</p>
           </div>
         </div>
 
@@ -230,7 +230,18 @@
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
       import { HoloWallet, CHAINS, deriveAddress } from "../../_shared/holo-wdk.js";
+      import { quote as jupQuote, MINTS } from "../../_shared/holo-jupiter.js";
       import { qrSvg } from "../../_shared/btc-wallet/wallet.js";
+
+      // Solana spot tokens for the Swap pane. Mint ⊕ decimals — base units in, human out. A custom
+      // mint can be pasted; decimals are read on-chain when unknown (the wallet handles that path).
+      const TOKENS = {
+        SOL:  { mint: MINTS.SOL,  symbol: "SOL",  decimals: 9 },
+        USDC: { mint: MINTS.USDC, symbol: "USDC", decimals: 6 },
+        USDT: { mint: MINTS.USDT, symbol: "USDT", decimals: 6 },
+      };
+      const tokByMint = (m) => Object.values(TOKENS).find((t) => t.mint === m);
+      const fmtTok = (mint, base) => { const t = tokByMint(mint); return t ? (Number(base) / 10 ** t.decimals).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " " + t.symbol : base + " (" + (mint || "").slice(0, 4) + "…)"; };
       // Holo Login unification: your wallet IS your sign-in identity. If signed in, the wallet opens
       // the SAME content-addressed vault by biometric — one seed, one did:key, no second passphrase.
       import * as login from "../../_shared/holo-login.mjs";
@@ -252,7 +263,17 @@
         return new Promise((resolve) => {
           gateResolve = resolve;
           $("gateWho").textContent = req._who || "A request to sign with your wallet.";
-          const rows = {
+          // swap is its own consent shape: the human approves VERIFIED, simulation-passed numbers
+          // (re-derived min-received + the sealed-program route), not just a raw signature.
+          const rows = req.type === "swap" ? {
+            Action: "Swap · " + (req.venue || "Jupiter"),
+            From: req.inAmount ? fmtTok(req.inputMint, req.inAmount) : (req.amount + " " + (tokByMint(req.inputMint)?.symbol || "")),
+            "To (≈)": fmtTok(req.outputMint, req.outAmount),
+            "Min received": fmtTok(req.outputMint, req.minOut),
+            "Price impact": req.priceImpactPct != null ? (Number(req.priceImpactPct) * 100).toFixed(2) + "%" : "—",
+            Route: (req.route || []).join(" → ") || "direct",
+            Wallet: short(req.address, 8),
+          } : {
             Action: req.type, Asset: (CHAINS[req.chain]?.name || req.chain),
             ...(req.to ? { To: short(req.to, 8) } : {}),
             ...(req.amount ? { Amount: req.amount + " " + (CHAINS[req.chain]?.symbol || "") } : {}),
@@ -299,8 +320,10 @@
       // ── populate chain selects ──
       function fillChainSelects() {
         const opts = Object.entries(CHAINS).map(([k, c]) => `<option value="${k}">${c.name} (${c.symbol})</option>`).join("");
-        for (const id of ["recvChain", "sendChain", "swapFrom", "swapTo"]) $(id).innerHTML = opts;
-        $("swapTo").selectedIndex = 1;
+        for (const id of ["recvChain", "sendChain"]) $(id).innerHTML = opts;
+        // the swap pane is Solana-spot (Jupiter): the selects carry token mints, not chains
+        const tokOpts = Object.entries(TOKENS).map(([k, t]) => `<option value="${k}">${t.symbol}</option>`).join("");
+        $("swapFrom").innerHTML = tokOpts; $("swapTo").innerHTML = tokOpts; $("swapTo").value = "USDC";
       }
 
       // ── price cache (coingecko, best-effort) ──
@@ -354,8 +377,35 @@
         } catch (e) { toast(/denied/i.test(e.message) ? "signature denied" : ("failed: " + e.message)); }
       };
 
-      // ── swap (faithful Swidge interface) ──
-      $("swapQuote").onclick = () => { $("swapOut").textContent = `Route ${CHAINS[$("swapFrom").value].symbol} → ${CHAINS[$("swapTo").value].symbol} for ${$("swapAmt").value || 0}: register a SwidgeProtocol provider to fetch a live quote. The WDK interface (quote, supportedTokens, status) and the consent gate are wired.`; };
+      // ── swap (Solana spot via Jupiter — the live Swidge provider) ──
+      let lastQuote = null;
+      $("swapQuote").onclick = async () => {
+        const from = TOKENS[$("swapFrom").value], to = TOKENS[$("swapTo").value], amt = $("swapAmt").value;
+        $("swapGo").disabled = true; lastQuote = null;
+        if (!from || !to || from.mint === to.mint) return void ($("swapOut").textContent = "Pick two different tokens.");
+        if (!(Number(amt) > 0)) return void ($("swapOut").textContent = "Enter an amount.");
+        $("swapOut").textContent = "Fetching best route…";
+        try {
+          const base = BigInt(Math.round(Number(amt) * 10 ** from.decimals)).toString();
+          const q = await jupQuote({ inputMint: from.mint, outputMint: to.mint, amount: base, slippageBps: 50 });
+          lastQuote = { from, to, amt };
+          const out = fmtTok(to.mint, q.outAmount), min = fmtTok(to.mint, q.otherAmountThreshold);
+          const impact = q.priceImpactPct != null ? (Number(q.priceImpactPct) * 100).toFixed(2) + "%" : "—";
+          const route = (q.routePlan || []).map((p) => p.swapInfo?.label).filter(Boolean).join(" → ") || "direct";
+          $("swapOut").innerHTML = `≈ <b>${out}</b> · min received <b>${min}</b> · impact ${impact}<br><span class="muted">route: ${route} — approve in the gate to sign</span>`;
+          $("swapGo").disabled = false;
+        } catch (e) { $("swapOut").textContent = "Quote failed: " + (e.message || e); }
+      };
+      $("swapGo").onclick = async () => {
+        if (!lastQuote) return; const { from, to, amt } = lastQuote;
+        $("swapGo").disabled = true;
+        try {
+          // the wallet re-quotes, re-derives the floor, asserts the sealed program, simulates, gates, signs
+          const r = await wallet.swap({ inputMint: from.mint, outputMint: to.mint, amount: amt, slippageBps: 50, inputDecimals: from.decimals });
+          $("swapOut").innerHTML = `swapped — <a href="https://solscan.io/tx/${r.txid}" target="_blank" rel="noopener" class="mono">${short(r.txid, 8)}</a>`;
+          toast("swap submitted"); lastQuote = null;
+        } catch (e) { $("swapOut").textContent = e.message || String(e); $("swapGo").disabled = false; }
+      };
 
       // ── agents lane ──
       const TOOLS = [
@@ -428,6 +478,9 @@
         try {
           const req = d.request || {};
           if (req.kind === "sign") reply({ ok: true, signature: await wallet.signMessage({ chain: req.chain, message: req.message }) });
+          else if (req.kind === "signTypedData") reply({ ok: true, signature: await wallet.signTypedData({ chain: req.chain || "ethereum", typedData: req.typedData }) });
+          else if (req.kind === "address") reply({ ok: true, address: await wallet.address(req.chain || "ethereum") });
+          else if (req.kind === "swap") { const r = await wallet.swap({ inputMint: req.inputMint, outputMint: req.outputMint, amount: req.amount, slippageBps: req.slippageBps, inputDecimals: req.inputDecimals }); reply({ ok: true, txid: r.txid, hash: r.txid }); }
           else { const r = await wallet.send({ chain: req.chain, to: req.to, amount: req.amount, token: req.token }); reply({ ok: true, hash: r.hash }); }
         } catch (err) { reply({ error: err.message }); }
       }
@@ -442,7 +495,6 @@
       boot();
       window.__holoWallet = wallet; // for the browser witness
     </script>
-    <script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
-    <script src="/.holo/sha256/5dbd8abbde21b307b0898b12b6f9d5b7bba23fb758d50c7519bb3d6abececcab.js" data-holo-shared="holo-manage.js" defer></script>
-  </body>
+    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+</body>
 </html>

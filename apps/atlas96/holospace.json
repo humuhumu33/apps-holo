@@ -88,6 +88,11 @@
   },
   "releases": [
     {
+      "version": "0.4",
+      "date": "2026-06-11",
+      "description": "The Resonator goes 100% browser-native and hardware-maximal: the atlas engine (R96 · Φ · truth) is COMPILED IN THE TAB by Holo Forge from the verbatim upstream C and verified against its sealed build receipt (the proof is now 5/5 live re-derivations); the structure DNA is derived once, content-addressed, and REBOUND O(1) by κ from OPFS on every later visit — with a full background re-derivation so the proof stays absolute; physics + rendering move onto the GPU (a WebGPU compute tier — Jacobi PBD over all 12,288 cells and ~46k constraints in WGSL, storage-buffer instanced fibers, zero per-frame CPU geometry — with the WebGL2 tier as verified fallback); resolution adapts to the hardware's real headroom and supersamples to 8K on demand (witnessed at 7680×4800 on RDNA3); the chrome melts away while you play (zen mode + fullscreen). Witnessed end-to-end: 21 checks across both tiers."
+    },
+    {
       "version": "0.3",
       "date": "2026-06-11",
       "description": "The Resonator: the whole 12,288-cell boundary as an interactive physical instrument (pull · field-grab · squeeze · pluck) with verified-real fiber physics, morphable through 1D cycle → 2D sheet → 3D torus → 4D Clifford torus in S³, sonified as 96-EDO partials over the R96 classes (220·2^(c/96) Hz). Every irregular artifact of the weave is a byte of SHA-256(κ ‖ Φ(p,b)) over the sealed atlas object — derived, sealed in a PROV-O receipt, re-derived live in-tab, refused on tamper (witnessed: 12,288/12,288 cells re-derive differently after a one-codepoint tamper). The decidable answer to 'did the mesh capture specific irregular artifacts, or is it shape-classification + a formula?'"

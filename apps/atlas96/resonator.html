@@ -878,6 +878,11 @@ function frame(now) {
 $("boot").style.opacity = "0";
 setTimeout(() => $("boot").remove(), RM ? 0 : 650);
 lastInteract = performance.now();
+{ // deep links from the showcase: ?dim=4 lands in the Clifford torus, ?proof=1 opens the drawer
+  const q = new URLSearchParams(location.search);
+  const d = +q.get("dim"); if (d >= 1 && d <= 4) setDim(d);
+  if (q.get("proof") === "1") { $("proof").classList.add("open"); $("proofBtn").setAttribute("aria-pressed", "true"); }
+}
 requestAnimationFrame(frame);
 
 // ── witness API (headless proof; not a UI surface) ──
@@ -908,6 +913,6 @@ window.__resonator = {
 <!-- Holo UI — upstream canonical UI engine + token contract (ADR-0030/0057): the holospace shell's
      canonical UI parameters (text-size floor, palette, density, accent) propagate to this instance. -->
 <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
-<script src="/.holo/sha256/4737581b2eebb76cd98100ed956b24badc40b1d49b21c828bc5625062c36d310.js" data-holo-shared="holo-theme.js"></script>
+<script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>

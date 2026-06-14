@@ -50,12 +50,18 @@ export async function createEngine(modelEntry, loaded) {
       const noThink = m.qwen3 ? "<think>\n\n</think>\n\n" : "";   // Qwen3: skip the thinking block for fast direct answers
       return (hasHistory ? "<|im_end|>\n" : "") + `<|im_start|>user\n${prompt}<|im_end|>\n<|im_start|>assistant\n` + noThink;
     }
+    if (m.llama3)                                                  // LLaMA-3 header template (BitNet b1.58 etc.)
+      return (hasHistory ? "<|eot_id|>" : "") + `<|start_header_id|>user<|end_header_id|>\n\n${prompt}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n`;
+    if (m.olmo)                                                    // OLMo/OLMoE: <|user|>/<|assistant|> role tags (each turn self-delimited; leading bos via m.bos)
+      return `<|user|>\n${prompt}\n<|assistant|>\n`;
+    if (m.userWord)                                                // word-frame (Falcon-E: its ChatML template stalls EMPIRICALLY; "User:/Falcon:" answers — see q-falcon-templates sweep)
+      return (hasHistory ? "\n" : "") + "User: " + prompt + "\nFalcon:";
     return "Question: " + prompt + "\nAnswer:";
   }
 
   function params() {
     const temp = m.temp || 0;
-    return { decode: temp > 0 ? "sampled@t=" + temp : "greedy-argmax", maxTokens: m.cap, repetitionPenalty: m.rep ?? 1.05, template: m.qwen ? "chatml" : "qa", thinking: !m.qwen3 };
+    return { decode: temp > 0 ? "sampled@t=" + temp : "greedy-argmax", maxTokens: m.cap, repetitionPenalty: m.rep ?? 1.05, template: m.qwen ? "chatml" : m.llama3 ? "llama3" : "qa", thinking: !m.qwen3 };
   }
 
   // The streaming token loop. `ids` is the whole running conversation (the mind); generation
@@ -79,13 +85,20 @@ export async function createEngine(modelEntry, loaded) {
         else { decodeTok += dn; const dt = _perf() - decodeStart; if (dt > 0) tokps = decodeTok / (dt / 1000); }   // steady decode rate
       }
       const di = ids.slice(promptLen);
-      const text = detokenize(di);
+      let text = detokenize(di), hitStop = false;
+      if (m.stopText) { const ix = text.indexOf(m.stopText); if (ix >= 0) { text = text.slice(0, ix); hitStop = true; } }   // word-framed models stop on the next "User:" turn
       if (onToken) onToken({ text, ids: ids.slice(), outIds: di.slice(), stats: { ttft, tokps, msExec, gpuBytes: gpu.gpuBytes } });
+      if (hitStop) break;
       if (ids.length <= prevLen) break;    // EOS / no progress
+      // degeneration guard: a long run of one repeated character (the repetition collapse of
+      // small/experimental quants) will never recover — stop instead of burning the budget.
+      if (text.length > 80 && /(.)\1{63}$/.test(text)) { err = new Error("degenerate repetition — stopped"); break; }
       await _sleep(25);
     }
     const outIds = ids.slice(promptLen);
-    return { text: detokenize(outIds), outIds, ids, stats: { ttft, tokps, msExec }, error: err };
+    let text = detokenize(outIds);
+    if (m.stopText) { const ix = text.indexOf(m.stopText); if (ix >= 0) text = text.slice(0, ix); }
+    return { text, outIds, ids, stats: { ttft, tokps, msExec }, error: err };
   }
 
   // κ-memo: identical (context ⊕ prompt ⊕ model ⊕ params) → replay in O(1), no decode.
@@ -112,7 +125,7 @@ export async function createEngine(modelEntry, loaded) {
   }
 
   return {
-    model: m, dims: gpu.dims, modelKappa, get gpuBytes() { return gpu.gpuBytes; },
+    model: m, dims: gpu.dims, modelKappa, bosId: info?.bos ?? null, get gpuBytes() { return gpu.gpuBytes; },
     tokenize, detokenize, fingerprint, frameTurn, params,
     generate,
     memoKey, memoGet: (k) => memo.get(k), memoHas: (k) => memo.has(k), memoSet: (k, v) => memo.set(k, v),

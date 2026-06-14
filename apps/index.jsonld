@@ -118,7 +118,7 @@
       ]
     },
     {
-      "@id": "did:holo:sha256:5411cf8d9ad7ac2bb3593d1b74b06d5d94fd8769dc72f2810028e1ffd32faec5",
+      "@id": "did:holo:slug:org.hologram.HoloBrowser",
       "@type": [
         "schema:SoftwareApplication",
         "schema:WebApplication"
@@ -155,11 +155,13 @@
       "dcat:landingPage": "apps/btc/index.html",
       "schema:image": "apps/btc/icon.svg",
       "schema:softwareRequirements": [
+        "btc-wallet",
         "holo-mobile.css",
         "holo-phi.css",
         "holo-theme.css",
         "holo-theme.js",
         "holo-ux.js",
+        "prism-btc",
         "teleport.js"
       ]
     },
@@ -205,7 +207,7 @@
       ]
     },
     {
-      "@id": "did:holo:slug:org.hologram.HoloCode",
+      "@id": "did:holo:sha256:84ae72260354c8b776f2cccc06f11a5f8ecbefb558fbf1f5ac14c0efbd832ade",
       "@type": [
         "schema:SoftwareApplication",
         "schema:WebApplication"
@@ -234,6 +236,44 @@
       ]
     },
     {
+      "@id": "did:holo:slug:org.hologram.HoloControl",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Control",
+      "schema:identifier": "org.hologram.HoloControl",
+      "schema:description": "A single-pane command center: a birds-eye view of every external connection as a governable graph edge, with live signal-over-noise monitoring and one-click power to throttle, restrict, pause or cut any of it.",
+      "schema:applicationCategory": "UtilitiesApplication",
+      "dcat:landingPage": "apps/control/index.html",
+      "schema:image": "apps/control/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-mobile.css",
+        "holo-phi.css",
+        "holo-store.js",
+        "holo-telemetry.mjs",
+        "holo-theme.css",
+        "holo-theme.js"
+      ]
+    },
+    {
+      "@id": "did:holo:slug:org.hologram.HoloCosmos",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Cosmos",
+      "schema:identifier": "org.hologram.HoloCosmos",
+      "schema:description": "Fly through an infinite, κ-seeded universe — procedural deep space, navigable native.",
+      "schema:applicationCategory": "MultimediaApplication",
+      "dcat:landingPage": "apps/cosmos/index.html",
+      "schema:image": "apps/cosmos/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-cosmos.js",
+        "holo-space3d.js"
+      ]
+    },
+    {
       "@id": "did:holo:sha256:8bc211711ef0c0a96d881a604a495994e2259a2661b6b871c2b03f793b4c048f",
       "@type": [
         "schema:SoftwareApplication",
@@ -249,7 +289,8 @@
         "holo-collab.js",
         "holo-manage.js",
         "holo-mobile.css",
-        "holo-theme.js"
+        "holo-theme.js",
+        "holo-zip.js"
       ]
     },
     {
@@ -265,9 +306,20 @@
       "dcat:landingPage": "apps/etherscan/index.html",
       "schema:image": "apps/etherscan/icon.svg",
       "schema:softwareRequirements": [
+        "holo-blockscout.js",
+        "holo-chain-brand.js",
+        "holo-eth-stream.js",
+        "holo-eth.js",
+        "holo-etherscan-api.js",
+        "holo-hypercore-stream.js",
+        "holo-hypercore.js",
         "holo-manage.js",
         "holo-mobile.css",
+        "holo-omni.js",
         "holo-phi.css",
+        "holo-scan-tools.js",
+        "holo-solana-stream.js",
+        "holo-solana.js",
         "holo-theme.css",
         "holo-theme.js",
         "holo-ux.js",
@@ -297,6 +349,19 @@
         "holo-theme.js",
         "teleport.js"
       ]
+    },
+    {
+      "@id": "did:holo:slug:org.hologram.HoloF1",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo F1",
+      "schema:identifier": "org.hologram.HoloF1",
+      "schema:description": "afflom/F1 — the 𝔽₁ square toward the Riemann Hypothesis (built on UOR-Framework) — made native to the UOR substrate as a self-verifying object with an honest proven/open ledger, and combined with ATLAS96 by attestation.",
+      "schema:applicationCategory": "EducationalApplication",
+      "dcat:landingPage": "apps/f1/index.html",
+      "schema:image": "apps/f1/icon.svg"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloFiles",
@@ -383,12 +448,29 @@
       "dcat:landingPage": "apps/ipfs/index.html",
       "schema:image": "apps/ipfs/icon.svg",
       "schema:softwareRequirements": [
+        "holo-dweb.js",
+        "holo-eth.js",
+        "holo-ipfs.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-phi.css",
+        "holo-snapshot.js",
         "holo-theme.js",
         "teleport.js"
       ]
+    },
+    {
+      "@id": "did:holo:sha256:4f09d3cae5a8cbb51169dfaa68a4c90df521af5d78cd95a4230c7da8a7968a5c",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Jupyter",
+      "schema:identifier": "org.hologram.HoloJupyter",
+      "schema:description": "JupyterLite with a bundled Python (Pyodide) kernel — scientific notebooks, fully in your browser, content-addressed.",
+      "schema:applicationCategory": "DeveloperApplication",
+      "dcat:landingPage": "apps/jypyter/lab/index.html",
+      "schema:image": "apps/jypyter/icon-512x512.png"
     },
     {
       "@id": "did:holo:sha256:99f79b08f86c60254aabcd0f687a64f0c061d809655b5a7d03bfb57b92beff7d",
@@ -474,6 +556,27 @@
         "holo-roam.js",
         "holo-theme.js",
         "holo-zk.js"
+      ]
+    },
+    {
+      "@id": "did:holo:sha256:10be1b3fa657bafbf27d0a011d754108485e5e077ade5155824f4d7e8e2d6b9b",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Notepad++",
+      "schema:identifier": "org.hologram.HoloNotepadPP",
+      "schema:description": "A fast, lightweight source-code editor in your browser — tabs, line numbers, syntax highlighting for many languages, and find and replace.",
+      "schema:applicationCategory": "DeveloperApplication",
+      "dcat:landingPage": "apps/notepadpp/index.html",
+      "schema:image": "apps/notepadpp/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-ui-kernel.js",
+        "holo-theme.js",
+        "holo-theme.css",
+        "holo-ux.js",
+        "holo-mobile.css",
+        "holo-phi.css"
       ]
     },
     {
@@ -605,31 +708,26 @@
       ]
     },
     {
-      "@id": "did:holo:sha256:4ced702d4f1cb1327fc89f268744a44af2c213de1c97e261c73187f76108875c",
+      "@id": "did:holo:slug:org.hologram.QvacSdk",
       "@type": [
         "schema:SoftwareApplication",
         "schema:WebApplication"
       ],
-      "schema:name": "Holo SDK",
-      "schema:identifier": "org.hologram.HoloSDK",
-      "schema:description": "A spatial, self-authoring desktop where every window, component and world is a verifiable object.",
+      "schema:name": "QVAC Playground",
+      "schema:identifier": "org.hologram.QvacSdk",
+      "schema:description": "Build, run and share serverless on-device AI apps with the QVAC SDK — write QVAC code, run it instantly in your browser, share it as a link that arrives running. Every answer a re-derivable receipt.",
       "schema:applicationCategory": "DeveloperApplication",
-      "dcat:landingPage": "apps/sdk/index.html",
-      "schema:image": "apps/sdk/icon.svg",
+      "dcat:landingPage": "apps/qvac/index.html",
+      "schema:image": "apps/qvac/icon.svg",
       "schema:softwareRequirements": [
-        "holo-auto.js",
-        "holo-blocks-repo.mjs",
-        "holo-blocks.js",
-        "holo-collab.js",
-        "holo-dock-config.json",
-        "holo-dock.css",
-        "holo-dock.js",
-        "holo-keys.js",
-        "holo-manim.js",
-        "holo-platform.js",
-        "holo-terms.js",
-        "holo-theme.css",
-        "holo-theme.js"
+        "holo-theme.js",
+        "holo-mobile.css",
+        "holo-icons.js",
+        "holo-conscience.js",
+        "holo-object.js",
+        "holo-sdk.js",
+        "holo-qvac.js",
+        "holo-qvac.mjs"
       ]
     },
     {
@@ -695,6 +793,49 @@
         "holo-terms.js",
         "holo-theme.css",
         "holo-theme.js"
+      ]
+    },
+    {
+      "@id": "did:holo:slug:org.hologram.HoloTrade",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Trade",
+      "schema:identifier": "org.hologram.HoloTrade",
+      "schema:description": "A self-sovereign trading terminal over Hyperliquid — verifiable, key-less, in the browser.",
+      "schema:applicationCategory": "FinanceApplication",
+      "dcat:landingPage": "apps/trade/index.html",
+      "schema:image": "apps/trade/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-hypercore-stream.js",
+        "holo-hypercore.js",
+        "holo-manage.js",
+        "holo-mobile.css",
+        "holo-theme.css",
+        "holo-theme.js",
+        "holo-ux.js",
+        "teleport.js"
+      ]
+    },
+    {
+      "@id": "did:holo:slug:org.hologram.HoloUI",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo UI",
+      "schema:identifier": "org.hologram.HoloUI",
+      "schema:description": "Hologram OS's design control panel: an Appearance studio to theme the whole OS live (κ-addressed themes · accent · typography · accessibility) and a Components catalog of every shadcn + Magic UI element, both driven by one Holo UI/UX token source across light, dark and immersive.",
+      "schema:applicationCategory": "DeveloperApplication",
+      "dcat:landingPage": "apps/ui/index.html",
+      "schema:image": "apps/ui/icon.svg",
+      "schema:softwareRequirements": [
+        "holo-theme.css",
+        "holo-mobile.css",
+        "holo-phi.css",
+        "holo-theme.js",
+        "holo-ui-kernel.js"
       ]
     },
     {

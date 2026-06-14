@@ -21,7 +21,7 @@ export function f16ToF32(h) {
 }
 
 const QK = 32, QK_K = 256;
-export const GGML = { F32: 0, F16: 1, Q4_0: 2, Q4_1: 3, Q8_0: 8, Q6_K: 14 };
+export const GGML = { F32: 0, F16: 1, Q4_0: 2, Q4_1: 3, Q8_0: 8, Q4_K: 12, Q6_K: 14 };
 
 // On-disk byte length of `elements` of a ggml type (matches type_byte_len).
 export function typeByteLen(t, elements) {
@@ -31,6 +31,7 @@ export function typeByteLen(t, elements) {
     case GGML.Q8_0: return (elements / QK) * (2 + QK);
     case GGML.Q4_0: return (elements / QK) * (2 + QK / 2);
     case GGML.Q4_1: return (elements / QK) * (2 + 2 + QK / 2);
+    case GGML.Q4_K: return (elements / QK_K) * 144;
     case GGML.Q6_K: return (elements / QK_K) * 210;
     default: throw new Error("unsupported ggml type " + t);
   }
@@ -43,6 +44,7 @@ function blockShape(t) {
     case GGML.Q8_0: return [QK, 2 + QK];
     case GGML.Q4_0: return [QK, 2 + QK / 2];
     case GGML.Q4_1: return [QK, 2 + 2 + QK / 2];
+    case GGML.Q4_K: return [QK_K, 144];
     case GGML.Q6_K: return [QK_K, 210];
     default: throw new Error("unsupported ggml type " + t);
   }
@@ -80,6 +82,22 @@ export function dequantizeRaw(t, raw, elements) {
       for (let j = 0; j < QK / 2; j++) out[o + j] = (raw[qs + j] & 0x0f) * d + m;
       for (let j = 0; j < QK / 2; j++) out[o + QK / 2 + j] = (raw[qs + j] >> 4) * d + m;
       o += QK;
+    }
+  } else if (t === GGML.Q4_K) {
+    // Q4_K: 256-element super-block of 144 B = d(f16) + dmin(f16) + 12 packed 6-bit scales/mins + 128 nibble qs.
+    const bb = 144;
+    for (let p = 0; p + bb <= raw.byteLength; p += bb) {
+      const d = f16ToF32(dv.getUint16(p, true)), dmin = f16ToF32(dv.getUint16(p + 2, true));
+      const sc = p + 4, qs = p + 16;
+      const sm = (j) => j < 4 ? [raw[sc + j] & 63, raw[sc + j + 4] & 63]
+                              : [(raw[sc + j + 4] & 0xF) | ((raw[sc + j - 4] >> 6) << 4), (raw[sc + j + 4] >> 4) | ((raw[sc + j] >> 6) << 4)];
+      let q = 0, is = 0;
+      for (let j = 0; j < QK_K; j += 64) {
+        const [s1, m1] = sm(is), [s2, m2] = sm(is + 1);
+        for (let l = 0; l < 32; l++) out[o + l] = d * s1 * (raw[qs + q + l] & 0xF) - dmin * m1;
+        for (let l = 0; l < 32; l++) out[o + 32 + l] = d * s2 * (raw[qs + q + l] >> 4) - dmin * m2;
+        o += 64; q += 32; is += 2;
+      }
     }
   } else if (t === GGML.Q6_K) {
     const bb = 210;
@@ -286,6 +304,7 @@ export function buildManifest(meta, tensors, bits) {
   const n_experts = mu("expert_count") || 0;               // >0 → MoE
   const n_used = mu("expert_used_count") || 0;
   const moe = n_experts > 0;
+  const bitnet = /^bitnet/.test(arch);                     // BitNet b1.58: sub-norms before wo/w_down + ReLU² gated FFN
   const tied = !tset.has("output.weight");
   const vocab = d > 0 && tbyname["token_embd.weight"] ? Math.floor(tbyname["token_embd.weight"].dims.reduce((a, b) => a * b, 1) / d) : 0;
   const blk = (name, N, K) => ({ name, N, K, blk: true });
@@ -301,8 +320,10 @@ export function buildManifest(meta, tensors, bits) {
     t.push(blk(`l${i}.wv`, kv_dim, d));
     if (attn_bias) { t.push(nrm(`l${i}.bq`, n_heads * hd)); t.push(nrm(`l${i}.bk`, kv_dim)); t.push(nrm(`l${i}.bv`, kv_dim)); }
     if (qk_norm) { t.push(nrm(`l${i}.q_norm`, qk_norm_dim)); t.push(nrm(`l${i}.k_norm`, qk_norm_dim)); }
+    if (bitnet) t.push(nrm(`l${i}.attn_sub_norm`, n_heads * hd));
     t.push(blk(`l${i}.wo`, d, n_heads * hd));
     t.push(nrm(`l${i}.ffn_norm`, d));
+    if (bitnet) t.push(nrm(`l${i}.ffn_sub_norm`, ff));
     if (moe) {
       t.push(nrm(`l${i}.router`, n_experts * d));          // ffn_gate_inp [n_experts, d] f32 (CPU top-k)
       // experts are NOT enumerated here (n_layers·n_experts·3 is huge); the engine
@@ -315,6 +336,7 @@ export function buildManifest(meta, tensors, bits) {
   }
   const out = { d, n_heads, n_kv_heads, ff, vocab, n_layers, hd, bits, rope_base, attn_bias, qk_norm, qk_norm_dim, tied, tensors: t };
   if (moe) out.moe = { n_experts, n_used };
+  if (bitnet) { out.sub_norm = true; out.ffn_act = "relu2"; }
   return out;
 }
 
@@ -327,6 +349,7 @@ export function ggufNameFor(name, hasOutputWeight) {
   const i = m[1], r = m[2], p = `blk.${i}.`;
   const map = {
     "attn_norm": "attn_norm.weight", "ffn_norm": "ffn_norm.weight",
+    "attn_sub_norm": "attn_sub_norm.weight", "ffn_sub_norm": "ffn_sub_norm.weight",
     "wq": "attn_q.weight", "wk": "attn_k.weight", "wv": "attn_v.weight", "wo": "attn_output.weight",
     "bq": "attn_q.bias", "bk": "attn_k.bias", "bv": "attn_v.bias",
     "q_norm": "attn_q_norm.weight", "k_norm": "attn_k_norm.weight",

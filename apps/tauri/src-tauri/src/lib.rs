@@ -10,11 +10,14 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use sha2::{Digest, Sha256};
 use tauri::http::{Request, Response};
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    Emitter, LogicalPosition, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewBuilder,
+    WebviewUrl, WindowBuilder, WindowEvent,
+};
 
 // ── the content-addressed store the κ-route serves ──────────────────────────────────────────────
 // A flat OS image (`dist/`, produced by ../make-dist.mjs) + its `os-closure.json` (path → did:holo
@@ -170,9 +173,153 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+// ── native renderer (Route A): each TAB is a real Chromium webview, not an iframe ────────────────
+// The "chrome" webview draws the shell (tab strip + omnibox + window controls + NTP). Each tab gets
+// its OWN sibling "content-<tabId>" webview positioned below the shell's top strip — a native
+// WebContents, exactly the seam holo-browser.js describes, one tier deeper than the iframe. Only the
+// active tab's webview is shown; the rest are hidden with their page state intact, so switching tabs
+// is instant and stateful (Chrome's model). Every load still passes the holo:// κ-route above (and
+// the same-origin service worker re-derives it — Law L5). The shell reports where its page area
+// begins so every content webview aligns to the device pixel (crisp on any DPR).
+struct Layout {
+    content_top: f64,
+}
+const DEFAULT_CONTENT_TOP: f64 = 96.0;
+
+fn content_label(id: &str) -> String {
+    format!("content-{}", id)
+}
+
+// content rect, in PHYSICAL pixels (inner_size() and webview rects share that space — no DPR drift).
+fn content_rect(app: &tauri::AppHandle) -> Option<(PhysicalPosition<i32>, PhysicalSize<u32>)> {
+    let top_logical = app
+        .state::<Mutex<Layout>>()
+        .lock()
+        .map(|l| l.content_top)
+        .unwrap_or(DEFAULT_CONTENT_TOP);
+    let win = app.get_window("main")?;
+    let sz = win.inner_size().ok()?;
+    let sf = win.scale_factor().unwrap_or(1.0);
+    let top_px = (top_logical * sf).round() as u32;
+    Some((
+        PhysicalPosition::new(0, top_px as i32),
+        PhysicalSize::new(sz.width, sz.height.saturating_sub(top_px)),
+    ))
+}
+
+// show only `keep`'s webview; hide every other tab's (state preserved).
+fn show_only(app: &tauri::AppHandle, keep: &str) {
+    for (label, wv) in app.webviews() {
+        if label.starts_with("content-") {
+            if label == keep {
+                let _ = wv.show();
+            } else {
+                let _ = wv.hide();
+            }
+        }
+    }
+}
+
+// hide every tab's webview → the chrome's New Tab Page shows through.
+fn hide_all_content(app: &tauri::AppHandle) {
+    for (label, wv) in app.webviews() {
+        if label.starts_with("content-") {
+            let _ = wv.hide();
+        }
+    }
+}
+
+// keep every content webview sized to the content rect (only the active one is visible).
+fn relayout(app: &tauri::AppHandle) {
+    if let Some((pos, size)) = content_rect(app) {
+        for (label, wv) in app.webviews() {
+            if label.starts_with("content-") {
+                let _ = wv.set_position(pos);
+                let _ = wv.set_size(size);
+            }
+        }
+    }
+}
+
+// Navigate (creating it on first use) the tab's own native webview, and make it the visible one.
+#[tauri::command]
+fn tab_navigate(app: tauri::AppHandle, id: String, url: String) -> Result<(), String> {
+    let label = content_label(&id);
+    let u: tauri::Url = url.parse().map_err(|_| format!("bad url: {url}"))?;
+    if let Some(wv) = app.get_webview(&label) {
+        wv.navigate(u).map_err(|e| e.to_string())?;
+    } else {
+        let (pos, size) = content_rect(&app).ok_or("no window")?;
+        let win = app.get_window("main").ok_or("no window")?;
+        let wvurl = if u.scheme() == "holo" {
+            WebviewUrl::CustomProtocol(u)
+        } else {
+            WebviewUrl::External(u)
+        };
+        let h = app.clone();
+        let id2 = id.clone();
+        win.add_child(
+            WebviewBuilder::new(&label, wvurl)
+                // dark backing color so a new tab never flashes white before its page paints.
+                .background_color(tauri::webview::Color(10, 14, 20, 255))
+                .on_navigation(move |nav| {
+                    let _ = h.emit_to("chrome", "holo://navigated", (id2.clone(), nav.to_string()));
+                    true
+                }),
+            pos,
+            size,
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    show_only(&app, &label);
+    Ok(())
+}
+
+// Switch to an already-loaded tab — just show its webview (no reload → instant, state preserved).
+#[tauri::command]
+fn tab_select(app: tauri::AppHandle, id: String) {
+    let label = content_label(&id);
+    if app.get_webview(&label).is_some() {
+        show_only(&app, &label);
+    } else {
+        hide_all_content(&app);
+    }
+}
+
+// The active tab is showing the New Tab Page → hide all content webviews.
+#[tauri::command]
+fn tab_ntp(app: tauri::AppHandle) {
+    hide_all_content(&app);
+}
+
+// Close a tab's native webview (the tab was closed).
+#[tauri::command]
+fn tab_close(app: tauri::AppHandle, id: String) {
+    if let Some(wv) = app.get_webview(&content_label(&id)) {
+        let _ = wv.close();
+    }
+}
+
+// The shell reports the y where its page area begins, so content webviews align precisely.
+#[tauri::command]
+fn holo_set_content_top(app: tauri::AppHandle, top: f64) {
+    if let Ok(mut l) = app.state::<Mutex<Layout>>().lock() {
+        l.content_top = top;
+    }
+    relayout(&app);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(Mutex::new(Layout { content_top: DEFAULT_CONTENT_TOP }))
+        .invoke_handler(tauri::generate_handler![
+            tab_navigate,
+            tab_select,
+            tab_ntp,
+            tab_close,
+            holo_set_content_top
+        ])
         // the OFFICIAL plugins — verbatim, the source of the native powers.
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_shell::init())
@@ -211,8 +358,8 @@ pub fn run() {
                 let handle = app.handle().clone();
                 app.deep_link().on_open_url(move |event| {
                     if let Some(url) = event.urls().first() {
-                        if let Some(win) = handle.get_webview_window("main") {
-                            let _ = win.navigate(target_for(url.as_str()).parse().unwrap());
+                        if let Some(chrome) = handle.get_webview("chrome") {
+                            let _ = chrome.navigate(target_for(url.as_str()).parse().unwrap());
                         }
                     }
                 });
@@ -221,14 +368,39 @@ pub fn run() {
             };
             #[cfg(not(desktop))]
             let initial: Option<String> = None;
-            // 2) the one window IS the OS — fullscreen, no browser chrome (Hologram's own chrome wins),
-            //    booted from the verified, content-addressed substrate (home, or the deep-linked object).
+            // 2) the window is the OS — frameless (Hologram draws its own chrome). Route A: the shell
+            //    runs in a "chrome" webview; each TAB later spawns its own "content-<id>" webview — a
+            //    real native Chromium WebContents, NOT an iframe — served + verified by the holo://
+            //    route above. The tab strip is the window drag handle; #winctl supplies min/max/close.
             let start = initial.unwrap_or_else(|| "holo://os/apps/browser/index.html".to_string());
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::CustomProtocol(start.parse().unwrap()))
+            let win = WindowBuilder::new(app, "main")
                 .title("Hologram")
                 .inner_size(1280.0, 800.0)
-                .fullscreen(true)
+                .decorations(false)
+                .resizable(true)
                 .build()?;
+            let phys = win.inner_size()?;
+            let sf = win.scale_factor().unwrap_or(1.0);
+            let (w, h) = (phys.width as f64 / sf, phys.height as f64 / sf);
+            // the shell (tab strip + omnibox + window controls + NTP). auto_resize() keeps it exactly
+            // filling the window — the robust fix for the earlier right-edge overflow. Tab content
+            // webviews are created lazily by `tab_navigate` and stack above the shell's page area.
+            win.add_child(
+                WebviewBuilder::new("chrome", WebviewUrl::CustomProtocol(start.parse().unwrap()))
+                    .auto_resize(),
+                LogicalPosition::new(0.0, 0.0),
+                LogicalSize::new(w, h),
+            )?;
+            // keep all content webviews laid out as the window resizes / maximizes.
+            let resize_handle = app.handle().clone();
+            win.on_window_event(move |e| {
+                if let WindowEvent::Resized(_) = e {
+                    relayout(&resize_handle);
+                }
+            });
+            // lay both webviews out to the real (settled) window size. The user maximizes via the
+            // expand control (toggleMaximize); the Resized handler keeps the layout in sync.
+            relayout(&app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())

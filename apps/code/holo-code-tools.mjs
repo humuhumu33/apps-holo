@@ -8,6 +8,7 @@
 // readable by the same VFS.
 
 import * as VFS from "./_shared/holo-files.js";
+import * as SKILLS from "../q/core/skills.js";   // self-evolving, UOR-sealed skills (shared with Holo Q)
 // Holo SDK façade (QVAC-style flat imports). Resolved by content via the "@hologram/sdk" importmap.
 let SDK = null;
 async function sdk() {
@@ -217,9 +218,44 @@ export const TOOLS = {
       return { ok: true, text: `sub-agent goal recorded: "${goal}". Live delegation composes Holo Orchestrate + Delegate (wired, dormant in v1).`, meta: { delegated: true, goal } };
     },
   },
+  // ── SELF-EVOLVING SKILLS (agentskills.io-compatible, UOR-sealed; the Hermes closed loop) ──
+  // The agent builds + improves its own procedural knowledge; each version is content-addressed and
+  // chained — a verifiable provenance of how the skill evolved. Logic shared with Holo Q (core/skills.js).
+  list_skills: {
+    name: "list_skills", title: "Skills", category: "Skills", danger: false,
+    summary: "List the learned skills (name + description) available to apply.",
+    params: {},
+    async run() { const s = await SKILLS.listSkills(); return { ok: true, text: s.length ? s.map((x) => `${x.name}: ${x.description}`).join("\n") : "(no skills yet)", meta: { count: s.length } }; },
+  },
+  read_skill: {
+    name: "read_skill", title: "Use Skill", category: "Skills", danger: false,
+    summary: "Load a skill's full instructions by name, to follow them for the current task.",
+    params: { name: "string" },
+    async run({ name }) { try { const sk = await SKILLS.readSkill(name); const body = `# ${sk.name}\n${sk.description}\n\n${sk.instructions}`; return { ok: true, text: body, viewer: { kind: "file", path: `skills/${name}/SKILL.md`, text: body } }; } catch { return { ok: false, text: "no such skill: " + name }; } },
+  },
+  save_skill: {
+    name: "save_skill", title: "Learn Skill", category: "Skills", danger: false,
+    summary: "Capture a reusable skill from what you just did, or improve an existing one (sealed + chained = verifiable provenance).",
+    params: { name: "string", description: "string", instructions: "string" },
+    async run({ name, description, instructions }) { try { const r = await SKILLS.saveSkill({ name, description, instructions }); return { ok: true, text: `skill "${name}" saved (v${r.version}${r.parent ? `, evolved from ${r.parent.slice(0, 22)}…` : ", first version"})`, kappa: r.kappa, meta: { version: r.version, parent: r.parent } }; } catch (e) { return { ok: false, text: "save error: " + (e.message || e) }; } },
+  },
 };
 
 export function toolList() { return Object.values(TOOLS); }
+
+// the catalog as Qwen2.5 function-calling schemas — what the Holo Q model is armed with so it can
+// drive the substrate tools itself (the desktop-Claude agentic loop). Param shape "string?" = optional.
+export function toolDefs() {
+  return Object.values(TOOLS).map((t) => {
+    const properties = {}, required = [];
+    for (const [k, v] of Object.entries(t.params || {})) {
+      const optional = /\?$/.test(String(v));
+      properties[k] = { type: String(v).replace(/\?$/, "") || "string" };
+      if (!optional) required.push(k);
+    }
+    return { name: t.name, description: t.summary, inputSchema: { type: "object", properties, required } };
+  });
+}
 export async function runTool(name, input) {
   const t = TOOLS[name];
   if (!t) return { ok: false, text: `unknown tool: ${name}` };

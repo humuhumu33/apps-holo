@@ -70,10 +70,14 @@
   .transcript > * { max-width: 64rem; width: 100%; align-self: center; }
 
   .msg { display: grid; grid-template-columns: 6.5rem 1fr; gap: .8rem; }
-  .msg .role { color: var(--holo-ink-dim); text-transform: lowercase; font-size: 1rem; padding-top: .1rem; }
+  .msg .role { color: var(--holo-ink-dim); text-transform: lowercase; font-size: 1rem; padding-top: .1rem; display: flex; align-items: center; gap: .5rem; }
   .msg.assistant .role { color: var(--accent); }
+  /* live tokens/sec while the on-device model decodes — a faithful braille pulse (Holo FX). */
+  .msg .role .tps { display: inline-flex; align-items: center; gap: .4rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .msg .role .tps .bar { color: var(--accent); letter-spacing: .5px; line-height: 1; }
+  .msg .role .tps .n { color: var(--holo-ink-dim); font-size: 1rem; font-variant-numeric: tabular-nums; }
   .msg .body { color: var(--holo-ink); white-space: normal; word-break: break-word; }
-  .msg .body code { background: var(--holo-surface-2); padding: .05em .35em; border-radius: 6px; }
+  .msg .body code { background: var(--holo-surface-2); padding: .05em .35em; border-radius: var(--r-s); }
   .msg .body pre.code { background: var(--holo-surface); border: 1px solid var(--holo-border); border-radius: var(--r);
     padding: .7rem .85rem; overflow-x: auto; margin: .5rem 0; }
   .msg .body h3, .msg .body h4 { margin: .4rem 0 .2rem; }
@@ -91,20 +95,25 @@
     border-bottom: 1px solid var(--holo-border); flex-wrap: wrap; }
   .tool .tdot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--holo-ink-dim); flex: 0 0 auto; }
   .tool.pending .tdot { background: var(--holo-warn); animation: pulse 1s ease-in-out infinite; }
+  /* Holo FX: a sharp braille spinner replaces the pulsing dot while a tool runs (faithful
+     unicode-animations). Falls back to the pulse above when window.HoloFX is absent. */
+  .tool .tdot.fx { width: auto; height: auto; border-radius: 0; background: none !important;
+    color: var(--holo-warn); font: 650 1rem/1 ui-monospace, Menlo, Consolas, monospace; min-width: 1ch; text-align: center; animation: none; }
+  .tool .tdot { transition: none; }
   .tool.done .tdot { background: var(--holo-ok); }
   .tool.err .tdot, .tool.denied .tdot { background: var(--holo-danger); }
   .tool.planned .tdot { background: var(--accent); }
   .tool .tname { font-weight: 650; }
   .tool .targs { color: var(--holo-ink-dim); }
   .tool .tcat { margin-left: auto; color: var(--holo-ink-dim); font-size: 1rem; }
-  .tool .tverdict { font-size: 1rem; padding: .1rem .45rem; border-radius: 999px; border: 1px solid var(--holo-border); }
+  .tool .tverdict { font-size: 1rem; padding: .1rem .45rem; border-radius: var(--pill); border: 1px solid var(--holo-border); }
   .tool .tverdict.ok { color: var(--holo-ok); } .tool .tverdict.bad { color: var(--holo-danger); } .tool .tverdict.warn { color: var(--holo-warn); }
   .tool .tbody { padding: .55rem .75rem; }
   .tool .tout { margin: 0; white-space: pre-wrap; word-break: break-word; max-height: 18rem; overflow: auto; }
   .tool.err .tout { color: var(--holo-danger); }
   .tool .tk { margin-top: .4rem; color: var(--holo-ink-dim); font-size: 1rem; }
   .tool .topen { margin-top: .5rem; font: inherit; color: var(--accent); background: none; border: 1px solid var(--holo-border);
-    border-radius: 999px; padding: .15rem .6rem; cursor: pointer; }
+    border-radius: var(--pill); padding: .15rem .6rem; cursor: pointer; }
 
   .receipt { display: flex; align-items: center; gap: .45rem; color: var(--holo-ink-dim); font-size: 1rem;
     border-top: 1px dashed var(--holo-border); padding-top: .5rem; }
@@ -125,7 +134,7 @@
   #composer { flex: 1; resize: none; min-height: 44px; max-height: 30vh; font: var(--holo-text-sm, 1rem)/1.5 var(--mono);
     color: var(--holo-ink); background: var(--holo-bg); border: 1px solid var(--holo-border); border-radius: var(--r); padding: .6rem .7rem; }
   #composer:focus { outline: var(--holo-focus-width, 3px) solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
-  #send { font: inherit; font-weight: 650; min-height: 44px; padding: 0 1.1rem; cursor: pointer; color: var(--holo-accent-ink, #fff);
+  #send { font: inherit; font-weight: 650; min-height: 44px; padding: 0 1.1rem; cursor: pointer; color: var(--holo-accent-ink, white);
     background: var(--accent); border: 1px solid transparent; border-radius: var(--r); }
   .hint { color: var(--holo-ink-dim); font-size: 1rem; margin-top: .4rem; }
 
@@ -184,6 +193,8 @@
       <option value="local">local agent</option>
       <option value="holo-q">holo q</option>
     </select>
+    <label class="sr-only" for="hq-model">Holo Q model</label>
+    <select id="hq-model" title="Holo Q model — bigger is smarter, slower to load"><option value="">Holo Q model…</option></select>
     <button id="connect" class="primary"><holo-icon name="bolt" size="16" aria-hidden="true"></holo-icon> Connect Holo Q</button>
   </header>
 
@@ -281,12 +292,39 @@
       else { f.textContent = "self-contained"; }
     } catch { $("app-did").textContent = "self-contained"; }
 
+    // the model picker — lazily list Holo Q's loadable models on first interaction (no boot cost).
+    const hqModel = $("hq-model");
+    let _modelsLoaded = false;
+    async function ensureModels() {
+      if (_modelsLoaded) return; _modelsLoaded = true;
+      try {
+        const list = await PROVIDERS["holo-q"].models();
+        hqModel.innerHTML = list.map((m) => '<option value="' + m.i + '"' + (m.def ? " selected" : "") + '>' + m.name + ' · ' + m.size + '</option>').join("");
+      } catch (e) { _modelsLoaded = false; }
+    }
+    hqModel.addEventListener("pointerdown", ensureModels);
+    hqModel.addEventListener("focus", ensureModels);
+
     async function connectHoloQ() {
       const p = PROVIDERS["holo-q"];
-      repl._line('<span class="dim">connecting Holo Q…</span>');
-      const r = await p.connect();
-      if (r.ok) { els.provider.value = "holo-q"; agent.setProvider("holo-q"); repl._line('<span class="ok">Holo Q connected</span> — verifiable on-device generation is live.'); }
-      else { repl._line('Holo Q: <strong>' + (r.status || "unavailable") + '</strong> — ' + (r.reason || "") + ' The local agent stays in charge.'); }
+      if (p.status && p.status() === "connecting") return;
+      await ensureModels();
+      const modelIndex = hqModel.value !== "" ? parseInt(hqModel.value, 10) : undefined;
+      els.connect.disabled = true;
+      const update = repl.progressLine('<span class="dim">connecting Holo Q…</span>');
+      const r = await p.connect({
+        modelIndex,
+        onStatus: (s) => { if (s) update('<span class="dim">Holo Q · ' + (s + "").replace(/</g, "&lt;") + '</span>'); },
+        onProgress: (done, total, label) => { if (total) update('<span class="dim">Holo Q · ' + (label || "loading") + ' ' + Math.round((done / total) * 100) + '%</span>'); },
+      });
+      els.connect.disabled = false;
+      if (r.ok) {
+        els.provider.value = "holo-q"; agent.setProvider("holo-q"); repl.setModel(r.model);
+        els.connect.innerHTML = '<holo-icon name="bolt" size="16" aria-hidden="true"></holo-icon> ' + r.model;
+        update('<span class="ok">Holo Q connected</span> — <strong>' + r.model + '</strong> runs on your GPU. Ask it to read or change your code in plain words — it drives the tools itself, each call conscience-gated, the whole turn a re-derivable receipt.');
+      } else {
+        update('Holo Q: <strong>' + (r.status || "unavailable") + '</strong> — ' + (r.reason || ""));
+      }
     }
   </script>
 </body>

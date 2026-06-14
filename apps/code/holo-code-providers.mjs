@@ -96,45 +96,124 @@ export const localProvider = {
   },
 };
 
-// ── the Holo Q provider (verifiable on-device LLM) — lazy, dormant until connected ─────────────
+// the default system persona — shapes the desktop-Claude-style coding-agent behaviour. The agent
+// passes its own; this is the fallback.
+export const DEFAULT_PERSONA = [
+  "You are Holo Code, a concise, capable coding agent running entirely on the user's machine.",
+  "You complete software tasks by USING TOOLS over the user's content-addressed workspace: read a file before you edit it, prefer small precise string edits, search with grep/glob, and verify your work.",
+  "Call one tool at a time and wait for its <tool_response> before the next step. Never invent file contents — read them. When the task is done, give a short, direct answer with no tool call.",
+  "You have SELF-EVOLVING SKILLS: call list_skills to see what you've learned; read_skill to load a matching skill's instructions before a task; and save_skill to capture a reusable procedure after you complete non-trivial work (or improve an existing skill). Each skill is sealed and chained — your knowledge compounds verifiably across sessions.",
+].join(" ");
+
+// ── the Holo Q provider — the REAL verifiable on-device LLM brain (QVAC WebGPU, ADR-0052) ───────
+// It delegates to Holo Q's own core engine (loader → createEngine) and tool wire-format
+// (toolSystemPrompt/parseToolCalls) — composing the shipped engine, not re-implementing it. The
+// result is the desktop-Claude experience, sovereign: the model reasons, emits tool calls in the
+// Qwen2.5 function-calling convention, and (through this provider's uniform event stream) the agent
+// runs each tool conscience-gated over the substrate and feeds the result back until the model
+// answers. Greedy decode is deterministic, so the turn re-derives — an inference receipt (Law L5).
 export const holoQProvider = {
   id: "holo-q", label: "Holo Q", kind: "verifiable-llm",
-  _engine: null, _status: "disconnected",
+  _engine: null, _model: null, _q: null, _status: "disconnected",
+  _ids: [], _committed: 0,                          // the running KV token context + messages consumed into it
   available() { try { return !!navigator.gpu; } catch { return false; } },
   status() { return this._status; },
-  // connect() lazy-imports the QVAC WebGPU engine from the sibling Holo Q app and binds a model
-  // κ-disk. Heavy (multi-GB model) — only invoked on explicit "Connect Holo Q". The model bytes are
-  // verified sector-by-sector off the substrate before they ever reach the GPU (Law L5, ADR-0052).
-  async connect(onProgress) {
-    if (this._engine) return { ok: true, status: "connected" };
-    if (!this.available()) { this._status = "unavailable"; return { ok: false, status: "unavailable", reason: "WebGPU not available in this browser" }; }
+  modelName() { return this._model ? this._model.name : ""; },
+  engine() { return this._engine; },
+  // the catalog of loadable on-device models (for the picker). Lazy — only pulls Holo Q's loader on demand.
+  async models() { const { loader } = await this._core(); const def = loader.defaultModelIndex(); return loader.MODELS.map((m, i) => ({ i, name: m.name, size: m.size, def: i === def })); },
+  // drop the running context (a new session / clear) — the next turn prefills fresh.
+  resetContext() { try { this._engine && this._engine.reset(); } catch {} this._ids = []; this._committed = 0; },
+
+  // lazy-load Holo Q's core modules (only when connecting — the local-only app never touches Holo Q).
+  async _core() {
+    if (this._q) return this._q;
+    const [loader, engine, tools] = await Promise.all([
+      import("../q/core/loader.js"), import("../q/core/engine.js"), import("../q/core/tools.js"),
+    ]);
+    this._q = { loader, engine, tools };
+    return this._q;
+  },
+
+  // connect() loads a content-addressed model κ-object onto the GPU (verified by re-derivation off the
+  // substrate) and builds the engine. Heavy (multi-GB) — only on explicit "Connect Holo Q".
+  async connect({ onStatus = () => {}, onProgress = () => {}, modelIndex } = {}) {
+    if (this._engine) return { ok: true, status: "connected", model: this._model.name };
+    if (!this.available()) { this._status = "unavailable"; return { ok: false, status: "unavailable", reason: "WebGPU isn't available here — Holo Q runs the model on your GPU. The local agent stays in charge." }; }
     try {
       this._status = "connecting";
-      const mod = await import("../q/qvac-gpu.js");           // sibling Holo Q app, by served path
-      // The model manifest + κ-disk fetchTensor are provided by Holo Q's ingest pipeline. In v1 this
-      // app does not bundle a model; connecting reports that Holo Q must supply one. The adapter is
-      // complete — wire a manifest + fetchTensor here and generation goes live.
-      this._createQvacGPU = mod.createQvacGPU;
-      this._status = "needs-model";
-      return { ok: false, status: "needs-model", reason: "QVAC engine loaded; provide a model κ-disk via Holo Q to begin generation." };
-    } catch (e) {
-      this._status = "error";
-      return { ok: false, status: "error", reason: "could not load the Holo Q engine: " + (e?.message || e) };
-    }
+      const { loader, engine } = await this._core();
+      // the code agent prefers a CODING brain (catalog `code:true` → Qwen2.5-Coder-7B) over the
+      // smallest-model default; agentic tool use needs the ~7B capability floor.
+      const coderIdx = loader.MODELS.findIndex((m) => m.code && !m.disabled);
+      const idx = (modelIndex != null) ? modelIndex : (coderIdx >= 0 ? coderIdx : loader.defaultModelIndex());
+      // Holo Q's model URLs are "./models/…" (document-relative — they assume the Holo Q app IS the
+      // document). We run its loader from the Holo Code app, so root those paths at the Holo Q app
+      // (apps/q) via import.meta.url, else they resolve under apps/code and 404. (info.source is an
+      // absolute HF URL for the tokenizer header — untouched.)
+      const root = (u) => (u && /^\.\//.test(u)) ? new URL("../q/" + u.slice(2), import.meta.url).href : u;
+      const m = { ...loader.MODELS[idx] };
+      for (const k of ["kappaUrl", "kdiskUrl", "dataUrl", "framesUrl", "url"]) if (m[k]) m[k] = root(m[k]);
+      onStatus(`loading ${m.name} (${m.size}) — verified off the substrate…`);
+      const loaded = await loader.loadModel(m, { onStatus, onProgress });
+      if (!loaded || !loaded.gpu) { this._status = "error"; return { ok: false, status: "error", reason: "could not load " + m.name + " (see status)" }; }
+      this._engine = await engine.createEngine(m, loaded);
+      this._model = m; this._status = "connected"; this._ids = []; this._committed = 0;
+      return { ok: true, status: "connected", model: m.name, modelKappa: this._engine.modelKappa };
+    } catch (e) { this._status = "error"; return { ok: false, status: "error", reason: "Holo Q load failed: " + (e && e.message || e) }; }
   },
-  async *stream(messages, _opts = {}) {
-    if (!this._engine) {
-      yield { type: "text", text: "Holo Q is not generating yet (the model κ-disk isn't loaded). The adapter is wired — connect Holo Q with a model to enable verifiable on-device generation. Meanwhile the local agent handles tool-driven work." };
-      yield { type: "end" };
-      return;
+
+  // Frame messages[from..] as Qwen2.5 ChatML, ending with an open assistant turn. `withSystem` prefixes
+  // the persona + tool schemas (once per session). `fullContent`: render assistant turns WITH their text
+  // (a from-scratch prefill), else CLOSE-ONLY `<|im_end|>` — the turn's tokens are already on the GPU from
+  // our own generate, the Qwen convention runToolLoop uses to continue after a tool_call.
+  _frame(messages, from, withSystem, fullContent, toolDefs, persona, toolSystemPrompt) {
+    let s = withSystem ? `<|im_start|>system\n${persona}\n\n${toolSystemPrompt(toolDefs)}<|im_end|>\n` : "";
+    for (let i = from; i < messages.length; i++) {
+      const m = messages[i];
+      if (m.role === "user") s += `<|im_start|>user\n${m.content}<|im_end|>\n`;
+      else if (m.role === "assistant") s += fullContent ? `<|im_start|>assistant\n${m.content || ""}<|im_end|>\n` : `<|im_end|>\n`;
+      else if (m.role === "tool") s += `<|im_start|>user\n<tool_response>\n${String(m.result && m.result.text || "").slice(0, 2400)}\n</tool_response><|im_end|>\n`;
     }
-    // when an engine + model are bound: greedy decode is deterministic, so the output re-derives
-    // byte-for-byte (an inference receipt, Law L5). Structured tool-calling from generated text is
-    // a follow-on; v1 streams conversational text.
-    const prompt = lastUser(messages);
-    const out = await this._engine.generate(prompt, 256);
-    yield { type: "text", text: String(out) };
-    yield { type: "end" };
+    return s + `<|im_start|>assistant\n`;
+  },
+  // the full from-scratch prompt (system + whole history with assistant content) — the first generation
+  // of a session, and the GPU-free target the witness verifies.
+  _buildPrompt(messages, toolDefs, persona, toolSystemPrompt) { return this._frame(messages, 0, true, true, toolDefs, persona, toolSystemPrompt); },
+
+  async *stream(messages, { toolDefs = [], persona = DEFAULT_PERSONA, signal } = {}) {
+    if (!this._engine) { yield { type: "text", text: "Holo Q isn't connected — click “Connect Holo Q” to load the on-device model. The local agent handles tool-driven work meanwhile." }; yield { type: "end" }; return; }
+    const { tools } = await this._core();
+
+    // KV REUSE (the runToolLoop pattern): `_ids` holds the exact tokens already prefilled on the GPU.
+    // Each round we tokenize ONLY the new turn delta and append it, then generate WITHOUT reset — so the
+    // engine prefills just the new tokens, not the whole conversation. First generation of a session =
+    // the full prompt (system + history); after that, deltas only.
+    const first = this._ids.length === 0;
+    const delta = first
+      ? this._frame(messages, 0, true, true, toolDefs, persona, tools.toolSystemPrompt)
+      : this._frame(messages, this._committed, false, false, toolDefs, persona, tools.toolSystemPrompt);
+    this._committed = messages.length;
+    this._ids = this._ids.concat(this._engine.tokenize(delta));
+
+    // bridge engine.generate's onToken (CUMULATIVE output text of THIS round) → streamed deltas, with the
+    // trailing <tool_call> markup hidden from prose (it renders as a tool block instead).
+    let full = "", done = false, wake = null, lastStats = null; const ping = () => { const w = wake; wake = null; w && w(); };
+    this._engine.generate(this._ids, { signal, maxNew: 384, onToken: ({ text, stats }) => { full = text; lastStats = stats; ping(); } })
+      .then((r) => { full = r.text; this._ids = r.ids; done = true; ping(); })
+      .catch((e) => { full += "\n[generation error: " + (e && e.message || e) + "]"; done = true; ping(); });
+
+    let shown = 0, statsShown = null;
+    for (;;) {
+      if (lastStats && lastStats !== statsShown) { statsShown = lastStats; yield { type: "stats", tokps: lastStats.tokps || 0 }; }   // real decode rate → a braille pulse
+      const vis = full.split("<tool_call")[0];
+      if (vis.length > shown) { yield { type: "text", text: vis.slice(shown) }; shown = vis.length; }
+      if (done) break;
+      await new Promise((r) => { wake = r; if (done) r(); });   // re-check to avoid a lost-wakeup hang
+    }
+    const calls = tools.parseToolCalls(full);
+    if (calls.length) yield { type: "tool_use", name: calls[0].name, input: calls[0].arguments || {} };
+    else yield { type: "end" };
   },
 };
 

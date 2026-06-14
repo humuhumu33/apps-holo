@@ -1,83 +1,130 @@
 {
   "@context": {
-    "dcterms": "http://purl.org/dc/terms/"
+    "dcterms": "http://purl.org/dc/terms/",
+    "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:e8e6717757c65f23993a6fac4a12fb23a9792bbbdf9ae2edc61c31c669d5118a",
+  "root": "did:holo:sha256:52c4b5254a96b7921ed3ca5ae418c9e8f50dd6e097598189a90aa902fc4fef50",
   "identifier": "org.hologram.HologramMeet",
   "algo": "sha256",
+  "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
+  "holo:atlasCoordinate": {
+    "space": "Φ-Atlas-12288",
+    "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
+    "cell": 3920,
+    "page": 15,
+    "byte": 80,
+    "r96": 80,
+    "phi": 3920
+  },
   "files": 12,
   "closure": {
     "apps/meet/holo-broker-sync.mjs": {
       "kappa": "did:holo:sha256:ad56cd029685e74227b0cb26f9eb2f3d57f9473efe2e8d4e220cdd80b5dbfcd5",
       "sri": "sha256-rVbNApaF50InsMsm+esvPVf5Rz7+Lo1OIgzdgLXb/NU=",
       "multibase": "uEiCtVs0CloXnQiewyyb56y89V_lHPv4ujU4iDN2Atdv81Q",
-      "bytes": 5956
+      "bytes": 5956,
+      "alsoKnownAs": [
+        "did:holo:blake3:62f351691d6424bfcef2cb5e4adb78b86dc1b2521dae32887b6c8a2ce05bc7c5"
+      ]
     },
     "apps/meet/holo-kappa-sync.mjs": {
       "kappa": "did:holo:sha256:7cc3ab8542f25d722e89639e107d37cfbb199ac749b3c99a855c6b65329019ab",
       "sri": "sha256-fMOrhULyXXIuiWOeEH03z7sZmsdJs8mahVxrZTKQGas=",
       "multibase": "uEiB8w6uFQvJdci6JY54QfTfPuxmax0mzyZqFXGtlMpAZqw",
-      "bytes": 3302
+      "bytes": 3302,
+      "alsoKnownAs": [
+        "did:holo:blake3:04261ae4ae5e92478e80e139cebe8253b7ee0a823541a8962b59f097d683af9c"
+      ]
     },
     "apps/meet/holo-wire.mjs": {
       "kappa": "did:holo:sha256:ad4fccf5a7d72ece7a4477ed62c14ebabbb3eabc3ae9121a40e6be8836af8202",
       "sri": "sha256-rU/M9afXLs56RHftYsFOuruz6rw66RIaQOa+iDavggI=",
       "multibase": "uEiCtT8z1p9cuznpEd-1iwU66u7PqvDrpEhpA5r6INq-CAg",
-      "bytes": 2092
+      "bytes": 2092,
+      "alsoKnownAs": [
+        "did:holo:blake3:2f81b0f977c3933d0180c62473cf33d8df9b4d1858eef24e355d64f262058c1b"
+      ]
     },
     "apps/meet/holospace.json": {
-      "kappa": "did:holo:sha256:e0667ed073e60c969410572e21e0b9e1c31a1b4f17028ea1e9a6a8643da23388",
-      "sri": "sha256-4GZ+0HPmDJaUEFcuIeC54cMaG08XAo6h6aaoZD2iM4g=",
-      "multibase": "uEiDgZn7Qc-YMlpQQVy4h4LnhwxobTxcCjqHppqhkPaIziA",
-      "bytes": 1956
+      "kappa": "did:holo:sha256:93b8adf07042161fb0594726e0fa05fa31743057d2ce02afb13453c5fa69f3a7",
+      "sri": "sha256-k7it8HBCFh+wWUcm4PoF+jF0MFfSzgKvsTRTxfpp86c=",
+      "multibase": "uEiCTuK3wcEIWH7BZRybg-gX6MXQwV9LOAq-xNFPF-mnzpw",
+      "bytes": 1967,
+      "alsoKnownAs": [
+        "did:holo:blake3:caf166c816a64a85c1c4741f06e3ffb73dcd060f7e33ffadb73ec0be42a2622c"
+      ]
     },
     "apps/meet/icon.svg": {
       "kappa": "did:holo:sha256:d9b3da7a9efad74b556f473a7de698538c0f00ab7838674bf322aaebc8ecaf0e",
       "sri": "sha256-2bPaep7610tVb0c6feaYU4wPAKt4OGdL8yKq68jsrw4=",
       "multibase": "uEiDZs9p6nvrXS1VvRzp95phTjA8Aq3g4Z0vzIqrryOyvDg",
-      "bytes": 261
+      "bytes": 261,
+      "alsoKnownAs": [
+        "did:holo:blake3:02f0dec81951450abae6790eb80163a214dab9619d75cd6c430cc320fa1c9e2e"
+      ]
     },
     "apps/meet/index.html": {
-      "kappa": "did:holo:sha256:408e574809c9bc716262ba6ed103efe8067fcb26e000a9c31d2a2e8a07191c82",
-      "sri": "sha256-QI5XSAnJvHFiYrpu0QPv6AZ/yybgAKnDHSouigcZHII=",
-      "multibase": "uEiBAjldICcm8cWJium7RA-_oBn_LJuAAqcMdKi6KBxkcgg",
-      "bytes": 51105
+      "kappa": "did:holo:sha256:d76c1e5bfd2c9e9347c54c25cb0dc3070c3245a4bc4ed9c56228cd03fcd1bd00",
+      "sri": "sha256-12weW/0snpNHxUwlyw3DBwwyRaS8TtnFYijNA/zRvQA=",
+      "multibase": "uEiDXbB5b_Syek0fFTCXLDcMHDDJFpLxO2cViKM0D_NG9AA",
+      "bytes": 52395,
+      "alsoKnownAs": [
+        "did:holo:blake3:feb4244c540bc0ff74e73751ef699ff1ba1ebc99a2cbbcaf6bfdfaae881e6662"
+      ]
     },
     "_shared/holo-gpu.js": {
-      "kappa": "did:holo:sha256:9188c372f9b3fd1e1a09937605ac7605d5bb838ca16f925be4590896aed72274",
-      "sri": "sha256-kYjDcvmz/R4aCZN2Bax2BdW7g4yhb5Jb5FkIlq7XInQ=",
-      "multibase": "uEiCRiMNy-bP9HhoJk3YFrHYF1buDjKFvklvkWQiWrtcidA",
-      "bytes": 11565
+      "kappa": "did:holo:sha256:ab919f1f476ee215efb4d0a536a9311291d794571b01884061ef893ab6347eb6",
+      "sri": "sha256-q5GfH0du4hXvtNClNqkxEpHXlFcbAYhAYe+JOrY0frY=",
+      "multibase": "uEiCrkZ8fR27iFe-00KU2qTESkdeUVxsBiEBh74k6tjR-tg",
+      "bytes": 12871,
+      "alsoKnownAs": [
+        "did:holo:blake3:f30813fef6c66833dbc269ea351edb4f1f3e5e83152ae0a0bc8c2a5bab9f2225"
+      ]
     },
     "_shared/holo-manage.js": {
-      "kappa": "did:holo:sha256:e6b9058059b3b13e7d9d2879ea2f99881d66c8974b7bcfc774f1c3b9f5b09183",
-      "sri": "sha256-5rkFgFmzsT59nSh56i+ZiB1myJdLe8/HdPHDufWwkYM=",
-      "multibase": "uEiDmuQWAWbOxPn2dKHnqL5mIHWbIl0t7z8d08cO59bCRgw",
-      "bytes": 23450
+      "kappa": "did:holo:sha256:92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f",
+      "sri": "sha256-ktysDeRFMP56GYYHvT2vc04CEZo8nBuhW4cfj8PAeC8=",
+      "multibase": "uEiCS3KwN5EUw_noZhge9Pa9zTgIRmjycG6Fbhx-Pw8B4Lw",
+      "bytes": 25578,
+      "alsoKnownAs": [
+        "did:holo:blake3:c3f48e07cfdc9c74a91bcf5602af32e239242960bdf20105b42935d9ffbdabf4"
+      ]
     },
     "_shared/holo-mobile.css": {
-      "kappa": "did:holo:sha256:590dedd73cbdd94a82bf83b0bb2a4b2d3cb062cd7b7ef5ed6039e8460c8568a8",
-      "sri": "sha256-WQ3t1zy92UqCv4OwuypLLTywYs17fvXtYDnoRgyFaKg=",
-      "multibase": "uEiBZDe3XPL3ZSoK_g7C7KkstPLBizXt-9e1gOehGDIVoqA",
-      "bytes": 5187
+      "kappa": "did:holo:sha256:c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210",
+      "sri": "sha256-w3ql+l9cag2ft5/luYZhHSnJpcssr4AXZ7tgx0ENwhA=",
+      "multibase": "uEiDDeqX6X1xqDZ-3n-W5hmEdKcmlyyyvgBdnu2DHQQ3CEA",
+      "bytes": 5530,
+      "alsoKnownAs": [
+        "did:holo:blake3:05e0fa8c144dc445885bb830e9e6dd7bef5cc91090047fb06b637d8027f94e3b"
+      ]
     },
     "_shared/holo-rtc.js": {
       "kappa": "did:holo:sha256:371a11f60b4631a0e9883e634839c3cfa9a914ae78221c319464c4f22b92300f",
       "sri": "sha256-NxoR9gtGMaDpiD5jSDnDz6mpFK54IhwxlGTE8iuSMA8=",
       "multibase": "uEiA3GhH2C0YxoOmIPmNIOcPPqakUrngiHDGUZMTyK5IwDw",
-      "bytes": 28593
+      "bytes": 28593,
+      "alsoKnownAs": [
+        "did:holo:blake3:fb657937a1999287c8498c8b4a11758e9e4c2a1414216955b7cb126629f5d53d"
+      ]
     },
     "_shared/holo-theme.js": {
-      "kappa": "did:holo:sha256:293a9ac28f6139046ef0300a444579adbee5eb7fb2e3f86f9305507cacc497c0",
-      "sri": "sha256-KTqawo9hOQRu8DAKREV5rb7l63+y4/hvkwVQfKzEl8A=",
-      "multibase": "uEiApOprCj2E5BG7wMApERXmtvuXrf7Lj-G-TBVB8rMSXwA",
-      "bytes": 40976
+      "kappa": "did:holo:sha256:ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7",
+      "sri": "sha256-zjg1mOtWMLE6C61ZqbQ1DZKQlLAcDNomyvJo9yeBzfc=",
+      "multibase": "uEiDOODWY61YwsToLrVmptDUNkpCUsBwM2ibK8mj3J4HN9w",
+      "bytes": 52285,
+      "alsoKnownAs": [
+        "did:holo:blake3:d2c97f86c9f27c4b75c5dbff9f07153255107932c4d62f5edfd2d4d87db05f61"
+      ]
     },
     "_shared/holo-conscience.js": {
-      "kappa": "did:holo:sha256:7be6f57e82f90eb55b0d4bc74e18cff9a944d9ba88d1d5ceccaf32d2bf4cf2b7",
-      "sri": "sha256-e+b1foL5DrVbDUvHThjP+alE2bqI0dXOzK8y0r9M8rc=",
-      "multibase": "uEiB75vV-gvkOtVsNS8dOGM_5qUTZuojR1c7MrzLSv0zytw",
-      "bytes": 18905
+      "kappa": "did:holo:sha256:27416ca6efa96e495734ba64d72011df21b33239a7fe0e6d230e30cbb0a5cb45",
+      "sri": "sha256-J0Fspu+pbklXNLpk1yAR3yGzMjmn/g5tIw4wy7Cly0U=",
+      "multibase": "uEiAnQWym76luSVc0umTXIBHfIbMyOaf-Dm0jDjDLsKXLRQ",
+      "bytes": 18905,
+      "alsoKnownAs": [
+        "did:holo:blake3:b54db6c7e89e3bb0deb0345ce9af80a5289496e4b13e9adfebf436c4964a1c1b"
+      ]
     }
   }
 }
