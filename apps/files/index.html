@@ -910,8 +910,7 @@ function setupDnD(){
 
 /* inject tabs + drag-drop styles + the drop overlay */
 document.head.insertAdjacentHTML("beforeend", `<style>
-#tabs{display:flex;align-items:center;gap:4px;padding:6px 8px 0;background:var(--chrome);border-bottom:1px solid var(--line)}
-html[data-embedded="1"] #tabs{display:none}   /* inside a holospace the tabs live in the shell — one toolbar only, no overlap */
+#tabs{display:none}   /* tabs row removed — one clean toolbar; navigation via the sidebar + breadcrumb (Back/Fwd/Up) */
 .tabstrip{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:none} .tabstrip::-webkit-scrollbar{height:0}
 .tab{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px 9px 0 0;background:transparent;color:var(--dim);cursor:default;max-width:200px;min-width:92px;white-space:nowrap;border:1px solid transparent;border-bottom:0}
 .tab:hover{background:var(--hover)} .tab.on{background:var(--bg);color:var(--ink);border-color:var(--line)}
@@ -1060,7 +1059,7 @@ else if(atParam==="holospaces") openLocation(LOCS[2],false);
 else if(atParam==="os") openLocation(LOCS[3],false);
 else if(atParam==="cloud") openLocation(LOCS[4],false);
 else if(atParam==="homedir") openLocation(LOCS[0],false);
-else render();   // the Home landing page
+else openLocation(LOCS[1],false);   // default: This Hologram — the real OS file registry (system/os, κ-addressed)
 </script>
 <!-- ── Holo UI standardization — composed from CANONICAL SHELL OBJECTS ────────────────────────
        Not a per-app facade: Holo Files renders the first-party shell objects from apps/ui (Tile,
