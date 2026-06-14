@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plasma Desktop</title>
+    <!-- Holo UI: mobile mechanics + theme runtime; the chrome follows the OS palette (a Holo UI citizen), the noVNC body is a remote pixel surface. -->
+    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <style>
+      html, body { margin: 0; height: 100%; background: var(--holo-bg, #1d2330); color: var(--holo-ink, #eff0f1); font: var(--holo-text-sm, 1rem) var(--holo-font-sans, system-ui, sans-serif); overflow: hidden; }
+      #bar { position: fixed; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: var(--holo-surface, #2a2e36cc); backdrop-filter: blur(8px); z-index: 10; border-bottom: 1px solid var(--holo-border, #00000040); }
+      #bar b { color: var(--holo-accent, #3daee9); }
+      #status { color: var(--holo-ink-dim, #9aa7b4); flex: 1; }
+      #bar input { width: 280px; background: var(--holo-surface-2, #1b1e25); border: 1px solid var(--holo-border, #3a3f4b); color: var(--holo-ink, #eff0f1); border-radius: 6px; padding: 5px 9px; font: inherit; outline: none; }
+      #bar button { background: var(--holo-accent, #3daee9); border: 0; color: var(--holo-accent-ink, #06080c); border-radius: 6px; padding: 5px 14px; cursor: pointer; font: inherit; font-weight: 600; }
+      #screen { position: absolute; inset: 32px 0 0 0; background: var(--holo-bg, #1d2330); }
+    </style>
+  </head>
+  <body>
+    <div id="bar"><b>Plasma 6</b><span id="status">enter your session's VNC WebSocket (krfb + websockify), then Connect</span><input id="ws" /><button id="go">Connect</button></div>
+    <div id="screen"></div>
+    <!-- The canonical noVNC client (RFC 6143 / RFB), loaded as-is — no reimplementation. It streams
+         the real, unmodified Plasma 6 session running in WSL2 (krfb → websockify → this WebSocket). -->
+    <script type="module">
+      import RFB from "https://esm.sh/@novnc/novnc@1.5.0/core/rfb.js";
+      const q = new URLSearchParams(location.search);
+      const wsi = document.getElementById("ws"), status = (t) => (document.getElementById("status").textContent = t);
+      const def = q.get("ws") || "ws://localhost:6080";
+      wsi.value = def;
+      let rfb = null;
+      function connect(url) {
+        status("connecting to " + url + " …");
+        try { if (rfb) rfb.disconnect(); } catch {}
+        try {
+          rfb = new RFB(document.getElementById("screen"), url, {});
+          rfb.scaleViewport = true; rfb.resizeSession = true; rfb.clipViewport = false;
+          rfb.addEventListener("connect", () => status("connected · real KDE Plasma 6"));
+          rfb.addEventListener("disconnect", (e) => status("disconnected" + (e.detail && e.detail.clean ? "" : " — is krfb + websockify running in WSL?")));
+          rfb.addEventListener("securityfailure", () => status("authentication failed"));
+        } catch (e) { status("noVNC failed to load/connect: " + e.message); }
+      }
+      document.getElementById("go").onclick = () => connect(wsi.value.trim());
+      if (q.get("ws") || q.get("autoconnect")) connect(def);
+      window.__plasma = { connect, get rfb() { return rfb; } };
+    </script>
+  </body>
+</html>

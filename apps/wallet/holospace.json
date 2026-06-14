@@ -1,0 +1,231 @@
+{
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "id": "org.hologram.HoloWallet",
+  "name": "Holo Wallet",
+  "type": [
+    "schema:SoftwareApplication",
+    "schema:WebApplication"
+  ],
+  "summary": "A self-custodial, multi-chain wallet — one seed, every chain, for humans and AI agents.",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "applicationCategory": "FinanceApplication",
+  "conforms": {
+    "specs": [
+      "wdk"
+    ]
+  },
+  "capabilities": {
+    "storage": [
+      "org.hologram.HoloWallet"
+    ]
+  },
+  "shared": [
+    "holo-manage.js",
+    "holo-mobile.css",
+    "holo-theme.css",
+    "holo-theme.js",
+    "metamask/design-tokens.css",
+    "metamask/geist/geist.css",
+    "teleport.js"
+  ],
+  "engines": [],
+  "tools": [
+    {
+      "name": "wallet_list_chains",
+      "description": "List the blockchains Holo Wallet supports and your address on each (BIP-44 / SLIP-0010 derived; re-derivable by the agent — Law L5). Implemented by mcp/holo-wallet-mcp.mjs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "wallet_get_address",
+      "description": "The wallet address for a chain (e.g. 'ethereum','bitcoin','solana'). Deterministic from the seed; verify by re-derivation (Law L5).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "index": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "chain"
+        ]
+      }
+    },
+    {
+      "name": "wallet_get_balance",
+      "description": "The native-token balance for a chain (reads live from public RPC/Esplora).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "index": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "chain"
+        ]
+      }
+    },
+    {
+      "name": "wallet_get_portfolio",
+      "description": "Addresses and native balances across every supported chain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "wallet_quote",
+      "description": "Quote the cost of a send (fee estimate). Does NOT sign or broadcast anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chain",
+          "to",
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "wallet_sign_message",
+      "description": "Sign a message with the wallet key for a chain. GATED: requires explicit human approval (default-deny).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "index": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "chain",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "wallet_send",
+      "description": "Send / transfer value. GATED: signs and broadcasts ONLY after explicit human approval (default-deny). Quote first with wallet_quote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "index": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "chain",
+          "to",
+          "amount"
+        ]
+      }
+    }
+  ],
+  "loader": "wallet.html",
+  "description": [
+    {
+      "p": "Your keys and assets across every chain should be yours alone, and usable by the agents you trust."
+    },
+    {
+      "p": "One recovery phrase deterministically derives your accounts on every chain via standard hierarchical derivation (BIP-39 / BIP-44 / SLIP-0010), signed on-device."
+    },
+    {
+      "ul": [
+        "One seed, every chain — self-custodial",
+        "Standard derivation (BIP-39/44, SLIP-0010)",
+        "A familiar, approachable wallet surface",
+        "Content-addressed; usable by humans and AI agents"
+      ]
+    }
+  ],
+  "categories": [
+    "Finance",
+    "Network",
+    "Utility"
+  ],
+  "keywords": [
+    "wallet",
+    "crypto",
+    "ethereum",
+    "bitcoin",
+    "solana",
+    "evm",
+    "self-custodial",
+    "bip39",
+    "bip44",
+    "slip10",
+    "wdk",
+    "tether",
+    "web3",
+    "defi",
+    "agent",
+    "content-addressing",
+    "uor",
+    "law-l5"
+  ],
+  "developer": {
+    "id": "org.hologram",
+    "name": "Hologram Technologies"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://hologram.os/apps/wallet",
+  "bugtracker": "https://github.com/Hologram-Technologies/hologram-os/issues",
+  "releases": [
+    {
+      "version": "1.1",
+      "date": "2026-06-09",
+      "description": "MetaMask-familiar surface over the unchanged engine: the wallet now wears MetaMask's own design system — the vendored @metamask/design-tokens palette (light + dark), the Geist typeface and @metamask/jazzicon account avatars — across the full MetaMask screen set (onboarding with reveal + confirm recovery phrase, multi-account portfolio, Send, Receive, account / network switchers, settings) plus live Swap & Bridge routed through the keyless LI.FI aggregator and signed through the same default-deny gate. Engine, gate, MCP tools and the OS signing seam are untouched. Witnessed (live browser 19/19)."
+    },
+    {
+      "version": "1.0",
+      "date": "2026-06-09",
+      "description": "Tether WDK, hologram-native: one BIP-39 seed projects (BIP-44 / SLIP-0010) to Ethereum + every EVM network, Bitcoin and Solana — self-custodial, content-addressed, serverless. Vendored @tetherto/wdk orchestrator + wallet base classes + a byte-compatible secret-manager vault, over the audited @scure/@noble crypto WDK is built on. Real EIP-1559 / EIP-191 / Solana signing; the seed projects to the OS first-party did:key; the one signing seam gates every spend (human, holospace or AI agent over MCP) default-deny. Witnessed (node 31/31 + live browser)."
+    }
+  ],
+  "accent": "#26a17b"
+}

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holo Atlas 96 — Φ-Atlas-12288 in the UOR substrate</title>
+<style>
+  :root{ --bg:#0d1117; --panel:#11161e; --line:#1f2730; --ink:#e6edf3; --dim:#8b949e;
+         --accent:#46d3c5; --violet:#7c83ff; --ok:#3fb950; --warn:#d29922; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; background:var(--bg); color:var(--ink);
+    font:var(--holo-text-sm, 1rem)/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  code,.mono{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  a{ color:var(--accent); text-decoration:none; } a:hover{ text-decoration:underline; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:28px 20px 64px; }
+  header{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1{ font-size:22px; margin:0; letter-spacing:.2px; }
+  header .sub{ color:var(--dim); font-size: var(--holo-text-sm, 1rem); }
+  .badge{ margin-left:auto; display:inline-flex; align-items:center; gap:8px; padding:6px 12px;
+    border:1px solid var(--line); border-radius:999px; font-size: var(--holo-text-sm, 1rem); background:var(--panel); }
+  .dot{ width:9px; height:9px; border-radius:50%; background:var(--warn); }
+  .dot.ok{ background:var(--ok); box-shadow:0 0 0 4px rgba(63,185,80,.16); }
+  .dot.bad{ background:#f85149; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:22px; }
+  @media(max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius: var(--holo-radius, 12px); padding:16px 18px; }
+  .card h2{ font-size: var(--holo-text-sm, 1rem); text-transform:uppercase; letter-spacing:.12em; color:var(--dim);
+    margin:0 0 12px; font-weight:600; }
+  .stat{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .stat div{ text-align:center; } .stat b{ display:block; font-size:22px; color:var(--accent); }
+  .stat span{ font-size: var(--holo-text-sm, 1rem); color:var(--dim); }
+  canvas{ width:100%; height:340px; display:block; }
+  .kv{ display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size: var(--holo-text-sm, 1rem); }
+  .kv dt{ color:var(--dim); } .kv dd{ margin:0; }
+  .r96{ display:grid; grid-template-columns:repeat(24,1fr); gap:3px; }
+  .r96 i{ aspect-ratio:1; border-radius:2px; cursor:default; }
+  .files{ width:100%; border-collapse:collapse; font-size: var(--holo-text-sm, 1rem); }
+  .files td{ padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  .files td:first-child{ white-space:nowrap; }
+  .files .k{ color:var(--dim); }
+  .v{ font-size: var(--holo-text-sm, 1rem); padding:2px 7px; border-radius:6px; border:1px solid var(--line); color:var(--dim); }
+  .v.ok{ color:var(--ok); border-color:rgba(63,185,80,.4); } .v.bad{ color:#f85149; }
+  .note{ font-size: var(--holo-text-sm, 1rem); color:var(--dim); margin-top:8px; }
+  .hyp{ border-left:3px solid var(--violet); padding:8px 0 8px 14px; color:var(--ink); }
+  .hyp b{ color:var(--violet); }
+  .full{ grid-column:1/-1; }
+  .legend{ font-size: var(--holo-text-sm, 1rem); color:var(--dim); margin-top:6px; }
+  .engine h2 .pill{ margin-left:8px; font-size: var(--holo-text-sm, 1rem); padding:2px 8px; border-radius:999px;
+    border:1px solid var(--line); color:var(--dim); text-transform:none; letter-spacing:0; }
+  .engine h2 .pill.ok{ color:var(--ok); border-color:rgba(63,185,80,.4); }
+  .ctl{ display:flex; flex-wrap:wrap; gap:18px; margin-top:6px; }
+  .ctl .box{ flex:1 1 200px; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#0d1117; }
+  .ctl label{ display:block; font-size: var(--holo-text-sm, 1rem); color:var(--dim); margin-bottom:6px; }
+  .ctl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .ctl .out{ font-family:ui-monospace,monospace; font-size:18px; color:var(--accent); margin-top:6px; }
+  .ctl .out small{ color:var(--dim); font-size: var(--holo-text-sm, 1rem); }
+  .ctl button{ font:inherit; font-size: var(--holo-text-sm, 1rem); cursor:pointer; background:var(--accent); color:#06231f;
+    border:0; border-radius:7px; padding:7px 12px; font-weight:600; }
+  .engfacts{ display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font-size: var(--holo-text-sm, 1rem); margin-top:12px; }
+  .engfacts dt{ color:var(--dim); } .engfacts dd{ margin:0; font-family:ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Holo Atlas <span style="color:var(--accent)">96</span></h1>
+    <span class="sub">Φ-Atlas-12288 · the UOR Prime Structure, content-addressed</span>
+    <span class="badge"><span class="dot" id="dot"></span><span id="badge">verifying…</span></span>
+  </header>
+
+  <div class="grid">
+    <div class="card full">
+      <h2>The 48 × 256 → 96 boundary</h2>
+      <div class="stat">
+        <div><b>48</b><span>pages · ℤ₄₈</span></div>
+        <div><b>256</b><span>bytes · ℤ₂₅₆</span></div>
+        <div><b>12,288</b><span>elements · 2¹²×3</span></div>
+        <div><b>96</b><span>R96 classes</span></div>
+        <div><b>3/8</b><span>compression</span></div>
+      </div>
+    </div>
+
+    <div class="card full" style="border-color:rgba(232,169,60,.4)">
+      <h2 style="color:var(--warn)">The Resonator — play the boundary</h2>
+      <p style="margin:4px 0 12px">The whole 12,288-cell torus as a physical, audible instrument: pull it,
+        compress it, pluck it, morph it 1D → 2D → 3D → 4D (Clifford torus in S³), and hear the 96 resonance
+        classes as 96-EDO partials. Every irregular artifact of its fiber weave — each kink, each hole — is a
+        byte of <code>SHA-256(κ ‖ Φ(p,b))</code>, re-derived live against a sealed PROV-O receipt; tampering
+        one byte of the atlas object is <b>refused</b>. 100% browser-native: the atlas engine is compiled in
+        the tab by Holo Forge (receipt-verified), the structure rebinds O(1) by κ on every later visit, and
+        the physics lives on your GPU — a WebGPU compute tier with a WebGL2 fallback, adapting up to 8K.
+        Not parametric — provable.</p>
+      <a href="resonator.html" style="display:inline-block;background:var(--warn);color:var(--bg);font-weight:600;
+        padding:8px 16px;border-radius:var(--holo-radius, 8px)">Enter the Resonator →</a>
+    </div>
+
+    <div class="card full">
+      <h2>The discrete torus — 96 vertices on T² = ℤ₄₈ × ℤ₂₅₆</h2>
+      <canvas id="torus" width="1000" height="340"></canvas>
+      <div class="legend">Cyclic page and byte axes (mathematics.md §Topology) make the 12,288-element boundary a
+        discrete 2-torus; the 96 highlighted vertices are the R96 resonance classes, hue-coded. Placement is
+        illustrative; identity is the content address, not the picture.</div>
+    </div>
+
+    <div class="card full engine">
+      <h2>Live engine — compiled in this tab by Holo Forge<span class="pill" id="engpill">compiling…</span></h2>
+      <div class="ctl">
+        <div class="box">
+          <label>R96 classify — byte → resonance class</label>
+          <input type="range" id="rByte" min="0" max="255" value="42">
+          <div class="out" id="rOut">…</div>
+        </div>
+        <div class="box">
+          <label>Φ encode / decode — (page, byte) ↔ code</label>
+          <input type="range" id="pPage" min="0" max="47" value="3">
+          <input type="range" id="pByte" min="0" max="255" value="17">
+          <div class="out" id="pOut">…</div>
+        </div>
+        <div class="box">
+          <label>Equivalence to atlas-12288 (run in WASM)</label>
+          <div class="out"><button id="equiv">verify 256 + 12,288</button></div>
+          <div class="out" id="eOut" style="font-size: var(--holo-text-sm, 1rem)"><small>R96 over every byte · Φ round-trip over the whole boundary</small></div>
+        </div>
+      </div>
+      <dl class="engfacts" id="engfacts"></dl>
+    </div>
+
+    <div class="card">
+      <h2>Invariants (verbatim from the spec)</h2>
+      <dl class="kv">
+        <dt>Φ encode</dt><dd class="mono">Φ(p,b) = (p &lt;&lt; 8) | b</dd>
+        <dt>Φ decode</dt><dd class="mono">p = c &gt;&gt; 8 · b = c &amp; 0xFF</dd>
+        <dt>R96</dt><dd class="mono">classifyByte(b) = b % 96</dd>
+        <dt>Unity</dt><dd class="mono">α₄α₅ = 1</dd>
+        <dt>Truth</dt><dd class="mono">truth ≙ conservation: budget = 0</dd>
+        <dt>Φ bijection</dt><dd>Bulk ↔ 48×256 boundary</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>R96 — the 96 resonance classes</h2>
+      <div class="r96" id="r96"></div>
+      <div class="legend">A SKOS concept scheme; each cell is one class, hover for its byte members.</div>
+    </div>
+
+    <div class="card full">
+      <h2>Vendored upstream — every byte pinned by content address</h2>
+      <table class="files"><tbody id="files"></tbody></table>
+      <div class="note">Source: <a href="https://github.com/UOR-Foundation/atlas-12288" target="_blank" rel="noopener">UOR-Foundation/atlas-12288</a>
+        @ <code>aef42a6</code> (MIT, © 2025 Alex Flom), vendored verbatim. No mathematics re-implemented.
+        Each <b>verify</b> re-hashes the file in your browser and compares to its locked κ (Law L5).</div>
+    </div>
+
+    <div class="card full">
+      <h2>Working hypothesis</h2>
+      <p class="hyp"><b>Not a theorem.</b> That the 96-vertex / 12,288 torus is a coordinate system for the
+        topological space every LLM maps into. Recorded here as a claim to be tested — it asserts nothing about
+        the formally-verified upstream mathematics, which stands on its own.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { compile, VERSION } from "./forge/holo-forge.mjs";
+// The SUBSTRATE's own browser verifier (holo-object.js, vendored byte-for-byte, κ-pinned) — not a
+// re-implementation. address()/verify()/jcs()/sha256hex() are the canonical Law-L5 primitives.
+import { address, verify, jcs, sha256hex } from "./forge/holo-object.js";
+const enc = new TextEncoder();
+const kOf = async (u8) => "did:holo:sha256:" + await sha256hex(u8);
+
+const obj = await (await fetch("atlas-12288.uor.jsonld")).json();
+const lock = await (await fetch("holospace.lock.json")).json();
+
+// ── Law-L5 badge: the substrate verifier re-derives the sealed object's own identity ──
+const id = obj.id;
+const ok = await verify(obj);
+const dot = document.getElementById("dot"), badge = document.getElementById("badge");
+dot.className = "dot " + (ok ? "ok" : "bad");
+badge.innerHTML = ok ? `re-derives ✓ <span class="mono" style="color:var(--dim)">${id.slice(0,26)}…</span>`
+                     : "identity mismatch ✗";
+
+// ── R96 scheme ──
+const classes = obj["skos:member"] || [];
+const r96 = document.getElementById("r96");
+for (const c of classes) {
+  const i = document.createElement("i");
+  i.style.background = `hsl(${Math.round((c["skos:notation"] / 96) * 320)} 70% 55%)`;
+  i.title = `R96[${c["skos:notation"]}] ← bytes ${(c["a12:bytes"] || []).join(", ")}`;
+  r96.appendChild(i);
+}
+
+// ── vendored files: list + per-file re-hash verify ──
+const rows = Object.entries(lock.closure).filter(([p]) => p.includes("/vendor/"));
+const tb = document.getElementById("files");
+for (const [path, m] of rows) {
+  const tr = document.createElement("tr");
+  const short = m.kappa.split(":").pop().slice(0, 16);
+  tr.innerHTML = `<td class="mono">${path.replace("apps/atlas96/vendor/atlas-12288/", "")}</td>
+    <td class="k mono">did:holo:sha256:${short}…</td>
+    <td class="k">${m.bytes} B</td>
+    <td><button class="v" data-p="${path}" data-k="${m.kappa}">verify</button></td>`;
+  tb.appendChild(tr);
+}
+tb.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button.v"); if (!btn) return;
+  btn.textContent = "…";
+  const buf = await (await fetch("../../" + btn.dataset.p)).arrayBuffer();
+  const good = (await kOf(new Uint8Array(buf))) === btn.dataset.k;
+  btn.textContent = good ? "re-derives ✓" : "mismatch ✗";
+  btn.className = "v " + (good ? "ok" : "bad");
+});
+
+// ── torus: 48×256 mesh + 96 resonance vertices ──
+const cv = document.getElementById("torus"), g = cv.getContext("2d");
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+function size(){ const w = cv.clientWidth; cv.width = w * DPR; cv.height = 340 * DPR; }
+size(); addEventListener("resize", size);
+const R = 120, r = 46, tilt = 1.05;
+const proj = (phi, th, spin) => {
+  const a = phi + spin;
+  const X = (R + r * Math.cos(th)) * Math.cos(a);
+  const Y = (R + r * Math.cos(th)) * Math.sin(a);
+  const Z = r * Math.sin(th);
+  const y2 = Y * Math.cos(tilt) - Z * Math.sin(tilt);
+  const depth = Y * Math.sin(tilt) + Z * Math.cos(tilt);
+  return { x: X, y: y2, depth };
+};
+let spin = 0;
+function frame(){
+  const w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
+  g.save(); g.translate(w / 2, h / 2); g.scale(DPR, DPR);
+  // faint mesh — 48 page rings × byte segments
+  g.lineWidth = 0.5;
+  for (let p = 0; p < 48; p += 1) {
+    g.beginPath();
+    for (let t = 0; t <= 64; t++) {
+      const { x, y } = proj((p / 48) * 2 * Math.PI, (t / 64) * 2 * Math.PI, spin);
+      t ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.strokeStyle = "rgba(124,131,255,0.10)"; g.stroke();
+  }
+  // 96 resonance vertices winding the torus
+  const pts = [];
+  for (let i = 0; i < 96; i++) {
+    const phi = (i / 96) * 2 * Math.PI;
+    const th = (i * 5 / 96) * 2 * Math.PI;
+    const pr = proj(phi, th, spin);
+    pts.push({ ...pr, i });
+  }
+  pts.sort((a, b) => a.depth - b.depth);
+  for (const pt of pts) {
+    const near = (pt.depth + (R + r)) / (2 * (R + r));
+    g.beginPath(); g.arc(pt.x, pt.y, 2.4 + near * 2.2, 0, 2 * Math.PI);
+    g.fillStyle = `hsl(${Math.round((pt.i / 96) * 320)} 75% ${40 + near * 25}%)`;
+    g.globalAlpha = 0.45 + near * 0.55; g.fill();
+  }
+  g.globalAlpha = 1; g.restore();
+  spin += 0.0016; requestAnimationFrame(frame);
+}
+frame();
+
+// ── live engine: compile the VERBATIM upstream minimal_wrapper.c in THIS tab, run it natively ──
+const engpill = document.getElementById("engpill");
+const SRC = "vendor/atlas-12288/ffi/c/minimal_wrapper.c";
+try {
+  const srcBuf = await (await fetch(SRC)).arrayBuffer();
+  const receipt = await (await fetch("forge/atlas12288.forge.jsonld")).json();
+  const { wasm, exports } = compile(new TextDecoder().decode(srcBuf));   // ← the κ-transform, in the browser
+  const { instance } = await WebAssembly.instantiate(wasm, {});
+  const X = instance.exports;
+
+  // verify ALL FOUR transform inputs against the receipt, byte-for-byte (the build is re-derived here)
+  const FLAGS = { lang: "holo-c", target: "wasm-core-2.0", optimize: false };
+  const srcK  = await kOf(new Uint8Array(srcBuf));
+  const compK = await kOf(new Uint8Array(await (await fetch("forge/holo-forge.mjs")).arrayBuffer()));
+  const flagsK = await kOf(enc.encode(jcs(FLAGS)));
+  const artK  = await kOf(wasm);
+  const inputs = {
+    source: srcK === receipt["prov:used"]?.["@id"],
+    compiler: compK === receipt["hosc:tool"]?.["@id"],
+    flags: flagsK === receipt["hosc:flags"],
+    artifact: artK === receipt["prov:generated"]?.["@id"],
+  };
+  const nOk = Object.values(inputs).filter(Boolean).length;
+  const receiptOk = await verify(receipt);     // the build receipt re-derives its own did (substrate verifier)
+  const allOk = nOk === 4 && receiptOk;
+
+  engpill.textContent = allOk ? "compiled in-tab · 4/4 inputs verified · κ matches Node ✓" : `verify ${nOk}/4 ✗`;
+  engpill.className = "pill " + (allOk ? "ok" : "");
+
+  const facts = document.getElementById("engfacts");
+  facts.innerHTML = `
+    <dt>compiler</dt><dd>${VERSION} · ${compK.slice(0,24)}… ${inputs.compiler ? "✓" : "✗"}</dd>
+    <dt>source</dt><dd>minimal_wrapper.c · ${srcK.slice(0,24)}… ${inputs.source ? "✓" : "✗"}</dd>
+    <dt>flags</dt><dd>${flagsK.slice(0,24)}… ${inputs.flags ? "✓" : "✗"}</dd>
+    <dt>artifact</dt><dd>${artK.slice(0,24)}… · ${wasm.length} B · ${exports.length} exports ${inputs.artifact ? "✓" : "✗"}</dd>
+    <dt>receipt</dt><dd>${receipt.id.slice(0,24)}… ${receiptOk ? "· re-derives ✓" : "· ✗"}</dd>
+    <dt>transform</dt><dd>κ(source) ⊕ κ(compiler) ⊕ κ(flags) → κ(artifact)</dd>`;
+
+  // R96 classify — live
+  const rByte = document.getElementById("rByte"), rOut = document.getElementById("rOut");
+  const updR = () => { const b = +rByte.value; rOut.innerHTML =
+    `R96[<b>${X.lean_uor_r96_classify_minimal(b)}</b>] <small>← byte ${b}</small>`; };
+  rByte.oninput = updR; updR();
+
+  // Φ encode / decode — live round-trip
+  const pPage = document.getElementById("pPage"), pByte = document.getElementById("pByte"), pOut = document.getElementById("pOut");
+  const updP = () => { const p = +pPage.value, b = +pByte.value;
+    const code = X.lean_uor_phi_encode_minimal(p, b);
+    pOut.innerHTML = `Φ(${p},${b}) = <b>${code}</b> <small>→ decode (${X.lean_uor_phi_page_minimal(code)}, ${X.lean_uor_phi_byte_minimal(code)})</small>`; };
+  pPage.oninput = updP; pByte.oninput = updP; updP();
+
+  // full-domain equivalence — computed by the compiled WASM, in the browser
+  document.getElementById("equiv").onclick = () => {
+    let r96 = 0; for (let b = 0; b < 256; b++) if (X.lean_uor_r96_classify_minimal(b) === b % 96) r96++;
+    let phi = 0; for (let p = 0; p < 48; p++) for (let b = 0; b < 256; b++) {
+      const c = X.lean_uor_phi_encode_minimal(p, b);
+      if (c === p*256+b && X.lean_uor_phi_page_minimal(c) === p && X.lean_uor_phi_byte_minimal(c) === b) phi++;
+    }
+    const eOut = document.getElementById("eOut");
+    const good = r96 === 256 && phi === 12288;
+    eOut.innerHTML = `<b style="color:${good?'var(--ok)':'#f85149'}">R96 ${r96}/256 · Φ ${phi.toLocaleString()}/12,288 ${good?'✓':'✗'}</b>`;
+  };
+} catch (e) {
+  engpill.textContent = "engine error ✗"; engpill.className = "pill";
+  console.error("[holo-forge engine]", e);
+}
+</script>
+<!-- Holo UI — upstream canonical UI engine + token contract (ADR-0030/0057): the holospace shell's
+     canonical UI parameters (text-size floor, palette, density, accent) propagate to this instance. -->
+<link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+<script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+</body>
+</html>
