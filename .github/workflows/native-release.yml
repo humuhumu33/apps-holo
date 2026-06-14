@@ -45,7 +45,7 @@ jobs:
       - name: Checkout the OS (Hologram OS2)
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.HOLO_OS2_REPO }}
+          repository: humuhumu33/os-holo
           path: _os2
           submodules: recursive
 
