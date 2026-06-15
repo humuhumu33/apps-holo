@@ -156,6 +156,25 @@
       .mmact .ic { width: var(--s-l); height: var(--s-l); } .mmact .ic svg { width: var(--s-m); height: var(--s-m); }
       .mm-head { padding: var(--s-3xs) 0 var(--s-xs); } .mm-tabs { margin-bottom: var(--s-xs); }
 
+      /* MetaMask-clean polish, Holo-native: change momentum · chain badges · action cards */
+      .mm-bal { gap: var(--s-3xs); }
+      .bigrow { display: flex; align-items: center; gap: .5rem; }
+      .chgline { min-height: 1.05em; }
+      .chg { font-weight: 600; font-size: .82rem; } .chg.up { color: var(--good); } .chg.dn { color: var(--bad); }
+      /* token rows: name + live 24h change (left), value + amount (right) */
+      .tok { cursor: pointer; border-radius: var(--r-sm); padding: .7rem .5rem; }
+      .tok:hover { background: var(--surface); }
+      .tok .meta b { display: flex; align-items: center; gap: .4rem; }
+      .tok .meta .sub { min-height: 1.05em; font-size: .8rem; }
+      .tok .bal .amt { color: var(--dim); font-size: .8rem; }
+      .netchip { font: 600 .62rem ui-sans-serif; color: var(--dim); background: var(--surface2); border: 1px solid var(--line); border-radius: var(--pill); padding: .04rem .42rem; }
+      .dot .badge { position: absolute; right: -2px; bottom: -2px; width: 48%; height: 48%; border-radius: 50%; object-fit: cover; border: 2px solid var(--bg); background: var(--bg); }
+      /* action buttons → soft cards (icon + label), the cleanest MetaMask affordance, on Holo tokens */
+      .mmact { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: .62rem .25rem .5rem; gap: .32rem; }
+      .mmact:hover { border-color: var(--acc); background: var(--surface2); transform: none; }
+      .mmact .ic { width: auto; height: auto; border-radius: 0; background: transparent; color: var(--acc); }
+      .mmact:hover .ic { filter: none; transform: none; } .mmact .ic svg { width: var(--s-m); height: var(--s-m); }
+
       /* ── routed SHEETS (Receive/Send/Swap/Activity/Sites/Settings) ── */
       .scrim { position: fixed; inset: 0; background: #05070ccc; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
       .scrim.on { opacity: 1; pointer-events: auto; }
@@ -284,8 +303,8 @@
         </div>
 
         <div class="mm-bal">
-          <div class="big">$<span id="totalNum">—</span></div>
-          <button class="iconbtn" id="refreshBtn" title="Refresh balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+          <div class="bigrow"><div class="big">$<span id="totalNum">—</span></div><button class="iconbtn" id="refreshBtn" title="Refresh balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button></div>
+          <div class="chgline" id="netChg"></div>
         </div>
 
         <div class="mm-actions">
@@ -516,13 +535,16 @@
         $("swapFrom").innerHTML = tokOpts; $("swapTo").innerHTML = tokOpts; $("swapTo").value = "USDC";
       }
 
-      // ── prices (coingecko, best-effort) ──
+      // ── prices (coingecko, best-effort) — USD + real 24h change, so rows show live momentum, not faked ──
       let prices = {};
       async function loadPrices() {
-        try { const ids = [...new Set(Object.values(CHAINS).map((c) => c.coingecko))].join(",");
-          const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd", { signal: AbortSignal.timeout(5000) }); prices = await r.json(); } catch { prices = {}; }
+        try { const ids = [...new Set([...Object.values(CHAINS).map((c) => c.coingecko), "tether"])].join(",");
+          const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd&include_24hr_change=true", { signal: AbortSignal.timeout(5000) }); prices = await r.json(); } catch { prices = {}; }
       }
       const usdOf = (chainKey, baseUnits) => { const c = CHAINS[chainKey]; const p = prices[c.coingecko]?.usd; if (p == null) return null; return (Number(baseUnits) / 10 ** c.decimals) * p; };
+      const change24 = (id) => { const v = prices[id]?.usd_24h_change; return typeof v === "number" ? v : null; };
+      const assetChange = (a) => a.tether ? change24("tether") : change24(CHAINS[a.chain].coingecko);
+      const chgHtml = (v) => v == null ? "" : `<span class="chg ${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${v.toFixed(2)}%</span>`;
 
       // ── DASHBOARD: Tether-first assets · Plasma-default · net worth ──
       // Default to PLASMA — the Tether-native, gas-abstracted USD₮0 rail (ADR-0068). The wallet opens on
@@ -580,22 +602,28 @@
         const el = $("chainList"); el.innerHTML = "";
         for (const a of assetRows()) {
           const c = CHAINS[a.chain], bal = balances[a.id];
+          // logo: tether → Tether mark + chain badge (which network it sits on); native → the chain mark.
+          const badge = a.tether ? `<img class="badge" src="${chainLogo(a.chain)}" alt="" loading="lazy" onerror="this.remove()">` : "";
           const dot = a.tether
-            ? `<div class="dot" style="background:var(--acc)"><span class="ltr">₮</span><img class="lg" src="${USDT_LOGO}" alt="" loading="lazy" onerror="this.remove()"></div>`
+            ? `<div class="dot" style="background:var(--acc)"><span class="ltr">₮</span><img class="lg" src="${USDT_LOGO}" alt="" loading="lazy" onerror="this.remove()">${badge}</div>`
             : `<div class="dot" style="background:${c.accent}">${logoInner(a.chain, c)}</div>`;
           const u = usdValue(a, bal);
           const row = document.createElement("div"); row.className = "tok";
+          row.title = "Receive " + a.sym; row.style.cursor = "pointer";
           row.innerHTML = `${dot}
-            <div class="meta"><b>${esc(a.name)}</b><div class="addr mono" title="click to copy">${esc(a.sub)}</div></div>
-            <div class="bal"><b id="bal-${cssId(a.id)}">${bal != null ? fmt(bal, a.decimals) + " " + a.sym : "…"}</b><div class="usd" id="usd-${cssId(a.id)}">${u != null ? "$" + u.toFixed(2) : ""}</div></div>`;
-          row.querySelector(".addr").onclick = () => copy(addresses[a.chain]);
+            <div class="meta"><b>${esc(a.name)}${a.tether ? ` <span class="netchip">${esc(c.name)}</span>` : ""}</b><div class="sub" id="chg-${cssId(a.id)}">${chgHtml(assetChange(a))}</div></div>
+            <div class="bal"><b id="usd-${cssId(a.id)}">${u != null ? "$" + u.toFixed(2) : "$—"}</b><div class="amt" id="bal-${cssId(a.id)}">${bal != null ? fmt(bal, a.decimals) + " " + a.sym : "…"}</div></div>`;
+          row.onclick = () => { selectedChain = a.chain; updateNetPill(); openSheet("receive"); };
           el.appendChild(row);
         }
       }
       function renderNet() {
-        let total = 0, any = false;
-        for (const a of assetRows()) { const u = usdValue(a, balances[a.id]); if (u != null) { total += u; any = true; } }
+        let total = 0, weighted = 0, any = false;
+        for (const a of assetRows()) { const u = usdValue(a, balances[a.id]); if (u != null) { total += u; any = true; const ch = assetChange(a); if (ch != null) weighted += u * ch; } }
         $("totalNum").textContent = any ? total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+        // portfolio 24h move — value-weighted from each asset's real change (blank until prices arrive).
+        const pct = total > 0 ? weighted / total : null, amt = pct != null ? (total * pct) / 100 : null;
+        $("netChg").innerHTML = (pct != null && any) ? `<span class="chg ${pct >= 0 ? "up" : "dn"}">${pct >= 0 ? "+" : "−"}$${Math.abs(amt).toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%) · 24h</span>` : "";
       }
       const paintBal = (a, bal) => {
         const be = $("bal-" + cssId(a.id)); if (be) be.textContent = fmt(bal, a.decimals) + " " + a.sym;
