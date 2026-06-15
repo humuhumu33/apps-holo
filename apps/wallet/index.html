@@ -20,7 +20,9 @@
         --good: var(--holo-ok); --bad: var(--holo-danger); --warn: var(--holo-warn);
         --surface: color-mix(in srgb, var(--holo-ink) 5%, transparent);
         --surface2: color-mix(in srgb, var(--holo-ink) 8%, transparent);
-        --r: var(--holo-radius, 14px); --r-sm: var(--holo-radius-sm, 10px); --r-lg: var(--holo-radius-lg, 18px); --pill: 999px; }
+        --r: var(--holo-radius, 14px); --r-sm: var(--holo-radius-sm, 10px); --r-lg: var(--holo-radius-lg, 18px); --pill: 999px;
+        /* golden-ratio scale (φ = 1.618), mirroring the OS holo-phi tokens — proportions throughout */
+        --phi: 1.618; --s-3xs: .236rem; --s-2xs: .382rem; --s-xs: .618rem; --s-s: 1rem; --s-m: 1.618rem; --s-l: 2.618rem; --s-xl: 4.236rem; }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
       body { background: radial-gradient(130% 90% at 50% -12%, #141c33 0%, #0a0d16 46%, var(--bg) 100%);
@@ -143,6 +145,16 @@
       .appmeta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }
       .appmeta .m1 { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .9rem; }
       .appmeta .adot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; background: linear-gradient(135deg, var(--acc), var(--acc2)); }
+      /* brand logos — the official artwork loads over a coloured letter fallback (removed on error, so the
+         letter shows). Asset hosted by its own registry; we reference it, recognisable yet honest. */
+      .tok .dot, .netrow .nd, .netpill .ndot { position: relative; overflow: hidden; }
+      .lg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: inherit; }
+      /* golden-ratio proportions */
+      .mm-bal .big { font-size: var(--s-l); }
+      .mm-bal { margin: var(--s-xs) 0 var(--s-m); }
+      .mm-actions { gap: var(--s-2xs); margin-bottom: var(--s-m); }
+      .mmact .ic { width: var(--s-l); height: var(--s-l); } .mmact .ic svg { width: var(--s-m); height: var(--s-m); }
+      .mm-head { padding: var(--s-3xs) 0 var(--s-xs); } .mm-tabs { margin-bottom: var(--s-xs); }
 
       /* ── routed SHEETS (Receive/Send/Swap/Activity/Sites/Settings) ── */
       .scrim { position: fixed; inset: 0; background: #05070ccc; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
@@ -514,14 +526,23 @@
 
       // ── DASHBOARD: chain filter + token list + net worth ──
       let addresses = {}, balances = {}, selectedChain = "all";
+      // ── brand logos — each chain's OFFICIAL artwork, loaded from its canonical public asset registry
+      //    (Trust Wallet assets via jsDelivr) over a coloured letter fallback. We reference the asset by
+      //    its slug; on a miss the <img> removes itself and the letter shows — recognisable, never faked.
+      const TW_SLUG = { ethereum: "ethereum", base: "base", arbitrum: "arbitrum", optimism: "optimism", polygon: "polygon",
+        bsc: "smartchain", avalanche: "avalanchec", gnosis: "xdai", linea: "linea", scroll: "scroll", celo: "celo", blast: "blast", bitcoin: "bitcoin", solana: "solana" };
+      const chainLogo = (k) => `https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/${TW_SLUG[k] || k}/info/logo.png`;
+      const logoInner = (k, c) => `<span class="ltr">${esc(c.symbol[0])}</span><img class="lg" src="${chainLogo(k)}" alt="" loading="lazy" onerror="this.remove()">`;
       // network selector — the MetaMask header pill reflects the active network; the sheet switches it.
       function updateNetPill() {
         const c = selectedChain === "all" ? null : CHAINS[selectedChain];
         $("netName").textContent = c ? c.name : "All Networks";
-        $("netDot").style.background = c ? c.accent : "var(--acc)";
+        const d = $("netDot");
+        d.style.background = c ? c.accent : "var(--acc)";
+        d.innerHTML = c ? `<img class="lg" src="${chainLogo(selectedChain)}" alt="" onerror="this.remove()">` : "";
       }
       function renderNetworks() {
-        const row = (k, name, accent, sym) => `<div class="netrow ${selectedChain === k ? "on" : ""}" data-c="${k}"><span class="nd" style="background:${accent}">${esc(sym)}</span><span class="nm">${esc(name)}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>`;
+        const row = (k, name, accent, sym) => `<div class="netrow ${selectedChain === k ? "on" : ""}" data-c="${k}"><span class="nd" style="background:${accent}">${CHAINS[k] ? logoInner(k, CHAINS[k]) : esc(sym)}</span><span class="nm">${esc(name)}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>`;
         const all = row("all", "All Networks", "var(--acc)", "◎");
         const each = Object.entries(CHAINS).map(([k, c]) => row(k, c.name, c.accent, c.symbol[0])).join("");
         $("netList").innerHTML = all + each;
@@ -535,7 +556,7 @@
         for (const k of keys) {
           const c = CHAINS[k];
           const row = document.createElement("div"); row.className = "tok";
-          row.innerHTML = `<div class="dot" style="background:${c.accent}">${esc(c.symbol[0])}</div>
+          row.innerHTML = `<div class="dot" style="background:${c.accent}">${logoInner(k, c)}</div>
             <div class="meta"><b>${esc(c.name)}</b><div class="addr mono" title="click to copy">${esc(short(addresses[k], 9))}</div></div>
             <div class="bal"><b id="bal-${k}">${balances[k] != null ? fmt(balances[k], c.decimals) + " " + c.symbol : "…"}</b><div class="usd" id="usd-${k}">${(() => { const u = usdOf(k, balances[k]); return u != null ? "$" + u.toFixed(2) : ""; })()}</div></div>`;
           row.querySelector(".addr").onclick = () => copy(addresses[k]);
