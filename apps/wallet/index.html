@@ -261,14 +261,18 @@
     <main>
       <!-- ── ONBOARDING ── -->
       <section id="view-welcome" class="center hidden">
-        <div class="pill">Tether WDK · hologram-native</div>
-        <h1>One seed. <span class="grad">Every chain.</span></h1>
-        <p class="lede">A self-custodial, multi-chain wallet for humans <b>and</b> AI agents. Your recovery phrase deterministically projects to Ethereum, every EVM network, Bitcoin and Solana — and is your one Hologram identity. Nothing is stored on a server; your keys never leave this device.</p>
-        <div class="row" style="gap:.6rem">
-          <button class="btn" id="createBtn">Create a new wallet</button>
-          <button class="btn ghost" id="importBtn">I have a recovery phrase</button>
+        <div class="ucol">
+          <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="shg2" x1="0" y1="0" x2="1" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs><path fill="url(#shg2)" d="M12 2l8 3v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3z"/></svg>
+          <h1 style="font-size:1.5rem">Sign in to <span class="grad">Hologram</span></h1>
+          <p class="lede" style="max-width:19rem">One tap creates your self-custodial wallet — every chain, no password, no server. Your identity is a content address only you can re-derive.</p>
+          <button class="btn bio" id="signInBio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3 0 5-1 7M7.5 8.5a5 5 0 0 1 9 2.5c0 3-.5 5-1.5 7M5 11a7 7 0 0 1 12-5M9.5 12c0 4 0 6-1.5 8M12 15v2"/></svg> Sign in with Biometrics</button>
+          <p class="muted" id="welcomeErr"></p>
+          <a href="#" id="importBtn" class="muted">I already have a recovery phrase</a>
+          <a href="#" id="createBtn" class="muted hidden">No biometrics here? Create with a passphrase</a>
         </div>
-        <p class="muted">Powered by the audited <span class="mono">@scure/@noble</span> crypto WDK is built on. <a id="agentsHint" href="#">For AI agents →</a></p>
+        <div class="resetbar">
+          <div class="muted">Self-custodial · audited <span class="mono">@scure/@noble</span> crypto · Tether WDK. <a id="agentsHint" href="#">For AI agents →</a></div>
+        </div>
       </section>
 
       <section id="view-create" class="wrap hidden" style="max-width:32rem">
@@ -442,7 +446,7 @@
       import { quote as jupQuote, MINTS } from "../../_shared/holo-jupiter.js";
       import { qrSvg } from "../../_shared/btc-wallet/wallet.js";
       import * as login from "../../_shared/holo-login.mjs";
-      import { teeAvailable, teeAssert } from "../../_shared/holo-webauthn.mjs";
+      import { teeAvailable, teeAssert, teeEnroll } from "../../_shared/holo-webauthn.mjs";
 
       // Solana spot tokens for the Swap sheet (Solana-only — the live Jupiter Swidge provider).
       const TOKENS = {
@@ -528,7 +532,13 @@
       async function boot() {
         try { currentOp = await login.currentOperator(); } catch { currentOp = null; }
         const hasVault = await wallet.hasVault().catch(() => false);
-        if (!currentOp && !hasVault) return show("view-welcome");
+        // GUEST (no Hologram identity yet, no local vault) → sign in to Hologram OS with biometrics, which
+        // mints a self-custodial Tether-WDK wallet anchored in the user's own κ. Passphrase only as a
+        // fallback when the device has no biometrics.
+        if (!currentOp && !hasVault) {
+          teeAvailable().then((ok) => $("createBtn").classList.toggle("hidden", !!ok)).catch(() => $("createBtn").classList.remove("hidden"));
+          return show("view-welcome");
+        }
         bioReady = !!(currentOp && currentOp.cred) && await teeAvailable().catch(() => false);
         $("unlockErr").textContent = "";
         $("unlockDid").textContent = currentOp?.did ? short(currentOp.did, 12) : (hasVault ? "encrypted vault on this device" : "");
@@ -835,6 +845,28 @@
 
       // ── onboarding ──
       let pendingMnemonic = null;
+      // GUEST SIGN-IN — one biometric tap signs the user into Hologram OS AND mints their wallet: enroll a
+      // platform passkey (WebAuthn PRF), let Holo Login mint a fresh Tether-WDK seed wrapped in a content-
+      // addressed vault by that hardware secret, open the OS session, and boot the SAME unified wallet.
+      // 100% anchored in the user's self-verifying κ (did:holo:sha256) — no password, no server.
+      $("signInBio").onclick = async () => {
+        const btn = $("signInBio"); if (btn.disabled) return; btn.disabled = true;
+        $("welcomeErr").textContent = "Setting up your secure wallet…";
+        try {
+          if (!(await teeAvailable().catch(() => false))) throw new Error("no-bio");
+          const { credentialId, secret } = await teeEnroll({ name: "Hologram" });
+          const { principal } = await login.enroll({ label: "operator", secret, cred: credentialId });
+          // sign in to Hologram OS — persist the verifiable session token (best-effort; never blocks the wallet)
+          try { const { openSession } = await import("../../_shared/holo-identity.mjs"); sessionStorage.setItem("holo.session", JSON.stringify(await openSession(principal, { session: "primeos" }))); } catch {}
+          currentOp = await login.currentOperator().catch(() => null);
+          await wallet.openSeed(await login.unlockSeed(principal.kappa, secret));
+          await enterWallet();
+        } catch (e) {
+          const m = String(e.message || e);
+          if (/no-bio|unavailable|WebAuthn|not.*support/i.test(m)) { $("welcomeErr").textContent = ""; $("createBtn").classList.remove("hidden"); toast("Biometrics unavailable here — create with a passphrase"); }
+          else $("welcomeErr").textContent = /cancel|abort|denied/i.test(m) ? "Sign-in cancelled — tap to try again" : ("Couldn't set up: " + m);
+        } finally { btn.disabled = false; }
+      };
       $("createBtn").onclick = () => {
         pendingMnemonic = HoloWallet.generateMnemonic(12);
         $("seedgrid").innerHTML = pendingMnemonic.split(" ").map((w, i) => `<div class="w"><i>${i + 1}</i>${esc(w)}</div>`).join("");
