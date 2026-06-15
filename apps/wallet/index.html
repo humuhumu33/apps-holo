@@ -16,7 +16,7 @@
          tab (Law L5) and stamped with a κ you can verify — trust nothing, check locally. */
       :root { color-scheme: dark;
         --bg: var(--holo-bg); --ink: var(--holo-ink); --dim: var(--holo-ink-dim); --line: var(--holo-border);
-        --acc: var(--holo-accent); --acc-ink: #07101f; --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink));
+        --acc: var(--holo-accent); --acc-ink: #07101f; --acc2: color-mix(in srgb, var(--acc) 72%, var(--holo-ink));   /* --acc2 follows --acc so an ecosystem retint cascades */
         --good: var(--holo-ok); --bad: var(--holo-danger); --warn: var(--holo-warn);
         --surface: color-mix(in srgb, var(--holo-ink) 5%, transparent);
         --surface2: color-mix(in srgb, var(--holo-ink) 8%, transparent);
@@ -25,7 +25,8 @@
         --phi: 1.618; --s-3xs: .236rem; --s-2xs: .382rem; --s-xs: .618rem; --s-s: 1rem; --s-m: 1.618rem; --s-l: 2.618rem; --s-xl: 4.236rem; }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
-      body { background: radial-gradient(130% 90% at 50% -12%, #141c33 0%, #0a0d16 46%, var(--bg) 100%);
+      body { background: radial-gradient(130% 90% at 50% -12%, color-mix(in srgb, var(--acc) 20%, var(--bg)) 0%, var(--bg) 52%);
+        transition: background .42s ease;
         color: var(--ink); display: flex; flex-direction: column; overflow: hidden;
         font: var(--holo-text-sm, 1rem)/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
       a { color: var(--acc); text-decoration: none; } a:hover { text-decoration: underline; }
@@ -181,9 +182,17 @@
       .eco { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .38rem; width: 4rem; background: transparent; border: 0; cursor: pointer; color: var(--ink); }
       .eco-ic { position: relative; width: var(--s-l); height: var(--s-l); border-radius: 50%; overflow: hidden; display: grid; place-items: center;
         background: var(--surface); border: 1px solid var(--line); font-weight: 800; color: var(--dim); transition: border-color .12s, transform .12s; }
-      .eco:hover .eco-ic { border-color: var(--acc); transform: translateY(-1px); }
+      .eco:hover .eco-ic { border-color: var(--ec, var(--acc)); transform: translateY(-1px); }
+      .eco.on .eco-ic { border-color: var(--ec, var(--acc)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ec, var(--acc)) 38%, transparent); }
+      .eco.on .eco-nm { color: var(--ink); }
       .eco-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .eco-nm { font-size: .72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .eco-nm { font-size: .72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--dim); }
+      .eco-k { font: 500 .62rem ui-monospace, monospace; color: var(--acc); text-transform: none; letter-spacing: 0; cursor: pointer; opacity: .85; }
+      .eco-k:hover { opacity: 1; text-decoration: underline; }
+      .tok .rank { font: 600 .66rem ui-monospace, monospace; color: var(--dim); }
+      .tok-empty { padding: 1.6rem .6rem; text-align: center; font-size: .86rem; }
+      /* ecosystem retint — glide the accented surfaces when --acc changes */
+      .mmact .ic, .mm-tab, .netpill .ndot, .eco-ic, .netpill, .chg.up, .chg.dn { transition: color .34s ease, background-color .34s ease, border-color .34s ease, box-shadow .34s ease; }
 
       /* ── routed SHEETS (Receive/Send/Swap/Activity/Sites/Settings) ── */
       .scrim { position: fixed; inset: 0; background: #05070ccc; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
@@ -332,7 +341,7 @@
         </div>
 
         <div id="pane-tokens" class="mm-pane">
-          <div class="eco-h">Ecosystems</div>
+          <div class="eco-h">Ecosystems <span class="eco-k" id="ecoK" title="this ecosystem view, content-addressed (Law L5)"></span></div>
           <div class="eco-strip" id="ecoStrip"></div>
           <div class="card" id="chainList" style="padding:.2rem 1rem"></div>
           <p class="muted" style="margin-top:.5rem; font-size:.76rem">Live balances · addresses re-derived in this tab (Law L5).</p>
@@ -584,100 +593,115 @@
       const TW = (chain, asset) => `https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/${chain}/assets/${asset}/logo.png`;
       const chainLogo = (k) => `https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/${TW_SLUG[k] || k}/info/logo.png`;
       const logoInner = (k, c) => `<span class="ltr">${esc(c.symbol[0])}</span><img class="lg" src="${chainLogo(k)}" alt="" loading="lazy" onerror="this.remove()">`;
-      // ── Ecosystems — a curated home strip; each entry is wired to a REAL Holo capability (no dead chips).
-      //    Networks switch the wallet to that chain; Jupiter opens the live Solana swap; Ethena routes to
-      //    its host chain (its USD₮-class dollar USDe lives on Ethereum). Logos: official artwork by URL.
+      // ── ECOSYSTEMS — the gateway. Nine ecosystems, each its own brand, theme and live top-7 tokens,
+      //    ALL reached + verified through the SAME κ-addressable substrate. Each maps to a real chain
+      //    (send/receive/swap + your balance ride it) and a CoinGecko market source. Accents come from the
+      //    engine's CHAINS table (or a Holo token) — no hardcoded brand hex here. Order is fixed.
       const ECOS = [
-        { id: "ethereum",    label: "Ethereum",    logo: chainLogo("ethereum") },
-        { id: "solana",      label: "Solana",      logo: chainLogo("solana") },
-        { id: "avalanche",   label: "Avalanche",   logo: chainLogo("avalanche") },
-        { id: "hyperliquid", label: "Hyperliquid", logo: chainLogo("hyperliquid") },
-        { id: "ethena",      label: "Ethena",      logo: TW("ethereum", "0x57e114B691Db790C35207b2e685D4A43181e6061") },   // ENA
-        { id: "jupiter",     label: "Jupiter",     logo: TW("solana", "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN") },     // JUP
+        { id: "bitcoin",     label: "Bitcoin",     chain: "bitcoin",     cg: { category: "bitcoin-ecosystem", ids: ["bitcoin", "wrapped-bitcoin", "coinbase-wrapped-btc", "tether-gold"] } },
+        { id: "tether",      label: "Tether",      chain: "plasma",      cg: { category: "stablecoins" } },
+        { id: "ethereum",    label: "Ethereum",    chain: "ethereum",    cg: { category: "ethereum-ecosystem" } },
+        { id: "solana",      label: "Solana",      chain: "solana",      cg: { category: "solana-ecosystem" } },
+        { id: "avalanche",   label: "Avalanche",   chain: "avalanche",   cg: { category: "avalanche-ecosystem" } },
+        { id: "bnb",         label: "BNB",         chain: "bsc",         cg: { category: "binance-smart-chain" } },
+        { id: "hyperliquid", label: "Hyperliquid", chain: "hyperliquid", cg: { category: "hyperliquid-ecosystem", ids: ["hyperliquid"] } },
+        { id: "ethena",      label: "Ethena",      chain: "ethereum", accent: "var(--good)", cg: { category: "ethena", ids: ["ethena", "ethena-usde", "ethena-staked-usde"] } },
+        { id: "jupiter",     label: "Jupiter",     chain: "solana",      cg: { category: "jupiter-ecosystem", ids: ["jupiter-exchange-solana", "jupiter-staked-sol"] } },
       ];
-      // network selector — the MetaMask header pill reflects the active network; the sheet switches it.
-      function updateNetPill() {
-        const c = selectedChain === "all" ? null : CHAINS[selectedChain];
-        $("netName").textContent = c ? c.name : "All Networks";
-        const d = $("netDot");
-        d.style.background = c ? c.accent : "var(--acc)";
-        d.innerHTML = c ? `<img class="lg" src="${chainLogo(selectedChain)}" alt="" onerror="this.remove()">` : "";
-      }
-      function renderNetworks() {
-        const row = (k, name, accent, sym) => `<div class="netrow ${selectedChain === k ? "on" : ""}" data-c="${k}"><span class="nd" style="background:${accent}">${CHAINS[k] ? logoInner(k, CHAINS[k]) : esc(sym)}</span><span class="nm">${esc(name)}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>`;
-        const all = row("all", "All Networks", "var(--acc)", "◎");
-        const each = Object.entries(CHAINS).map(([k, c]) => row(k, c.name, c.accent, c.symbol[0])).join("");
-        $("netList").innerHTML = all + each;
-        for (const r of $("netList").querySelectorAll(".netrow")) r.onclick = () => pickNet(r.dataset.c);
-      }
-      // switch the active network (used by the selector AND the Ecosystems strip)
-      function pickNet(k) { selectedChain = k; updateNetPill(); refreshAssets(); renderActivity(); closeSheet(); }
-      // Ecosystems strip — render the curated chips; route each to its real capability.
-      function renderEcos() {
-        $("ecoStrip").innerHTML = ECOS.map((e) => `<button class="eco" data-id="${e.id}" title="${esc(e.label)}"><span class="eco-ic"><span>${esc(e.label[0])}</span><img src="${e.logo}" alt="" onerror="this.remove()"></span><span class="eco-nm">${esc(e.label)}</span></button>`).join("");
-        for (const el of $("ecoStrip").querySelectorAll(".eco")) el.onclick = () => {
-          const id = el.dataset.id;
-          if (id === "jupiter") return openSheet("swap");                                  // live Solana swap (Jupiter)
-          if (id === "ethena") { pickNet("ethereum"); return toast("Ethena — its USDe dollar settles on Ethereum"); }
-          pickNet(id);                                                                      // ethereum · solana · avalanche · hyperliquid
-        };
-      }
-      // the scope's assets, Tether-first: USD₮ on each supported chain (Plasma's USD₮0 leads), then natives.
-      function scopeChains() { return selectedChain === "all" ? Object.keys(CHAINS) : [selectedChain]; }
-      function assetRows() {
-        const chains = scopeChains(), rows = [];
-        for (const k of chains.filter((k) => USDT[k]).sort((a, b) => (a === "plasma" ? -1 : b === "plasma" ? 1 : 0)))
-          rows.push({ id: "usdt:" + k, chain: k, sym: "USD₮", name: USDT[k].name, sub: CHAINS[k].name, decimals: USDT[k].decimals, tether: true });
-        for (const k of chains) rows.push({ id: k, chain: k, sym: CHAINS[k].symbol, name: CHAINS[k].name, sub: short(addresses[k], 9), decimals: CHAINS[k].decimals });
-        return rows;
-      }
+      const ecoLogo = (e) => e.id === "tether" ? USDT_LOGO
+        : e.id === "ethena" ? TW("ethereum", "0x57e114B691Db790C35207b2e685D4A43181e6061")
+        : e.id === "jupiter" ? TW("solana", "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN")
+        : chainLogo(e.chain);
+      const ecoAccent = (e) => e.accent || CHAINS[e.chain].accent;   // engine-derived; no brand hex in this file
+      const ecoOf = (id) => ECOS.find((e) => e.id === id) || ECOS[1];
+      let activeEco = "tether";
       const usdValue = (a, bal) => bal == null ? null : (a.tether ? Number(bal) / 10 ** a.decimals : usdOf(a.chain, bal));
-      function renderTokens() {
-        const el = $("chainList"); el.innerHTML = "";
-        for (const a of assetRows()) {
-          const c = CHAINS[a.chain], bal = balances[a.id];
-          // logo: tether → Tether mark + chain badge (which network it sits on); native → the chain mark.
-          const badge = a.tether ? `<img class="badge" src="${chainLogo(a.chain)}" alt="" loading="lazy" onerror="this.remove()">` : "";
-          const dot = a.tether
-            ? `<div class="dot" style="background:var(--acc)"><span class="ltr">₮</span><img class="lg" src="${USDT_LOGO}" alt="" loading="lazy" onerror="this.remove()">${badge}</div>`
-            : `<div class="dot" style="background:${c.accent}">${logoInner(a.chain, c)}</div>`;
-          const u = usdValue(a, bal);
-          const row = document.createElement("div"); row.className = "tok";
-          row.title = "Receive " + a.sym; row.style.cursor = "pointer";
-          row.innerHTML = `${dot}
-            <div class="meta"><b>${esc(a.name)}${a.tether ? ` <span class="netchip">${esc(c.name)}</span>` : ""}</b><div class="sub" id="chg-${cssId(a.id)}">${chgHtml(assetChange(a))}</div></div>
-            <div class="bal"><b id="usd-${cssId(a.id)}">${u != null ? "$" + u.toFixed(2) : "$—"}</b><div class="amt" id="bal-${cssId(a.id)}">${bal != null ? fmt(bal, a.decimals) + " " + a.sym : "…"}</div></div>`;
-          row.onclick = () => { selectedChain = a.chain; updateNetPill(); openSheet("receive"); };
-          el.appendChild(row);
-        }
+      const fmtUsd = (n) => n == null ? "—" : (n >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : Number(n).toPrecision(3));
+
+      // retint the whole wallet to the ecosystem's identity (--acc cascades to --acc2 + the backdrop glow)
+      function applyEcoTheme(e) { document.documentElement.style.setProperty("--acc", ecoAccent(e)); }
+      function updateNetPill() {
+        const e = ecoOf(activeEco);
+        $("netName").textContent = e.label;
+        const d = $("netDot"); d.style.background = ecoAccent(e);
+        d.innerHTML = `<span class="ltr">${esc(e.label[0])}</span><img class="lg" src="${ecoLogo(e)}" alt="" onerror="this.remove()">`;
+      }
+      // the selector sheet lists the nine ecosystems
+      function renderNetworks() {
+        $("netList").innerHTML = ECOS.map((e) => `<div class="netrow ${activeEco === e.id ? "on" : ""}" data-id="${e.id}"><span class="nd" style="background:${ecoAccent(e)}"><span class="ltr">${esc(e.label[0])}</span><img class="lg" src="${ecoLogo(e)}" alt="" onerror="this.remove()"></span><span class="nm">${esc(e.label)}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>`).join("");
+        for (const r of $("netList").querySelectorAll(".netrow")) r.onclick = () => { selectEco(r.dataset.id); closeSheet(); };
+      }
+      function renderEcos() {
+        $("ecoStrip").innerHTML = ECOS.map((e) => `<button class="eco ${activeEco === e.id ? "on" : ""}" data-id="${e.id}" title="${esc(e.label)}"><span class="eco-ic" style="--ec:${ecoAccent(e)}"><span>${esc(e.label[0])}</span><img src="${ecoLogo(e)}" alt="" onerror="this.remove()"></span><span class="eco-nm">${esc(e.label)}</span></button>`).join("");
+        for (const el of $("ecoStrip").querySelectorAll(".eco")) el.onclick = () => selectEco(el.dataset.id);
+      }
+      const markEco = () => { for (const el of document.querySelectorAll("#ecoStrip .eco")) el.classList.toggle("on", el.dataset.id === activeEco); };
+
+      // ── select an ecosystem: retint · point the chain seam at it · show its live top-7 · κ-stamp the view
+      function selectEco(id) {
+        activeEco = id; const e = ecoOf(id); selectedChain = e.chain;
+        applyEcoTheme(e); updateNetPill(); markEco();
+        loadEcoTokens(e); refreshBalance(); renderActivity();
+      }
+      // top-7 by market cap, live from CoinGecko (category, with a curated-ids fallback). κ-memoised per eco.
+      const ecoCache = {};
+      async function loadEcoTokens(e) {
+        if (ecoCache[e.id]) { renderEcoTokens(ecoCache[e.id], e); return; }
+        renderEcoTokens(null, e);
+        const url = (q) => "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=7&page=1&price_change_percentage=24h&" + q;
+        try {
+          let list = await fetch(url("category=" + e.cg.category), { signal: AbortSignal.timeout(8000) }).then((r) => r.ok ? r.json() : []);
+          if ((!Array.isArray(list) || !list.length) && e.cg.ids) list = await fetch(url("ids=" + e.cg.ids.join(",")), { signal: AbortSignal.timeout(8000) }).then((r) => r.ok ? r.json() : []);
+          list = (Array.isArray(list) ? list : []).slice(0, 7);
+          ecoCache[e.id] = list;
+          if (activeEco === e.id) { renderEcoTokens(list, e); kStamp(e, list); }
+        } catch { if (activeEco === e.id) renderEcoTokens([], e); }
+      }
+      function renderEcoTokens(list, e) {
+        const el = $("chainList");
+        if (!list) { el.innerHTML = `<div class="tok-empty muted">Streaming ${esc(e.label)} top tokens…</div>`; return; }
+        if (!list.length) { el.innerHTML = `<div class="tok-empty muted">No live ${esc(e.label)} market data right now — try again shortly.</div>`; return; }
+        el.innerHTML = list.map((t, i) => {
+          const chg = (typeof t.price_change_percentage_24h_in_currency === "number") ? t.price_change_percentage_24h_in_currency : t.price_change_percentage_24h;
+          return `<div class="tok"><div class="dot" style="background:var(--surface2)"><span class="ltr">${esc((t.symbol || "?")[0].toUpperCase())}</span><img class="lg" src="${esc(t.image || "")}" alt="" onerror="this.remove()"></div>
+            <div class="meta"><b>${esc(t.name)} <span class="rank">#${i + 1}</span></b><div class="sub">${chgHtml(typeof chg === "number" ? chg : null)}</div></div>
+            <div class="bal"><b>$${fmtUsd(t.current_price)}</b><div class="amt">${esc((t.symbol || "").toUpperCase())}</div></div></div>`;
+        }).join("");
+      }
+
+      // your holdings on the active ecosystem's chain — native + USD₮ — drive the balance (separate from
+      // the market list above: discovery vs. your money, kept honest).
+      function activeAssets() {
+        const k = selectedChain, rows = [];
+        if (USDT[k]) rows.push({ id: "usdt:" + k, chain: k, sym: "USD₮", decimals: USDT[k].decimals, tether: true });
+        rows.push({ id: k, chain: k, sym: CHAINS[k].symbol, decimals: CHAINS[k].decimals });
+        return rows;
       }
       function renderNet() {
         let total = 0, weighted = 0, any = false;
-        for (const a of assetRows()) { const u = usdValue(a, balances[a.id]); if (u != null) { total += u; any = true; const ch = assetChange(a); if (ch != null) weighted += u * ch; } }
-        $("totalNum").textContent = any ? total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
-        // portfolio 24h move — value-weighted from each asset's real change (blank until prices arrive).
+        for (const a of activeAssets()) {
+          const u = usdValue(a, balances[a.id]); if (u == null) continue; total += u; any = true;
+          const ch = a.tether ? change24("tether") : change24(CHAINS[a.chain].coingecko); if (ch != null) weighted += u * ch;
+        }
+        $("totalNum").textContent = any ? total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
         const pct = total > 0 ? weighted / total : null, amt = pct != null ? (total * pct) / 100 : null;
         $("netChg").innerHTML = (pct != null && any) ? `<span class="chg ${pct >= 0 ? "up" : "dn"}">${pct >= 0 ? "+" : "−"}$${Math.abs(amt).toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%) · 24h</span>` : "";
       }
-      const paintBal = (a, bal) => {
-        const be = $("bal-" + cssId(a.id)); if (be) be.textContent = fmt(bal, a.decimals) + " " + a.sym;
-        const u = usdValue(a, bal), ue = $("usd-" + cssId(a.id)); if (u != null && ue) ue.textContent = "$" + u.toFixed(2);
-      };
-      // fetch every asset in the current scope (native via balance(), USD₮ via the engine's getTokenBalance).
-      async function refreshAssets() {
-        if (!addresses.ethereum && !Object.keys(addresses).length) addresses = await wallet.addresses(0);
-        renderTokens();
-        for (const a of assetRows()) {
-          const p = a.tether
-            ? wallet.account(a.chain, 0).then((acc) => acc.getTokenBalance(USDT[a.chain].addr))
-            : wallet.balance(a.chain, 0);
-          p.then((bal) => { balances[a.id] = bal; paintBal(a, bal); renderNet(); }).catch(() => { const be = $("bal-" + cssId(a.id)); if (be) be.textContent = "—"; });
+      async function refreshBalance() {
+        if (!Object.keys(addresses).length) addresses = await wallet.addresses(0);
+        $("walletDid").textContent = short(addresses.ethereum || addresses[Object.keys(CHAINS)[0]] || "", 10);
+        for (const a of activeAssets()) {
+          const p = a.tether ? wallet.account(a.chain, 0).then((acc) => acc.getTokenBalance(USDT[a.chain].addr)) : wallet.balance(a.chain, 0);
+          p.then((bal) => { balances[a.id] = bal; renderNet(); }).catch(() => {});
         }
       }
-      async function renderChains() {
-        addresses = await wallet.addresses(0);
-        $("walletDid").textContent = short(addresses.ethereum || addresses[Object.keys(CHAINS)[0]] || "", 10);   // MetaMask-style 0x address under the account name
-        updateNetPill(); await refreshAssets();
+      // κ-STAMP the view: the active ecosystem + theme + the exact token set re-derives to one content
+      // address (Law L5). A selection becomes a shareable, verifiable object — the substrate, made visible.
+      function kStamp(e, list) {
+        const k = $("ecoK"); if (!k) return;
+        kappaOf({ "@type": "holo:EcosystemView", eco: e.id, accent: ecoAccent(e), tokens: (list || []).map((t) => t.id) })
+          .then((kappa) => { const hex = String(kappa).split("/").pop().split(":").pop(); k.textContent = "holo://" + hex.slice(0, 10) + "…"; k.title = "this ecosystem view, content-addressed (Law L5) — click to copy\n" + kappa; k.onclick = () => copy(kappa); })
+          .catch(() => {});
       }
 
       // ── receive ──
@@ -804,8 +828,9 @@
 
       async function enterWallet() {
         setIdentityBar(); fillChainSelects(); renderEcos(); $("sendSym").textContent = CHAINS[$("sendChain").value].symbol; show("view-wallet");
-        await renderChains();
-        loadPrices().then(() => { renderTokens(); renderNet(); }).catch(() => {});
+        addresses = await wallet.addresses(0);
+        selectEco(activeEco);                                  // gateway opens on the active ecosystem (Tether)
+        loadPrices().then(() => renderNet()).catch(() => {});  // prices fill the 24h move once they arrive
       }
 
       // ── onboarding ──
@@ -885,7 +910,7 @@
 
       $("fsBtn").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
       addEventListener("keydown", (e) => { if (e.key === "f" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) $("fsBtn").click(); if (e.key === "Escape") { if ($("view-approve").classList.contains("on")) closeGate(false); else closeSheet(); } });
-      $("refreshBtn").onclick = () => { loadPrices().then(() => renderChains()); };
+      $("refreshBtn").onclick = () => { delete ecoCache[activeEco]; loadPrices().then(() => selectEco(activeEco)); };
 
       // docked in the shell's right-edge wallet panel → fullscreen is meaningless; hide it for a clean dock.
       if (new URLSearchParams(location.search).get("panel")) $("fsBtn").classList.add("hidden");
