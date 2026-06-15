@@ -101,6 +101,29 @@ export async function createEngine(modelEntry, loaded) {
     return { text, outIds, ids, stats: { ttft, tokps, msExec }, error: err };
   }
 
+  // DIFFUSION decode (Dream-class): iterative bidirectional unmasking over a fixed `steps` budget,
+  // wall-clock fixed by steps not output length. Greedy ⇒ deterministic ⇒ κ-re-derivable (Law L5).
+  // `ids` is the framed prompt; we diffuse `genLen` masked positions after it. Returns the same shape
+  // as generate() so callers (and the brain seam) are agnostic. onToken fires ONCE with the final fill
+  // (diffusion has no left-to-right token stream — the whole block resolves together).
+  // Two modes: APPEND (genLen masks at the suffix — generation) or FILL (ids ALREADY contain mask ids
+  // anywhere → infill/surgical edit, conditioning on BOTH sides; diffusion's structural edge over AR).
+  // `causal` flips the parity gate (causal block=1 must equal the sequential engine — validates the pass).
+  async function diffuse(ids, { genLen, steps, fill, causal, signal, onToken } = {}) {
+    if (!gpu || !gpu.diffuse) throw new Error("this model has no diffusion engine (load a diffusion κ-object)");
+    const gl = fill ? 0 : (genLen ?? Math.min(m.cap || 64, (m.ctx || 192) - ids.length - 1));
+    const S = steps ?? m.steps ?? 12;
+    const tStart = _perf();
+    const seq = await gpu.diffuse(ids, gl, { steps: S, fill: !!fill, causal: !!causal, signal });
+    // append → output is the generated suffix; fill → the whole sequence is the answer (a span edited in place)
+    const outIds = fill ? seq.slice() : seq.slice(ids.length);
+    let text = detokenize(outIds);
+    if (m.stopText && !fill) { const ix = text.indexOf(m.stopText); if (ix >= 0) text = text.slice(0, ix); }
+    const stats = { ttft: _perf() - tStart, tokps: 0, msExec: gpu.timing ? gpu.timing.exec : 0, steps: S, fill: !!fill, diff: gpu.diffStats ? gpu.diffStats() : null };
+    if (onToken) onToken({ text, ids: seq.slice(), outIds: outIds.slice(), stats });
+    return { text, outIds, ids: seq, stats, error: null };
+  }
+
   // κ-memo: identical (context ⊕ prompt ⊕ model ⊕ params) → replay in O(1), no decode.
   const memoKey = async (ctxIds, turnIds, p) => didHolo({ ctx: await kappaTokens(ctxIds.concat(turnIds)), model: modelKappa, params: p || params() });
 

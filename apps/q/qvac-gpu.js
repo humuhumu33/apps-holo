@@ -2015,6 +2015,9 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
   // diffuse(promptIds, genLen, { steps, causal }) → seq with the block denoised (greedy, deterministic)
   async function diffuse(promptIds, genLen = 32, opts = {}) {
     diffuseInit();
+    if (DF.busy) throw new Error("diffuse: a denoise is already in flight — await the previous call before starting another (don't fire overlapping diffuse() calls)");
+    DF.busy = true;
+    try {
     const S = opts.steps || 8, causal = !!opts.causal;
     const MASK = manifest.maskId;
     // two modes: APPEND (genLen masks at the suffix — generation) or FILL (promptIds already
@@ -2108,6 +2111,7 @@ export async function createQvacGPU(manifest, fetchTensor, cap = 64, eos = 2, st
       DF.stats.steps++;
     }
     return seq;
+    } finally { DF.busy = false; }
   }
   return { step, reset, sync, generate, decode, diffuse, diffStats: () => (DF ? DF.stats : null), _df: () => DF, _dev: () => dev, specDecode, specStats: () => (SP ? SP.stats : null), argmax, captureHidden, collectInputHessians, dumpKV, dims: manifest, streaming: stream, gran: remote ? "remote (served disk)" : (stream === "opfs" ? "opfs (disk)" : (frameGran ? "frame" : (stream ? "layer" : "resident"))), frameBufBytes: streamBuf, destroy: () => { try { dev.destroy(); } catch {} }, get gpuBytes() { return gpuBytes; }, get pos() { return pos; }, get timing() { return timing; } };
 }
