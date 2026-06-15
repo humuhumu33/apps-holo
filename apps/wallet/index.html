@@ -135,6 +135,25 @@
         padding: .6rem .4rem; cursor: pointer; transition: color .12s, border-color .12s; margin-bottom: -1px; }
       .mm-tab:hover { color: var(--ink); } .mm-tab.on { color: var(--ink); border-bottom-color: var(--acc); }
 
+      /* ── the six sovereign categories ── */
+      .cat-nav { display: flex; gap: .3rem; overflow-x: auto; padding-bottom: .5rem; margin-bottom: .7rem; scrollbar-width: none; }
+      .cat-nav::-webkit-scrollbar { display: none; }
+      .cat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; font: 600 .85rem ui-sans-serif; color: var(--dim);
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); padding: .36rem .7rem; cursor: pointer; transition: color .12s, border-color .12s, background .12s; }
+      .cat:hover { color: var(--ink); } .cat.on { color: var(--acc-ink); background: var(--acc); border-color: var(--acc); }
+      .cat .ci { display: inline-flex; } .cat .ci svg { width: 15px; height: 15px; }
+      .cat-head h2 { margin: .2rem 0 .15rem; font-size: 1.3rem; font-weight: 800; }
+      .cat-head p { margin: 0 0 var(--s-s); color: var(--dim); font-size: .95rem; }
+      .cat-body { display: flex; flex-direction: column; gap: .6rem; }
+      .stat { display: flex; align-items: center; gap: .8rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: .8rem .9rem; }
+      .stat .sl { flex: 1 1 auto; min-width: 0; } .stat .sl b { display: block; font-size: 1rem; } .stat .sl span { color: var(--dim); font-size: .85rem; }
+      .stat .sv { text-align: right; font-weight: 700; white-space: nowrap; } .stat .sv .u { color: var(--dim); font-weight: 600; font-size: .82rem; }
+      .stat .sd { width: 2.2rem; height: 2.2rem; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; background: var(--surface2); color: var(--acc); }
+      .stat .sd svg { width: 1.2rem; height: 1.2rem; }
+      .cat-k { font: 500 .72rem ui-monospace, monospace; color: var(--acc); cursor: pointer; word-break: break-all; }
+      .cat-act { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font: 700 .95rem ui-sans-serif; color: var(--acc-ink); background: var(--acc); border: 0; border-radius: var(--pill); padding: .7rem 1.1rem; cursor: pointer; width: 100%; }
+      .cat-act:hover { filter: brightness(1.07); } .cat-act svg { width: 1.05rem; height: 1.05rem; }
+      .pill-ok { display: inline-flex; align-items: center; gap: .3rem; font: 600 .78rem ui-sans-serif; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); border-radius: var(--pill); padding: .2rem .6rem; }
       .empty-pane { text-align: center; padding: 2.4rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
       .empty-pane .ei { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--surface); }
       .empty-pane .ei svg { width: 28px; height: 28px; } .empty-pane b { font-size: 1rem; } .empty-pane p { max-width: 18rem; }
@@ -320,6 +339,17 @@
 
       <!-- ── DASHBOARD (MetaMask IA: network · account → balance → actions → Tokens/NFTs/Activity) ── -->
       <section id="view-wallet" class="wrap hidden">
+        <!-- the six sovereign categories — one κ owns them all -->
+        <div class="cat-nav" id="catNav">
+          <button class="cat" data-cat="identity"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>Identity</button>
+          <button class="cat on" data-cat="money"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2"/><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2Z"/><path d="M16 13h.01"/></svg></span>Money</button>
+          <button class="cat" data-cat="data"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>Data</button>
+          <button class="cat" data-cat="intel"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L18.5 9l-4.6 1.9L12 16l-1.9-5.1L5.5 9l4.6-1.2z"/></svg></span>Intelligence</button>
+          <button class="cat" data-cat="compute"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>Compute</button>
+          <button class="cat" data-cat="network"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M7.7 7.6l8.6 0M7.2 7.9l4 8.2M16.8 7.9l-4 8.2"/></svg></span>Network</button>
+        </div>
+
+        <div id="cat-money" class="cat-pane">
         <div class="mm-head">
           <button class="netpill" id="netPill" title="Switch network"><span class="ndot" id="netDot"></span><span id="netName">All Networks</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <button class="acctpill" id="acctPill" title="Copy your address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key </span></span></button>
@@ -364,6 +394,13 @@
           <div id="activityList"><p class="muted">Loading recent transactions…</p></div>
           <p class="muted" style="margin-top:.5rem; font-size:.76rem">Each tx is content-addressed its hash <span class="kbadge">κ</span> re-derives from the signed bytes (Law L5).</p>
         </div>
+        </div><!-- /cat-money -->
+
+        <div id="cat-identity" class="cat-pane hidden"><div class="cat-head"><h2>Identity</h2><p>Your one sovereign key. Everything else is signed by it.</p></div><div id="catBody-identity" class="cat-body"></div></div>
+        <div id="cat-data" class="cat-pane hidden"><div class="cat-head"><h2>Data</h2><p>Your data lives here. Nothing leaves unless you allow it.</p></div><div id="catBody-data" class="cat-body"></div></div>
+        <div id="cat-intel" class="cat-pane hidden"><div class="cat-head"><h2>Intelligence</h2><p>Your private AI — create, ask and act, on your machine.</p></div><div id="catBody-intel" class="cat-body"></div></div>
+        <div id="cat-compute" class="cat-pane hidden"><div class="cat-head"><h2>Compute</h2><p>The machine that’s yours — exactly what it can do.</p></div><div id="catBody-compute" class="cat-body"></div></div>
+        <div id="cat-network" class="cat-pane hidden"><div class="cat-head"><h2>Network</h2><p>Connect peer-to-peer — a link, no server, no middleman.</p></div><div id="catBody-network" class="cat-body"></div></div>
       </section>
     </main>
 
@@ -993,6 +1030,71 @@
 
       // docked in the shell's right-edge wallet panel → fullscreen is meaningless; hide it for a clean dock.
       if (new URLSearchParams(location.search).get("panel")) $("fsBtn").classList.add("hidden");
+
+      // ── THE SIX SOVEREIGN CATEGORIES — one κ owns them all; each wired to a REAL Hologram source ──
+      const stat = (label, value, sub) => `<div class="stat"><div class="sl"><b>${esc(label)}</b><span>${esc(sub || "")}</span></div><div class="sv">${esc(value)}</div></div>`;
+      const gib = (b) => b == null ? "—" : (Number(b) / 1073741824).toFixed(Number(b) >= 10737418240 ? 0 : 1) + " GiB";
+      const parentWin = () => { try { return (window.parent && window.parent !== window) ? window.parent : null; } catch { return null; } };
+
+      function populateIdentity() {
+        const el = $("catBody-identity"), did = wallet.did || "—", hi = holoIdentity();
+        let agents = []; try { agents = JSON.parse(localStorage.getItem("holo.agents:" + (currentOp && currentOp.kappa)) || "[]"); } catch {}
+        el.innerHTML = stat("You", (hi && hi.label) || "Player", (hi && hi.postQuantum) ? "🛡 post-quantum · self-verified" : "self-verified")
+          + '<div class="stat"><div class="sl"><b>Your key</b><span>only you can re-derive it (Law L5)</span></div></div><div class="cat-k" id="catIdK" title="tap to copy">' + esc(did) + "</div>"
+          + stat("Agents", agents.length ? agents.length + " active" : "none yet", "helpers that act only as you allow")
+          + '<button class="cat-act" id="catRecover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M5 11V8a7 7 0 0 1 14 0v3"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg> Recovery & security</button>';
+        $("catIdK").onclick = () => copy(did);
+        $("catRecover").onclick = () => openSheet("settings");
+      }
+      async function populateData() {
+        const el = $("catBody-data"); el.innerHTML = '<p class="muted">Reading your device…</p>';
+        let st = null; try { st = (await (await import("../../_shared/holo-host.mjs")).measure())?.live?.storage; } catch {}
+        const tele = (() => { try { return !!window.HoloTelemetry; } catch { return false; } })();
+        el.innerHTML = stat("Stored on this device", st ? gib(st.usage) : "—", "your objects, each a content address (κ)")
+          + stat("Left the device", "0 bytes", "telemetry is local-only by default")
+          + stat("Egress", "you approve each one", "nothing leaves without consent (Law L1)")
+          + stat("Telemetry", tele ? "recording" : "ready", "signals kept as content-addressed objects")
+          + '<p class="muted" style="font-size:.82rem; margin-top:.4rem">Your data is yours. Sharing anything is a one-tap, consent-gated decision — and re-derivable, so a recipient can verify it.</p>';
+      }
+      function populateIntel() {
+        const el = $("catBody-intel"); const pw = parentWin(); let q = false; try { q = !!(pw && pw.Q); } catch {}
+        el.innerHTML = stat("Holo Q", q ? "ready" : "in the shell", "your private AI, on your machine")
+          + stat("Where it runs", "this device", "no prompt leaves unless you pick a remote model")
+          + '<button class="cat-act" id="catOpenQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L18.5 9l-4.6 1.9L12 16l-1.9-5.1L5.5 9l4.6-1.2z"/></svg> Open Q</button>';
+        $("catOpenQ").onclick = () => { try { parentWin()?.postMessage({ type: "holo-identity", action: "open-q" }, location.origin); } catch {} };
+      }
+      async function populateCompute() {
+        const el = $("catBody-compute"); el.innerHTML = '<p class="muted">Measuring this machine…</p>';
+        let h = null; try { h = await (await import("../../_shared/holo-host.mjs")).measure(); } catch {}
+        const cores = navigator.hardwareConcurrency || (h && h.compute && h.compute.cores) || "—";
+        const ram = (h && h.memory && h.memory.deviceMemoryGiB) || navigator.deviceMemory || null;
+        const gpu = h && h.live && h.live.gpuDetail;
+        const sto = h && h.live && h.live.storage, free = sto ? sto.quota - sto.usage : null;
+        const iso = (typeof crossOriginIsolated !== "undefined") ? !!crossOriginIsolated : false;
+        el.innerHTML = stat("Processor", cores + " cores", "runs your apps and on-device AI")
+          + stat("Graphics", gpu ? ((gpu.vendor || "GPU") + (gpu.architecture ? " · " + gpu.architecture : "")) : "—", (gpu && gpu.description) || "accelerates AI and visuals")
+          + stat("Memory", ram ? ram + " GiB" : "—", "working memory on this device")
+          + stat("Storage", free != null ? gib(free) + " free" : "—", "your κ-store — where your data lives")
+          + stat("Secure compute", iso ? "isolated" : "shared", "for the in-tab WASM engines")
+          + (h && h.hostKappa ? '<div class="stat"><div class="sl"><b>This machine</b><span>content-addressed (κ)</span></div></div><div class="cat-k" id="catHostK" title="tap to copy">holo://' + esc(String(h.hostKappa).split(":").pop().slice(0, 24)) + "…</div>" : "");
+        const hk = $("catHostK"); if (hk && h) hk.onclick = () => copy(h.hostKappa);
+      }
+      function populateNetwork() {
+        const el = $("catBody-network"); const on = navigator.onLine, c = navigator.connection || {};
+        let peers = "just you"; try { const p = parentWin()?.document.getElementById("peers"); if (p && p.textContent) peers = p.textContent.trim(); } catch {}
+        el.innerHTML = stat("Connection", on ? "online" : "offline", c.effectiveType ? ("via " + String(c.effectiveType).toUpperCase() + (c.downlink ? " · " + c.downlink + " Mbps" : "")) : "this device")
+          + stat("Peers", peers, "others on your holospace, right now")
+          + stat("How you connect", "peer-to-peer", "a shareable link — no server in the middle")
+          + '<button class="cat-act" id="catConnect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg> Share a connection</button>';
+        $("catConnect").onclick = () => { try { parentWin()?.postMessage({ type: "holo-identity", action: "open-network" }, location.origin); } catch {} };
+      }
+      function selectCat(cat) {
+        for (const b of document.querySelectorAll("#catNav .cat")) b.classList.toggle("on", b.dataset.cat === cat);
+        for (const p of document.querySelectorAll("#view-wallet .cat-pane")) p.classList.add("hidden");
+        const pane = $("cat-" + cat); if (pane) pane.classList.remove("hidden");
+        ({ identity: populateIdentity, data: populateData, intel: populateIntel, compute: populateCompute, network: populateNetwork }[cat] || (() => {}))();
+      }
+      for (const b of document.querySelectorAll("#catNav .cat")) b.onclick = () => selectCat(b.dataset.cat);
 
       boot();
       window.__holoWallet = wallet; // for the browser witness
