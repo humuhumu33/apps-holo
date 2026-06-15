@@ -150,10 +150,16 @@
       .stat .sv { text-align: right; font-weight: 700; white-space: nowrap; } .stat .sv .u { color: var(--dim); font-weight: 600; font-size: .82rem; }
       .stat .sd { width: 2.2rem; height: 2.2rem; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; background: var(--surface2); color: var(--acc); }
       .stat .sd svg { width: 1.2rem; height: 1.2rem; }
-      .cat-k { font: 500 .72rem ui-monospace, monospace; color: var(--acc); cursor: pointer; word-break: break-all; }
+      .stat .sd.sd-av { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); font: 800 1rem ui-sans-serif; }
+      /* the canonical Hologram κ-address chip — short, readable, tap-to-copy (never the raw string) */
+      .kchip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .34rem; max-width: 11.5rem; font: 600 .8rem var(--holo-font-mono, ui-monospace, monospace); color: var(--dim); background: var(--surface2); border: 1px solid var(--line); border-radius: var(--pill); padding: .3rem .62rem; cursor: pointer; white-space: nowrap; transition: color .12s, border-color .12s; }
+      .kchip:hover { color: var(--ink); border-color: var(--acc); }
+      .kchip svg { width: .82rem; height: .82rem; opacity: .6; flex: 0 0 auto; }
+      .kchip span { overflow: hidden; text-overflow: ellipsis; }
       .cat-act { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font: 700 .95rem ui-sans-serif; color: var(--acc-ink); background: var(--acc); border: 0; border-radius: var(--pill); padding: .7rem 1.1rem; cursor: pointer; width: 100%; }
       .cat-act:hover { filter: brightness(1.07); } .cat-act svg { width: 1.05rem; height: 1.05rem; }
-      .pill-ok { display: inline-flex; align-items: center; gap: .3rem; font: 600 .78rem ui-sans-serif; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); border-radius: var(--pill); padding: .2rem .6rem; }
+      .pill-ok { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .3rem; font: 600 .78rem ui-sans-serif; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); border-radius: var(--pill); padding: .24rem .6rem; }
+      .pill-ok svg { width: .85rem; height: .85rem; }
       .empty-pane { text-align: center; padding: 2.4rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
       .empty-pane .ei { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--surface); }
       .empty-pane .ei svg { width: 28px; height: 28px; } .empty-pane b { font-size: 1rem; } .empty-pane p { max-width: 18rem; }
@@ -1032,17 +1038,46 @@
       if (new URLSearchParams(location.search).get("panel")) $("fsBtn").classList.add("hidden");
 
       // ── THE SIX SOVEREIGN CATEGORIES — one κ owns them all; each wired to a REAL Hologram source ──
-      const stat = (label, value, sub) => `<div class="stat"><div class="sl"><b>${esc(label)}</b><span>${esc(sub || "")}</span></div><div class="sv">${esc(value)}</div></div>`;
+      const svgI = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>";
+      const IC = {
+        shield: svgI('<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+        key: svgI('<circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13l8.5-8.5M15.5 4.5l2.5 2.5M13.5 6.5l2 2"/>'),
+        bot: svgI('<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 2h8M9 14h.01M15 14h.01"/>'),
+        db: svgI('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
+        up: svgI('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>'),
+        pulse: svgI('<path d="M3 12h4l3 8 4-16 3 8h4"/>'),
+        cpu: svgI('<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'),
+        gpu: svgI('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'),
+        mem: svgI('<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M6 16v3M10 16v3M14 16v3M18 16v3"/>'),
+        drive: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18M7 16h.01M11 16h.01"/>'),
+        lock: svgI('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+        server: svgI('<rect x="3" y="4" width="18" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/><path d="M7 7.5h.01M7 16.5h.01"/>'),
+        spark: svgI('<path d="M12 3l1.9 4.8L18.5 9l-4.6 1.9L12 16l-1.9-5.1L5.5 9l4.6-1.2z"/>'),
+        device: svgI('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+        wifi: svgI('<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01"/>'),
+        users: svgI('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>'),
+        share: svgI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/>'),
+        copy: svgI('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+      };
+      const stat = (label, value, sub, icon) =>
+        `<div class="stat">${icon ? `<div class="sd">${icon}</div>` : ""}<div class="sl"><b>${esc(label)}</b><span>${esc(sub || "")}</span></div>${value != null && value !== "" ? `<div class="sv">${esc(value)}</div>` : ""}</div>`;
+      // the canonical Hologram κ-address chip: short() + copy affordance — consistent with identity.html
+      const kchip = (kappa, id) => `<button class="kchip" id="${id}" title="tap to copy">${IC.copy}<span>${esc(short(kappa, 7))}</span></button>`;
+      const kstat = (label, sub, kappa, id, icon) =>
+        `<div class="stat">${icon ? `<div class="sd">${icon}</div>` : ""}<div class="sl"><b>${esc(label)}</b><span>${esc(sub || "")}</span></div>${kchip(kappa, id)}</div>`;
       const gib = (b) => b == null ? "—" : (Number(b) / 1073741824).toFixed(Number(b) >= 10737418240 ? 0 : 1) + " GiB";
       const parentWin = () => { try { return (window.parent && window.parent !== window) ? window.parent : null; } catch { return null; } };
 
       function populateIdentity() {
         const el = $("catBody-identity"), did = wallet.did || "—", hi = holoIdentity();
         let agents = []; try { agents = JSON.parse(localStorage.getItem("holo.agents:" + (currentOp && currentOp.kappa)) || "[]"); } catch {}
-        el.innerHTML = stat("You", (hi && hi.label) || "Player", (hi && hi.postQuantum) ? "🛡 post-quantum · self-verified" : "self-verified")
-          + '<div class="stat"><div class="sl"><b>Your key</b><span>only you can re-derive it (Law L5)</span></div></div><div class="cat-k" id="catIdK" title="tap to copy">' + esc(did) + "</div>"
-          + stat("Agents", agents.length ? agents.length + " active" : "none yet", "helpers that act only as you allow")
-          + '<button class="cat-act" id="catRecover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M5 11V8a7 7 0 0 1 14 0v3"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg> Recovery & security</button>';
+        const name = (hi && hi.label) || (currentOp && currentOp.label) || "Player";
+        const av = (String(name).trim()[0] || "◈").toUpperCase();
+        el.innerHTML =
+            `<div class="stat"><div class="sd sd-av">${esc(av)}</div><div class="sl"><b>${esc(name)}</b><span>your sovereign identity</span></div><span class="pill-ok">${IC.shield}${(hi && hi.postQuantum) ? "post-quantum" : "self-verified"}</span></div>`
+          + kstat("Your key", "only you can re-derive it (Law L5)", did, "catIdK", IC.key)
+          + stat("Agents", agents.length ? String(agents.length) : "none yet", "helpers that act only as you allow", IC.bot)
+          + `<button class="cat-act" id="catRecover">${IC.lock} Recovery &amp; security</button>`;
         $("catIdK").onclick = () => copy(did);
         $("catRecover").onclick = () => openSheet("settings");
       }
@@ -1050,17 +1085,17 @@
         const el = $("catBody-data"); el.innerHTML = '<p class="muted">Reading your device…</p>';
         let st = null; try { st = (await (await import("../../_shared/holo-host.mjs")).measure())?.live?.storage; } catch {}
         const tele = (() => { try { return !!window.HoloTelemetry; } catch { return false; } })();
-        el.innerHTML = stat("Stored on this device", st ? gib(st.usage) : "—", "your objects, each a content address (κ)")
-          + stat("Left the device", "0 bytes", "telemetry is local-only by default")
-          + stat("Egress", "you approve each one", "nothing leaves without consent (Law L1)")
-          + stat("Telemetry", tele ? "recording" : "ready", "signals kept as content-addressed objects")
+        el.innerHTML = stat("Stored on this device", st ? gib(st.usage) : "—", "your objects, each a content address (κ)", IC.db)
+          + stat("Left the device", "0 bytes", "telemetry is local-only by default", IC.up)
+          + stat("Egress", "you approve each one", "nothing leaves without consent (Law L1)", IC.shield)
+          + stat("Telemetry", tele ? "recording" : "ready", "signals kept as content-addressed objects", IC.pulse)
           + '<p class="muted" style="font-size:.82rem; margin-top:.4rem">Your data is yours. Sharing anything is a one-tap, consent-gated decision — and re-derivable, so a recipient can verify it.</p>';
       }
       function populateIntel() {
         const el = $("catBody-intel"); const pw = parentWin(); let q = false; try { q = !!(pw && pw.Q); } catch {}
-        el.innerHTML = stat("Holo Q", q ? "ready" : "in the shell", "your private AI, on your machine")
-          + stat("Where it runs", "this device", "no prompt leaves unless you pick a remote model")
-          + '<button class="cat-act" id="catOpenQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.8L18.5 9l-4.6 1.9L12 16l-1.9-5.1L5.5 9l4.6-1.2z"/></svg> Open Q</button>';
+        el.innerHTML = stat("Holo Q", q ? "ready" : "in the shell", "your private AI, on your machine", IC.spark)
+          + stat("Where it runs", "this device", "no prompt leaves unless you pick a remote model", IC.device)
+          + `<button class="cat-act" id="catOpenQ">${IC.spark} Open Q</button>`;
         $("catOpenQ").onclick = () => { try { parentWin()?.postMessage({ type: "holo-identity", action: "open-q" }, location.origin); } catch {} };
       }
       async function populateCompute() {
@@ -1071,21 +1106,21 @@
         const gpu = h && h.live && h.live.gpuDetail;
         const sto = h && h.live && h.live.storage, free = sto ? sto.quota - sto.usage : null;
         const iso = (typeof crossOriginIsolated !== "undefined") ? !!crossOriginIsolated : false;
-        el.innerHTML = stat("Processor", cores + " cores", "runs your apps and on-device AI")
-          + stat("Graphics", gpu ? ((gpu.vendor || "GPU") + (gpu.architecture ? " · " + gpu.architecture : "")) : "—", (gpu && gpu.description) || "accelerates AI and visuals")
-          + stat("Memory", ram ? ram + " GiB" : "—", "working memory on this device")
-          + stat("Storage", free != null ? gib(free) + " free" : "—", "your κ-store — where your data lives")
-          + stat("Secure compute", iso ? "isolated" : "shared", "for the in-tab WASM engines")
-          + (h && h.hostKappa ? '<div class="stat"><div class="sl"><b>This machine</b><span>content-addressed (κ)</span></div></div><div class="cat-k" id="catHostK" title="tap to copy">holo://' + esc(String(h.hostKappa).split(":").pop().slice(0, 24)) + "…</div>" : "");
+        el.innerHTML = stat("Processor", cores + " cores", "runs your apps and on-device AI", IC.cpu)
+          + stat("Graphics", gpu ? ((gpu.vendor || "GPU") + (gpu.architecture ? " · " + gpu.architecture : "")) : "—", (gpu && gpu.description) || "accelerates AI and visuals", IC.gpu)
+          + stat("Memory", ram ? ram + " GiB" : "—", "working memory on this device", IC.mem)
+          + stat("Storage", free != null ? gib(free) + " free" : "—", "your κ-store — where your data lives", IC.drive)
+          + stat("Secure compute", iso ? "isolated" : "shared", "for the in-tab WASM engines", IC.lock)
+          + (h && h.hostKappa ? kstat("This machine", "content-addressed (κ)", "holo://" + String(h.hostKappa).split(":").pop(), "catHostK", IC.server) : "");
         const hk = $("catHostK"); if (hk && h) hk.onclick = () => copy(h.hostKappa);
       }
       function populateNetwork() {
         const el = $("catBody-network"); const on = navigator.onLine, c = navigator.connection || {};
         let peers = "just you"; try { const p = parentWin()?.document.getElementById("peers"); if (p && p.textContent) peers = p.textContent.trim(); } catch {}
-        el.innerHTML = stat("Connection", on ? "online" : "offline", c.effectiveType ? ("via " + String(c.effectiveType).toUpperCase() + (c.downlink ? " · " + c.downlink + " Mbps" : "")) : "this device")
-          + stat("Peers", peers, "others on your holospace, right now")
-          + stat("How you connect", "peer-to-peer", "a shareable link — no server in the middle")
-          + '<button class="cat-act" id="catConnect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4"/></svg> Share a connection</button>';
+        el.innerHTML = stat("Connection", on ? "online" : "offline", c.effectiveType ? ("via " + String(c.effectiveType).toUpperCase() + (c.downlink ? " · " + c.downlink + " Mbps" : "")) : "this device", IC.wifi)
+          + stat("Peers", peers, "others on your holospace, right now", IC.users)
+          + stat("How you connect", "peer-to-peer", "a shareable link — no server in the middle", IC.share)
+          + `<button class="cat-act" id="catConnect">${IC.share} Share a connection</button>`;
         $("catConnect").onclick = () => { try { parentWin()?.postMessage({ type: "holo-identity", action: "open-network" }, location.origin); } catch {} };
       }
       function selectCat(cat) {
