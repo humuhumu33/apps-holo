@@ -174,6 +174,16 @@
       .mmact:hover { border-color: var(--acc); background: var(--surface2); transform: none; }
       .mmact .ic { width: auto; height: auto; border-radius: 0; background: transparent; color: var(--acc); }
       .mmact:hover .ic { filter: none; transform: none; } .mmact .ic svg { width: var(--s-m); height: var(--s-m); }
+      /* Ecosystems strip — curated networks & protocols, each wired to a real Holo capability */
+      .eco-h { font: 600 .72rem ui-sans-serif; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .5rem; }
+      .eco-strip { display: flex; gap: var(--s-s); overflow-x: auto; padding-bottom: .5rem; margin-bottom: .9rem; scrollbar-width: none; }
+      .eco-strip::-webkit-scrollbar { display: none; }
+      .eco { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .38rem; width: 4rem; background: transparent; border: 0; cursor: pointer; color: var(--ink); }
+      .eco-ic { position: relative; width: var(--s-l); height: var(--s-l); border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+        background: var(--surface); border: 1px solid var(--line); font-weight: 800; color: var(--dim); transition: border-color .12s, transform .12s; }
+      .eco:hover .eco-ic { border-color: var(--acc); transform: translateY(-1px); }
+      .eco-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .eco-nm { font-size: .72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
       /* ── routed SHEETS (Receive/Send/Swap/Activity/Sites/Settings) ── */
       .scrim { position: fixed; inset: 0; background: #05070ccc; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
@@ -322,6 +332,8 @@
         </div>
 
         <div id="pane-tokens" class="mm-pane">
+          <div class="eco-h">Ecosystems</div>
+          <div class="eco-strip" id="ecoStrip"></div>
           <div class="card" id="chainList" style="padding:.2rem 1rem"></div>
           <p class="muted" style="margin-top:.5rem; font-size:.76rem">Live balances · addresses re-derived in this tab (Law L5).</p>
         </div>
@@ -568,9 +580,21 @@
       //    (Trust Wallet assets via jsDelivr) over a coloured letter fallback. We reference the asset by
       //    its slug; on a miss the <img> removes itself and the letter shows — recognisable, never faked.
       const TW_SLUG = { ethereum: "ethereum", base: "base", arbitrum: "arbitrum", optimism: "optimism", polygon: "polygon",
-        bsc: "smartchain", avalanche: "avalanchec", gnosis: "xdai", linea: "linea", scroll: "scroll", celo: "celo", blast: "blast", bitcoin: "bitcoin", solana: "solana" };
+        bsc: "smartchain", avalanche: "avalanchec", gnosis: "xdai", linea: "linea", scroll: "scroll", celo: "celo", blast: "blast", bitcoin: "bitcoin", solana: "solana", hyperliquid: "hyperliquid" };
+      const TW = (chain, asset) => `https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/${chain}/assets/${asset}/logo.png`;
       const chainLogo = (k) => `https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/${TW_SLUG[k] || k}/info/logo.png`;
       const logoInner = (k, c) => `<span class="ltr">${esc(c.symbol[0])}</span><img class="lg" src="${chainLogo(k)}" alt="" loading="lazy" onerror="this.remove()">`;
+      // ── Ecosystems — a curated home strip; each entry is wired to a REAL Holo capability (no dead chips).
+      //    Networks switch the wallet to that chain; Jupiter opens the live Solana swap; Ethena routes to
+      //    its host chain (its USD₮-class dollar USDe lives on Ethereum). Logos: official artwork by URL.
+      const ECOS = [
+        { id: "ethereum",    label: "Ethereum",    logo: chainLogo("ethereum") },
+        { id: "solana",      label: "Solana",      logo: chainLogo("solana") },
+        { id: "avalanche",   label: "Avalanche",   logo: chainLogo("avalanche") },
+        { id: "hyperliquid", label: "Hyperliquid", logo: chainLogo("hyperliquid") },
+        { id: "ethena",      label: "Ethena",      logo: TW("ethereum", "0x57e114B691Db790C35207b2e685D4A43181e6061") },   // ENA
+        { id: "jupiter",     label: "Jupiter",     logo: TW("solana", "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN") },     // JUP
+      ];
       // network selector — the MetaMask header pill reflects the active network; the sheet switches it.
       function updateNetPill() {
         const c = selectedChain === "all" ? null : CHAINS[selectedChain];
@@ -584,8 +608,18 @@
         const all = row("all", "All Networks", "var(--acc)", "◎");
         const each = Object.entries(CHAINS).map(([k, c]) => row(k, c.name, c.accent, c.symbol[0])).join("");
         $("netList").innerHTML = all + each;
-        for (const r of $("netList").querySelectorAll(".netrow")) r.onclick = () => {
-          selectedChain = r.dataset.c; updateNetPill(); refreshAssets(); renderActivity(); closeSheet();
+        for (const r of $("netList").querySelectorAll(".netrow")) r.onclick = () => pickNet(r.dataset.c);
+      }
+      // switch the active network (used by the selector AND the Ecosystems strip)
+      function pickNet(k) { selectedChain = k; updateNetPill(); refreshAssets(); renderActivity(); closeSheet(); }
+      // Ecosystems strip — render the curated chips; route each to its real capability.
+      function renderEcos() {
+        $("ecoStrip").innerHTML = ECOS.map((e) => `<button class="eco" data-id="${e.id}" title="${esc(e.label)}"><span class="eco-ic"><span>${esc(e.label[0])}</span><img src="${e.logo}" alt="" onerror="this.remove()"></span><span class="eco-nm">${esc(e.label)}</span></button>`).join("");
+        for (const el of $("ecoStrip").querySelectorAll(".eco")) el.onclick = () => {
+          const id = el.dataset.id;
+          if (id === "jupiter") return openSheet("swap");                                  // live Solana swap (Jupiter)
+          if (id === "ethena") { pickNet("ethereum"); return toast("Ethena — its USDe dollar settles on Ethereum"); }
+          pickNet(id);                                                                      // ethereum · solana · avalanche · hyperliquid
         };
       }
       // the scope's assets, Tether-first: USD₮ on each supported chain (Plasma's USD₮0 leads), then natives.
@@ -769,7 +803,7 @@
       $("agentsBtn").onclick = () => { closeSheet(); openSheet("agents"); };
 
       async function enterWallet() {
-        setIdentityBar(); fillChainSelects(); $("sendSym").textContent = CHAINS[$("sendChain").value].symbol; show("view-wallet");
+        setIdentityBar(); fillChainSelects(); renderEcos(); $("sendSym").textContent = CHAINS[$("sendChain").value].symbol; show("view-wallet");
         await renderChains();
         loadPrices().then(() => { renderTokens(); renderNet(); }).catch(() => {});
       }
