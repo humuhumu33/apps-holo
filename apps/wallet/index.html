@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Wallet — Hologram OS</title>
-    <meta name="description" content="Holo Wallet — Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it — agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
+    <title>Holo Wallet Hologram OS</title>
+    <meta name="description" content="Holo Wallet Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
     <script src="coi-serviceworker.min.js"></script>
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
     <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
@@ -251,9 +251,9 @@
   <body>
     <div id="bar">
       <span class="brand"><span class="mk">◈</span> Holo Wallet</span>
-      <span class="pill" id="verPill" title="Law L5: every address is re-derived from your seed in this tab (BIP-44 / SLIP-0010)">κ —</span>
+      <span class="pill" id="verPill" title="Law L5: every address is re-derived from your seed in this tab (BIP-44 / SLIP-0010)">κ </span>
       <span class="sp"></span>
-      <button class="iconbtn hidden" id="sitesBtn" title="Connected sites — who can ask your wallet to sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
+      <button class="iconbtn hidden" id="sitesBtn" title="Connected sites who can ask your wallet to sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
       <button class="iconbtn hidden" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="iconbtn" id="fsBtn" title="Fullscreen (f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
@@ -264,7 +264,7 @@
         <div class="ucol">
           <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="shg2" x1="0" y1="0" x2="1" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs><path fill="url(#shg2)" d="M12 2l8 3v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3z"/></svg>
           <h1 style="font-size:1.5rem">Sign in to <span class="grad">Hologram</span></h1>
-          <p class="lede" style="max-width:19rem">One tap creates your self-custodial wallet — every chain, no password, no server. Your identity is a content address only you can re-derive.</p>
+          <p class="lede" style="max-width:19rem">One tap creates your self-custodial wallet every chain, no password, no server. Your identity is a content address only you can re-derive.</p>
           <button class="btn bio" id="signInBio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3 0 5-1 7M7.5 8.5a5 5 0 0 1 9 2.5c0 3-.5 5-1.5 7M5 11a7 7 0 0 1 12-5M9.5 12c0 4 0 6-1.5 8M12 15v2"/></svg> Sign in with Biometrics</button>
           <p class="muted" id="welcomeErr"></p>
           <a href="#" id="importBtn" class="muted">I already have a recovery phrase</a>
@@ -277,7 +277,7 @@
 
       <section id="view-create" class="wrap hidden" style="max-width:32rem">
         <h2>Your Secret Recovery Phrase</h2>
-        <p class="muted">Write these 12 words down in order and keep them offline. Anyone with them controls the wallet. They are the <b>only</b> backup — there is no server and no reset.</p>
+        <p class="muted">Write these 12 words down in order and keep them offline. Anyone with them controls the wallet. They are the <b>only</b> backup there is no server and no reset.</p>
         <div class="seedgrid" id="seedgrid"></div>
         <p class="warn">⚠ Never share your Secret Recovery Phrase. Holo Wallet will never ask for it.</p>
         <label>Set a passphrase to encrypt the wallet on this device (min 12 chars)</label>
@@ -291,7 +291,7 @@
 
       <section id="view-import" class="wrap hidden" style="max-width:32rem">
         <h2>Import using Secret Recovery Phrase</h2>
-        <label>12 or 24 words, separated by spaces — or a <span class="mono">holo://</span> vault link</label>
+        <label>12 or 24 words, separated by spaces or a <span class="mono">holo://</span> vault link</label>
         <textarea id="importwords" placeholder="abandon abandon abandon … about"></textarea>
         <label>Passphrase to encrypt it on this device (min 12 chars)</label>
         <input id="importpass" type="password" placeholder="a long passphrase" autocomplete="new-password" />
@@ -322,11 +322,11 @@
       <section id="view-wallet" class="wrap hidden">
         <div class="mm-head">
           <button class="netpill" id="netPill" title="Switch network"><span class="ndot" id="netDot"></span><span id="netName">All Networks</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button class="acctpill" id="acctPill" title="Copy your address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key —</span></span></button>
+          <button class="acctpill" id="acctPill" title="Copy your address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key </span></span></button>
         </div>
 
         <div class="mm-bal">
-          <div class="bigrow"><div class="big">$<span id="totalNum">—</span></div><button class="iconbtn" id="refreshBtn" title="Refresh balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button></div>
+          <div class="bigrow"><div class="big">$<span id="totalNum"></span></div><button class="iconbtn" id="refreshBtn" title="Refresh balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button></div>
           <div class="chgline" id="netChg"></div>
         </div>
 
@@ -355,14 +355,14 @@
           <div class="empty-pane">
             <div class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></div>
             <b>No NFTs yet</b>
-            <p class="muted">NFT discovery isn’t wired to the Holo engine yet. When it is, your collectibles appear here — content-addressed and verifiable.</p>
+            <p class="muted">NFT discovery isn’t wired to the Holo engine yet. When it is, your collectibles appear here content-addressed and verifiable.</p>
           </div>
         </div>
 
         <div id="pane-activity" class="mm-pane hidden">
           <div class="row spread" style="margin-bottom:.5rem"><h3 style="margin:0">Activity</h3><select id="actChain" style="width:auto; padding:.3rem .6rem; font-size:.82rem"></select></div>
           <div id="activityList"><p class="muted">Loading recent transactions…</p></div>
-          <p class="muted" style="margin-top:.5rem; font-size:.76rem">Each tx is content-addressed — its hash <span class="kbadge">κ</span> re-derives from the signed bytes (Law L5).</p>
+          <p class="muted" style="margin-top:.5rem; font-size:.76rem">Each tx is content-addressed its hash <span class="kbadge">κ</span> re-derives from the signed bytes (Law L5).</p>
         </div>
       </section>
     </main>
@@ -374,7 +374,7 @@
       <div class="head"><h2>Receive</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <label>Asset</label><select id="recvChain"></select>
       <div class="qrbox" id="recvQr"></div>
-      <div class="card mono" id="recvAddr" style="text-align:center; cursor:pointer; word-break:break-all" title="click to copy">—</div>
+      <div class="card mono" id="recvAddr" style="text-align:center; cursor:pointer; word-break:break-all" title="click to copy"></div>
       <p class="muted">Only send the matching asset to this address.</p>
     </div>
 
@@ -382,14 +382,14 @@
       <div class="head"><h2>Send</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <label>Asset</label><select id="sendChain"></select>
       <label>Recipient address</label><input id="sendTo" class="mono" placeholder="0x… / bc1… / Solana address" />
-      <label>Amount (<span id="sendSym">—</span>)</label><input id="sendAmt" inputmode="decimal" placeholder="0.0" />
+      <label>Amount (<span id="sendSym"></span>)</label><input id="sendAmt" inputmode="decimal" placeholder="0.0" />
       <div class="row" style="margin-top:1.1rem"><button class="btn wide" id="reviewSend">Review &amp; send</button></div>
-      <p class="muted">Review opens the consent gate — your wallet signs <b>only</b> after you approve. The same gate protects spends requested by AI agents and other holospaces.</p>
+      <p class="muted">Review opens the consent gate your wallet signs <b>only</b> after you approve. The same gate protects spends requested by AI agents and other holospaces.</p>
     </div>
 
     <div class="sheet" id="sheet-swap"><div class="grab"></div>
       <div class="head"><h2>Swap</h2><span class="pill">Solana spot · Jupiter</span><button class="iconbtn sheet-x" title="Close" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <p class="muted">The route is computed off-chain and <b>never trusted</b>: your wallet re-derives a min-received floor, requires the sealed Jupiter program, and simulates the swap — then the gate shows you those verified numbers before it signs.</p>
+      <p class="muted">The route is computed off-chain and <b>never trusted</b>: your wallet re-derives a min-received floor, requires the sealed Jupiter program, and simulates the swap then the gate shows you those verified numbers before it signs.</p>
       <label>From</label><select id="swapFrom"></select>
       <label>To</label><select id="swapTo"></select>
       <label>Amount</label><input id="swapAmt" inputmode="decimal" placeholder="0.0" />
@@ -400,26 +400,26 @@
     <div class="sheet" id="sheet-network"><div class="grab"></div>
       <div class="head"><h2>Select a network</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div id="netList"></div>
-      <p class="muted" style="margin-top:.6rem">One seed, every chain (BIP-44 / SLIP-0010). Switching filters your tokens and activity to that network — your keys never move.</p>
+      <p class="muted" style="margin-top:.6rem">One seed, every chain (BIP-44 / SLIP-0010). Switching filters your tokens and activity to that network your keys never move.</p>
     </div>
 
     <div class="sheet" id="sheet-sites"><div class="grab"></div>
       <div class="head"><h2>Connected sites</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <p class="muted">Holospaces, dapps and agents that have asked your wallet to sign. Block any of them — a blocked requester is denied before the gate ever opens. This is the one signing seam for the whole OS.</p>
+      <p class="muted">Holospaces, dapps and agents that have asked your wallet to sign. Block any of them a blocked requester is denied before the gate ever opens. This is the one signing seam for the whole OS.</p>
       <div id="siteList" style="margin-top:.6rem"></div>
     </div>
 
     <div class="sheet" id="sheet-settings"><div class="grab"></div>
       <div class="head"><h2>Settings</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <button class="btn ghost wide" id="backupBtn" style="justify-content:flex-start; text-align:left; margin-bottom:.6rem">⧉ Copy backup link <span class="muted" style="margin-left:auto">one content-addressed κ — restore anywhere</span></button>
+      <button class="btn ghost wide" id="backupBtn" style="justify-content:flex-start; text-align:left; margin-bottom:.6rem">⧉ Copy backup link <span class="muted" style="margin-left:auto">one content-addressed κ restore anywhere</span></button>
       <button class="btn ghost wide" id="agentsBtn" style="justify-content:flex-start; text-align:left; margin-bottom:.6rem">🤖 AI agents <span class="muted" style="margin-left:auto">read open, every spend gated</span></button>
       <button class="btn danger wide" id="lockBtn">Lock wallet</button>
-      <p class="muted" style="margin-top:.8rem">Identity <span class="mono" id="setDid">—</span></p>
+      <p class="muted" style="margin-top:.8rem">Identity <span class="mono" id="setDid"></span></p>
     </div>
 
     <div class="sheet" id="sheet-agents"><div class="grab"></div>
       <div class="head"><h2>AI agents</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <p class="muted">Holo Wallet is reachable over MCP, so an AI agent can use it — but it can never spend without you. Reads are open; every write routes through the same consent gate a human sees.</p>
+      <p class="muted">Holo Wallet is reachable over MCP, so an AI agent can use it but it can never spend without you. Reads are open; every write routes through the same consent gate a human sees.</p>
       <div class="card agentlane" id="toolList" style="margin-top:.6rem"></div>
       <p class="muted" style="margin-top:.6rem">Exposed by <span class="mono">mcp/holo-wallet-mcp.mjs</span>, declared in the app manifest's <span class="mono">tools</span>.</p>
     </div>
@@ -428,12 +428,12 @@
     <section id="view-approve">
       <div class="ahead"><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h2 id="appTitle">Transaction request</h2></div>
       <div class="abody">
-        <div class="appmeta"><span class="m1"><span class="adot"></span><span id="appAccount">Account 0</span></span><span class="pill" id="appNetwork">—</span></div>
-        <div class="explain"><div class="who" id="appWho">A request to sign with your wallet.</div><div id="appPlain">—</div></div>
-        <div class="risk ok" id="appRisk"><span>✓</span><span id="appRiskMsg">Default-deny — nothing signs unless you confirm.</span></div>
+        <div class="appmeta"><span class="m1"><span class="adot"></span><span id="appAccount">Account 0</span></span><span class="pill" id="appNetwork"></span></div>
+        <div class="explain"><div class="who" id="appWho">A request to sign with your wallet.</div><div id="appPlain"></div></div>
+        <div class="risk ok" id="appRisk"><span>✓</span><span id="appRiskMsg">Default-deny nothing signs unless you confirm.</span></div>
         <h3 style="margin:.4rem 0 .2rem">Estimated changes</h3>
         <div id="appRows"></div>
-        <div class="kstamp"><div class="lbl">◈ Re-derived in this tab — verify, don't trust</div><div class="val" id="appKappa">holo://—</div></div>
+        <div class="kstamp"><div class="lbl">◈ Re-derived in this tab verify, don't trust</div><div class="val" id="appKappa">holo://</div></div>
       </div>
       <div class="afoot"><button class="btn ghost" id="appDeny">Reject</button><button class="btn" id="appApprove">Confirm</button></div>
     </section>
@@ -493,22 +493,22 @@
           const plain = req.type === "swap"
             ? `Swap ${req.amount ? req.amount + " " + (tokByMint(req.inputMint)?.symbol || "") : fmtTok(req.inputMint, req.inAmount)} → about ${fmtTok(req.outputMint, req.outAmount)} on ${req.venue || "Jupiter"}. Funds leave only if the swap succeeds.`
             : req.type === "sign" ? `Sign a message with your ${CHAINS[req.chain]?.name || req.chain} key. No funds move.`
-            : req.type === "signTypedData" ? `Sign typed data (EIP-712) — e.g. a dapp login or order. No funds move from this signature itself.`
+            : req.type === "signTypedData" ? `Sign typed data (EIP-712) e.g. a dapp login or order. No funds move from this signature itself.`
             : `Send ${req.amount} ${sym} to ${short(req.to, 8)} on ${CHAINS[req.chain]?.name || req.chain}.`;
           $("appPlain").textContent = plain;
           const isSig = req.type === "sign" || req.type === "signTypedData";
           $("appTitle").textContent = isSig ? "Signature request" : "Transaction request";
           $("appAccount").textContent = agentCtx ? ("🤖 " + (agentCtx.label || "Agent") + " · acting for you") : "Account 0";
-          $("appNetwork").textContent = CHAINS[req.chain]?.name || (req.type === "swap" ? "Solana" : req.chain || "—");
+          $("appNetwork").textContent = CHAINS[req.chain]?.name || (req.type === "swap" ? "Solana" : req.chain || "");
           const moves = req.type === "send" || req.type === "swap";
           $("appRisk").className = "risk " + (moves ? "warn" : "ok");
           $("appRisk").querySelector("span:first-child").textContent = moves ? "⚠" : "✓";
-          $("appRiskMsg").textContent = moves ? "This moves value. It is irreversible once signed." : "Read-level intent — no funds move from this signature.";
+          $("appRiskMsg").textContent = moves ? "This moves value. It is irreversible once signed." : "Read-level intent no funds move from this signature.";
           const rows = req.type === "swap" ? {
             From: req.inAmount ? fmtTok(req.inputMint, req.inAmount) : (req.amount + " " + (tokByMint(req.inputMint)?.symbol || "")),
             "To (≈)": fmtTok(req.outputMint, req.outAmount),
             "Min received": fmtTok(req.outputMint, req.minOut),
-            "Price impact": req.priceImpactPct != null ? (Number(req.priceImpactPct) * 100).toFixed(2) + "%" : "—",
+            "Price impact": req.priceImpactPct != null ? (Number(req.priceImpactPct) * 100).toFixed(2) + "%" : "",
             Route: (req.route || []).join(" → ") || "direct", Wallet: short(req.address, 8),
           } : {
             Action: req.type, Asset: (CHAINS[req.chain]?.name || req.chain),
@@ -565,10 +565,10 @@
         $("verPill").textContent = pq ? "κ ✓ · 🛡pq" : "κ ✓";
         $("verPill").style.color = "var(--good)"; $("verPill").style.borderColor = "color-mix(in srgb, var(--good) 40%, transparent)";
         $("verPill").title = pq
-          ? "One sovereign identity. This wallet is a subset of your Holo Identity — post-quantum verified (Ed25519 ‖ ML-DSA, Law L5). Every address re-derives from your seed."
+          ? "One sovereign identity. This wallet is a subset of your Holo Identity post-quantum verified (Ed25519 ‖ ML-DSA, Law L5). Every address re-derives from your seed."
           : "Law L5: every address re-derives from your seed in this tab (BIP-44 / SLIP-0010).";
-        $("walletDid").textContent = did || "did:key —"; $("walletDid").onclick = () => copy(did);
-        $("setDid").textContent = did ? short(did, 12) : "—";
+        $("walletDid").textContent = did || "did:key "; $("walletDid").onclick = () => copy(did);
+        $("setDid").textContent = did ? short(did, 12) : "";
         $("acctAv").textContent = (did || "◈").replace("did:key:z", "").slice(0, 1).toUpperCase() || "◈";
         // anchor the account name in the one identity (its label · pc/npc) rather than a generic "Account 0"
         if (hi && hi.label) $("acctName").textContent = hi.label + (hi.subjectType === "npc" ? " · agent" : "");
@@ -643,7 +643,7 @@
       const ecoOf = (id) => ECOS.find((e) => e.id === id) || ECOS[1];
       let activeEco = "tether";
       const usdValue = (a, bal) => bal == null ? null : (a.tether ? Number(bal) / 10 ** a.decimals : usdOf(a.chain, bal));
-      const fmtUsd = (n) => n == null ? "—" : (n >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : Number(n).toPrecision(3));
+      const fmtUsd = (n) => n == null ? "" : (n >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : Number(n).toPrecision(3));
 
       // retint the whole wallet to the ecosystem's identity (--acc cascades to --acc2 + the backdrop glow)
       function applyEcoTheme(e) { document.documentElement.style.setProperty("--acc", ecoAccent(e)); }
@@ -687,7 +687,7 @@
       function renderEcoTokens(list, e) {
         const el = $("chainList");
         if (!list) { el.innerHTML = `<div class="tok-empty muted">Streaming ${esc(e.label)} top tokens…</div>`; return; }
-        if (!list.length) { el.innerHTML = `<div class="tok-empty muted">No live ${esc(e.label)} market data right now — try again shortly.</div>`; return; }
+        if (!list.length) { el.innerHTML = `<div class="tok-empty muted">No live ${esc(e.label)} market data right now try again shortly.</div>`; return; }
         el.innerHTML = list.map((t, i) => {
           const chg = (typeof t.price_change_percentage_24h_in_currency === "number") ? t.price_change_percentage_24h_in_currency : t.price_change_percentage_24h;
           return `<div class="tok"><div class="dot" style="background:var(--surface2)"><span class="ltr">${esc((t.symbol || "?")[0].toUpperCase())}</span><img class="lg" src="${esc(t.image || "")}" alt="" onerror="this.remove()"></div>
@@ -727,14 +727,14 @@
       function kStamp(e, list) {
         const k = $("ecoK"); if (!k) return;
         kappaOf({ "@type": "holo:EcosystemView", eco: e.id, accent: ecoAccent(e), tokens: (list || []).map((t) => t.id) })
-          .then((kappa) => { const hex = String(kappa).split("/").pop().split(":").pop(); k.textContent = "holo://" + hex.slice(0, 10) + "…"; k.title = "this ecosystem view, content-addressed (Law L5) — click to copy\n" + kappa; k.onclick = () => copy(kappa); })
+          .then((kappa) => { const hex = String(kappa).split("/").pop().split(":").pop(); k.textContent = "holo://" + hex.slice(0, 10) + "…"; k.title = "this ecosystem view, content-addressed (Law L5) click to copy\n" + kappa; k.onclick = () => copy(kappa); })
           .catch(() => {});
       }
 
       // ── receive ──
       function renderReceive() {
         const k = $("recvChain").value, addr = addresses[k] || "";
-        $("recvAddr").textContent = addr || "—"; $("recvAddr").onclick = () => copy(addr);
+        $("recvAddr").textContent = addr || ""; $("recvAddr").onclick = () => copy(addr);
         try { $("recvQr").innerHTML = qrSvg(addr); } catch { $("recvQr").textContent = ""; }
       }
       $("recvChain").onchange = renderReceive;
@@ -763,9 +763,9 @@
           const q = await jupQuote({ inputMint: from.mint, outputMint: to.mint, amount: base, slippageBps: 50 });
           lastQuote = { from, to, amt };
           const out = fmtTok(to.mint, q.outAmount), min = fmtTok(to.mint, q.otherAmountThreshold);
-          const impact = q.priceImpactPct != null ? (Number(q.priceImpactPct) * 100).toFixed(2) + "%" : "—";
+          const impact = q.priceImpactPct != null ? (Number(q.priceImpactPct) * 100).toFixed(2) + "%" : "";
           const route = (q.routePlan || []).map((p) => p.swapInfo?.label).filter(Boolean).join(" → ") || "direct";
-          $("swapOut").innerHTML = `≈ <b>${esc(out)}</b> · min received <b>${esc(min)}</b> · impact ${esc(impact)}<br><span class="muted">route: ${esc(route)} — approve in the gate to sign</span>`;
+          $("swapOut").innerHTML = `≈ <b>${esc(out)}</b> · min received <b>${esc(min)}</b> · impact ${esc(impact)}<br><span class="muted">route: ${esc(route)} approve in the gate to sign</span>`;
           $("swapGo").disabled = false;
         } catch (e) { $("swapOut").textContent = "Quote failed: " + (e.message || e); }
       };
@@ -773,7 +773,7 @@
         if (!lastQuote) return; const { from, to, amt } = lastQuote; $("swapGo").disabled = true;
         try {
           const r = await wallet.swap({ inputMint: from.mint, outputMint: to.mint, amount: amt, slippageBps: 50, inputDecimals: from.decimals });
-          $("swapOut").innerHTML = `swapped — <a href="https://solscan.io/tx/${esc(r.txid)}" target="_blank" rel="noopener" class="mono">${esc(short(r.txid, 8))}</a>`;
+          $("swapOut").innerHTML = `swapped <a href="https://solscan.io/tx/${esc(r.txid)}" target="_blank" rel="noopener" class="mono">${esc(short(r.txid, 8))}</a>`;
           toast("swap submitted"); lastQuote = null;
         } catch (e) { $("swapOut").textContent = e.message || String(e); $("swapGo").disabled = false; }
       };
@@ -791,7 +791,7 @@
             const ic = dir === "out" ? "↑" : dir === "in" ? "↓" : "◆";
             const val = t.value != null ? fmt(t.value, c.decimals) + " " + c.symbol : "";
             const when = t.time ? new Date(t.time * 1000).toLocaleDateString() : "";
-            return `<div class="actitem"><div class="ai ${dir}">${ic}</div><div class="m"><b>${dir === "out" ? "Sent" : dir === "in" ? "Received" : "Transaction"} ${esc(val)}</b><div class="sub mono">${esc(short(t.hash, 8))} · ${esc(when)}</div></div><a class="kbadge" href="${esc(t.explorer)}" target="_blank" rel="noopener" title="content address — re-derivable from the signed bytes">κ ↗</a></div>`;
+            return `<div class="actitem"><div class="ai ${dir}">${ic}</div><div class="m"><b>${dir === "out" ? "Sent" : dir === "in" ? "Received" : "Transaction"} ${esc(val)}</b><div class="sub mono">${esc(short(t.hash, 8))} · ${esc(when)}</div></div><a class="kbadge" href="${esc(t.explorer)}" target="_blank" rel="noopener" title="content address re-derivable from the signed bytes">κ ↗</a></div>`;
           }).join("");
         } catch (e) { el.innerHTML = `<p class="muted">Could not load activity: ${esc(e.message || e)}</p>`; }
       }
@@ -804,7 +804,7 @@
         if (!keys.length) { el.innerHTML = `<p class="muted">No requests yet. When a holospace, dapp or agent asks your wallet to sign, it appears here.</p>`; return; }
         el.innerHTML = keys.map((k) => {
           const e = m[k], kinds = Object.entries(e.kinds || {}).map(([x, n]) => `${x}×${n}`).join(" · ");
-          return `<div class="site"><div class="m"><b>${esc(k)}</b><div class="muted">${e.count} request${e.count === 1 ? "" : "s"} · ${esc(kinds)} · last ${esc(e.last ? new Date(e.last).toLocaleString() : "—")}</div></div><div class="switch ${e.blocked ? "on" : ""}" data-site="${esc(k)}" title="${e.blocked ? "blocked — tap to allow" : "tap to block"}"></div></div>`;
+          return `<div class="site"><div class="m"><b>${esc(k)}</b><div class="muted">${e.count} request${e.count === 1 ? "" : "s"} · ${esc(kinds)} · last ${esc(e.last ? new Date(e.last).toLocaleString() : "")}</div></div><div class="switch ${e.blocked ? "on" : ""}" data-site="${esc(k)}" title="${e.blocked ? "blocked tap to allow" : "tap to block"}"></div></div>`;
         }).join("");
         for (const sw of el.querySelectorAll(".switch")) sw.onclick = () => { const k = sw.dataset.site; sites.setBlocked(k, !sites.all()[k]?.blocked); renderSites(); };
       }
@@ -816,8 +816,8 @@
         ["wallet_get_balance", "native + token balances", false],
         ["wallet_get_portfolio", "balances across every chain", false],
         ["wallet_quote", "quote a send / swap (no signing)", false],
-        ["wallet_sign_message", "sign a message — gated by your tap", true],
-        ["wallet_send", "send / transfer value — gated by your tap", true],
+        ["wallet_sign_message", "sign a message gated by your tap", true],
+        ["wallet_send", "send / transfer value gated by your tap", true],
       ];
       $("toolList").innerHTML = TOOLS.map(([n, d, g]) => `<div class="tool ${g ? "gated" : ""}"><code>${n}</code><span class="muted">${d}</span><span class="sp" style="margin-left:auto"></span><span class="pill">${g ? "needs approval" : "read"}</span></div>`).join("");
 
@@ -837,8 +837,8 @@
       // round action buttons: Receive/Send/Swap open sheets; Bridge/Buy are declared but not yet engine-backed.
       for (const a of document.querySelectorAll(".mmact")) a.onclick = () => {
         if (a.dataset.sheet) return openSheet(a.dataset.sheet);
-        if (a.dataset.act === "bridge") return toast("Bridge — cross-chain routing isn’t engine-backed yet (Swap covers Solana spot)");
-        if (a.dataset.act === "buy") return toast("Buy — an on-ramp isn’t connected yet");
+        if (a.dataset.act === "bridge") return toast("Bridge cross-chain routing isn’t engine-backed yet (Swap covers Solana spot)");
+        if (a.dataset.act === "buy") return toast("Buy an on-ramp isn’t connected yet");
       };
       // Tokens · NFTs · Activity tabs
       for (const t of document.querySelectorAll("#view-wallet .mm-tab")) t.onclick = () => {
@@ -880,8 +880,8 @@
           await enterWallet();
         } catch (e) {
           const m = String(e.message || e);
-          if (/no-bio|unavailable|WebAuthn|not.*support/i.test(m)) { $("welcomeErr").textContent = ""; $("createBtn").classList.remove("hidden"); toast("Biometrics unavailable here — create with a passphrase"); }
-          else $("welcomeErr").textContent = /cancel|abort|denied/i.test(m) ? "Sign-in cancelled — tap to try again" : ("Couldn't set up: " + m);
+          if (/no-bio|unavailable|WebAuthn|not.*support/i.test(m)) { $("welcomeErr").textContent = ""; $("createBtn").classList.remove("hidden"); toast("Biometrics unavailable here create with a passphrase"); }
+          else $("welcomeErr").textContent = /cancel|abort|denied/i.test(m) ? "Sign-in cancelled tap to try again" : ("Couldn't set up: " + m);
         } finally { btn.disabled = false; }
       };
       $("createBtn").onclick = () => {
@@ -906,21 +906,36 @@
       // ── unlock / lock / backup ──
       // Biometric is the primary door: the OS prompt (Touch ID / Windows Hello) fires on tap; the secret
       // it releases unlocks the same content-addressed vault. Required on every open of the docked wallet.
+      // ── THE single canonical authentication gateway ── unlocking the wallet IS signing in to Hologram:
+      // the SAME κ + secret opens the one content-addressed vault, gives the wallet its seed AND establishes
+      // the OS session, signed by the same seed-derived principal (hybrid Ed25519 ‖ ML-DSA). κ-identity and
+      // wallet auth are one self-sealed, self-verified thing. Best-effort — never blocks the wallet.
+      async function signInOS(kappa, secret) {
+        try {
+          const principal = await login.unlock(kappa, secret);
+          const { openSession } = await import("../../_shared/holo-identity.mjs");
+          sessionStorage.setItem("holo.session", JSON.stringify(await openSession(principal, { session: "primeos" })));
+          try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "holo-identity", action: "session-refreshed" }, location.origin); } catch {}
+        } catch {}
+      }
       $("doUnlock").onclick = async () => {
         if (!currentOp || !currentOp.cred) return revealPass();
         $("unlockErr").textContent = "Authenticating…";
         try {
-          await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret));
+          const secret = (await teeAssert({ credentialId: currentOp.cred })).secret;
+          await wallet.openSeed(await login.unlockSeed(currentOp.kappa, secret));
+          await signInOS(currentOp.kappa, secret);   // wallet unlock ≡ OS sign-in (one κ, one ceremony)
           await enterWallet();
-        } catch (e) { $("unlockErr").textContent = "Biometric cancelled — try again, or use your passphrase"; revealPass(); }
+        } catch (e) { $("unlockErr").textContent = "Biometric cancelled try again, or use your passphrase"; revealPass(); }
       };
       const revealPass = () => { $("passFallback").classList.remove("hidden"); $("unlockpass").focus(); };
       $("bioTrouble").onclick = (e) => { e.preventDefault(); revealPass(); };
       $("doUnlockPass").onclick = async () => {
         $("unlockErr").textContent = "";
         try {
-          if (currentOp) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, $("unlockpass").value));
-          else await wallet.unlock($("unlockpass").value);
+          const secret = $("unlockpass").value;
+          if (currentOp) { await wallet.openSeed(await login.unlockSeed(currentOp.kappa, secret)); await signInOS(currentOp.kappa, secret); }
+          else await wallet.unlock(secret);
           await enterWallet();
         } catch (e) { $("unlockErr").textContent = "wrong passphrase"; }
       };
@@ -932,13 +947,13 @@
         try { for (const k of Object.keys(localStorage)) if (k.startsWith("hw:")) localStorage.removeItem(k); } catch {}
         location.reload();
       };
-      $("lockBtn").onclick = () => { wallet.lock(); closeSheet(); $("sitesBtn").classList.add("hidden"); $("settingsBtn").classList.add("hidden"); $("verPill").textContent = "κ —"; $("verPill").style.color = ""; boot(); };
-      $("backupBtn").onclick = () => { const l = wallet.vaultLinkValue; if (l) copy(l); toast("backup link copied — restore it anywhere"); };
+      $("lockBtn").onclick = () => { wallet.lock(); closeSheet(); $("sitesBtn").classList.add("hidden"); $("settingsBtn").classList.add("hidden"); $("verPill").textContent = "κ "; $("verPill").style.color = ""; boot(); };
+      $("backupBtn").onclick = () => { const l = wallet.vaultLinkValue; if (l) copy(l); toast("backup link copied restore it anywhere"); };
 
       // ── OS-wide signing seam: gate + reply; record + honor the connected-sites block list ──
       async function handleSignRequest(d, reply, origin) {
         if (!d || d.type !== "holo-wallet:sign-request") return;
-        if (!wallet.unlocked) return reply({ error: "wallet locked — open Holo Wallet and unlock" });
+        if (!wallet.unlocked) return reply({ error: "wallet locked open Holo Wallet and unlock" });
         const req = d.request || {};
         // ── AGENT (NPC) DELEGATION: if a grant is attached, the agent must be authorised to even ASK —
         //    verify it (hybrid Ed25519 ‖ ML-DSA, re-derived κ, unexpired — Law L5), check it isn't revoked,
