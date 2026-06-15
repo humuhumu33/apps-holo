@@ -20,7 +20,7 @@
         --good: var(--holo-ok); --bad: var(--holo-danger); --warn: var(--holo-warn);
         --surface: color-mix(in srgb, var(--holo-ink) 5%, transparent);
         --surface2: color-mix(in srgb, var(--holo-ink) 8%, transparent);
-        --r: var(--holo-radius, 14px); --r-sm: var(--holo-radius-sm, 10px); --r-lg: var(--holo-radius-lg, 18px); }
+        --r: var(--holo-radius, 14px); --r-sm: var(--holo-radius-sm, 10px); --r-lg: var(--holo-radius-lg, 18px); --pill: 999px; }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
       body { background: radial-gradient(130% 90% at 50% -12%, #141c33 0%, #0a0d16 46%, var(--bg) 100%);
@@ -103,6 +103,47 @@
       .tok .meta .addr:hover { color: var(--acc); }
       .tok .bal { text-align: right; white-space: nowrap; } .tok .bal .usd { color: var(--dim); font-size: .8rem; }
 
+      /* ── MetaMask-form dashboard (Holo-tokened): network·account header, balance, round actions, tabs ── */
+      .mm-head { display: flex; align-items: center; gap: .5rem; padding: .2rem 0 .9rem; }
+      .netpill { display: inline-flex; align-items: center; gap: .4rem; font: 600 .82rem ui-sans-serif; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: var(--pill); padding: .35rem .7rem; cursor: pointer; transition: .12s; }
+      .netpill:hover { border-color: var(--acc); } .netpill .chev { width: 14px; height: 14px; color: var(--dim); }
+      .netpill .ndot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; background: var(--acc); }
+      .acctpill { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; background: transparent; border: 0; cursor: pointer; color: var(--ink); max-width: 56%; }
+      .acctpill .av { width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; color: var(--acc-ink);
+        background: linear-gradient(135deg, var(--acc), var(--acc2)); }
+      .acctpill .anm { min-width: 0; text-align: left; } .acctpill .anm b { display: block; line-height: 1.15; font-size: .9rem; }
+      .acctpill .did { color: var(--dim); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+      .acctpill:hover .did { color: var(--acc); }
+
+      .mm-bal { display: flex; flex-direction: column; align-items: center; gap: .2rem; margin: .6rem 0 1.1rem; }
+      .mm-bal .big { font-size: 2.5rem; font-weight: 800; letter-spacing: -.025em; line-height: 1; }
+      .mm-bal .iconbtn { width: 26px; height: 26px; } .mm-bal .iconbtn svg { width: 14px; height: 14px; }
+
+      .mm-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; margin-bottom: 1.1rem; }
+      .mmact { display: flex; flex-direction: column; align-items: center; gap: .4rem; background: transparent; border: 0; cursor: pointer;
+        color: var(--ink); font: 600 .72rem ui-sans-serif; padding: 0; }
+      .mmact .ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); transition: filter .12s, transform .12s; }
+      .mmact:hover .ic { filter: brightness(1.08); transform: translateY(-1px); } .mmact .ic svg { width: 20px; height: 20px; }
+      .mmact[disabled], .mmact.soft { cursor: default; } .mmact.soft .ic { background: var(--surface2); color: var(--dim); }
+
+      .mm-tabs { display: flex; gap: .2rem; border-bottom: 1px solid var(--line); margin-bottom: .7rem; }
+      .mm-tab { flex: 1 1 auto; font: 600 .9rem ui-sans-serif; color: var(--dim); background: transparent; border: 0; border-bottom: 2px solid transparent;
+        padding: .6rem .4rem; cursor: pointer; transition: color .12s, border-color .12s; margin-bottom: -1px; }
+      .mm-tab:hover { color: var(--ink); } .mm-tab.on { color: var(--ink); border-bottom-color: var(--acc); }
+
+      .empty-pane { text-align: center; padding: 2.4rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+      .empty-pane .ei { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); background: var(--surface); }
+      .empty-pane .ei svg { width: 28px; height: 28px; } .empty-pane b { font-size: 1rem; } .empty-pane p { max-width: 18rem; }
+
+      .netrow { display: flex; align-items: center; gap: .7rem; padding: .7rem .3rem; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: var(--r-sm); }
+      .netrow:last-child { border-bottom: 0; } .netrow:hover { background: var(--surface); }
+      .netrow .nd { width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; color: var(--acc-ink); font-size: .76rem; }
+      .netrow .nm { flex: 1 1 auto; font-weight: 600; } .netrow .ck { color: var(--acc); opacity: 0; } .netrow.on .ck { opacity: 1; }
+      .appmeta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }
+      .appmeta .m1 { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .9rem; }
+      .appmeta .adot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; background: linear-gradient(135deg, var(--acc), var(--acc2)); }
+
       /* ── routed SHEETS (Receive/Send/Swap/Activity/Sites/Settings) ── */
       .scrim { position: fixed; inset: 0; background: #05070ccc; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
       .scrim.on { opacity: 1; pointer-events: auto; }
@@ -181,10 +222,10 @@
       </section>
 
       <section id="view-create" class="wrap hidden" style="max-width:32rem">
-        <h2>Your recovery phrase</h2>
+        <h2>Your Secret Recovery Phrase</h2>
         <p class="muted">Write these 12 words down in order and keep them offline. Anyone with them controls the wallet. They are the <b>only</b> backup — there is no server and no reset.</p>
         <div class="seedgrid" id="seedgrid"></div>
-        <p class="warn">⚠ Never share these. Holo Wallet will never ask for them.</p>
+        <p class="warn">⚠ Never share your Secret Recovery Phrase. Holo Wallet will never ask for it.</p>
         <label>Set a passphrase to encrypt the wallet on this device (min 12 chars)</label>
         <input id="newpass" type="password" placeholder="a long passphrase you'll remember" autocomplete="new-password" />
         <div class="row" style="margin-top:1rem">
@@ -195,7 +236,7 @@
       </section>
 
       <section id="view-import" class="wrap hidden" style="max-width:32rem">
-        <h2>Restore from a recovery phrase</h2>
+        <h2>Import using Secret Recovery Phrase</h2>
         <label>12 or 24 words, separated by spaces — or a <span class="mono">holo://</span> vault link</label>
         <textarea id="importwords" placeholder="abandon abandon abandon … about"></textarea>
         <label>Passphrase to encrypt it on this device (min 12 chars)</label>
@@ -223,33 +264,50 @@
         </div>
       </section>
 
-      <!-- ── DASHBOARD ── -->
+      <!-- ── DASHBOARD (MetaMask IA: network · account → balance → actions → Tokens/NFTs/Activity) ── -->
       <section id="view-wallet" class="wrap hidden">
-        <div class="acct">
-          <span class="av" id="acctAv">◈</span>
-          <div class="who">
-            <b>Account 0</b>
-            <div class="did mono" id="walletDid" title="your Hologram identity — one did:key from the seed (click to copy)">did:key —</div>
+        <div class="mm-head">
+          <button class="netpill" id="netPill" title="Switch network"><span class="ndot" id="netDot"></span><span id="netName">All Networks</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="acctpill" id="acctPill" title="Copy your address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key —</span></span></button>
+        </div>
+
+        <div class="mm-bal">
+          <div class="big">$<span id="totalNum">—</span></div>
+          <button class="iconbtn" id="refreshBtn" title="Refresh balances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+        </div>
+
+        <div class="mm-actions">
+          <button class="mmact" data-sheet="receive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>Receive</button>
+          <button class="mmact" data-sheet="send"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>Send</button>
+          <button class="mmact" data-sheet="swap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>Swap</button>
+          <button class="mmact" data-act="bridge"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11a4 4 0 0 1 0 8H9M8 4 4 7l4 3M16 20l4-3-4-3"/></svg></span>Bridge</button>
+          <button class="mmact" data-act="buy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>Buy</button>
+        </div>
+
+        <div class="mm-tabs">
+          <button class="mm-tab on" data-tab="tokens">Tokens</button>
+          <button class="mm-tab" data-tab="nfts">NFTs</button>
+          <button class="mm-tab" data-tab="activity">Activity</button>
+        </div>
+
+        <div id="pane-tokens" class="mm-pane">
+          <div class="card" id="chainList" style="padding:.2rem 1rem"></div>
+          <p class="muted" style="margin-top:.7rem">Balances read live from public RPC/Esplora. Every address is re-derived from your seed in this tab (Law L5) — trust nothing, verify locally.</p>
+        </div>
+
+        <div id="pane-nfts" class="mm-pane hidden">
+          <div class="empty-pane">
+            <div class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <b>No NFTs yet</b>
+            <p class="muted">NFT discovery isn’t wired to the Holo engine yet. When it is, your collectibles appear here — content-addressed and verifiable.</p>
           </div>
         </div>
 
-        <div class="net">
-          <div class="lbl">Total balance <button class="iconbtn" id="refreshBtn" title="Refresh balances" style="width:24px;height:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button></div>
-          <div class="big" id="totalUsd">$<span id="totalNum">—</span></div>
+        <div id="pane-activity" class="mm-pane hidden">
+          <div class="row spread" style="margin-bottom:.5rem"><h3 style="margin:0">Activity</h3><select id="actChain" style="width:auto; padding:.3rem .6rem; font-size:.82rem"></select></div>
+          <div id="activityList"><p class="muted">Loading recent transactions…</p></div>
+          <p class="muted" style="margin-top:.7rem">Each transaction is content-addressed: its hash <span class="kbadge">κ</span> re-derives from the signed bytes (Law L5). Balances are live mutable state — not a κ object — so they read fresh, honestly.</p>
         </div>
-
-        <div class="chips" id="chainChips"></div>
-
-        <div class="actions">
-          <div class="act" data-sheet="receive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>Receive</div>
-          <div class="act" data-sheet="send"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>Send</div>
-          <div class="act" data-sheet="swap"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>Swap</div>
-          <div class="act" data-sheet="activity"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Activity</div>
-        </div>
-
-        <h3>Assets</h3>
-        <div class="card" id="chainList" style="padding:.4rem 1rem"></div>
-        <p class="muted" style="margin-top:.7rem">Balances read live from public RPC/Esplora. Every address is re-derived from your seed in this tab (Law L5) — trust nothing, verify locally.</p>
       </section>
     </main>
 
@@ -283,10 +341,10 @@
       <p class="muted" id="swapOut">Pick two Solana tokens and an amount, then fetch a live route.</p>
     </div>
 
-    <div class="sheet" id="sheet-activity"><div class="grab"></div>
-      <div class="head"><h2>Activity</h2><select id="actChain" style="width:auto; padding:.3rem .6rem; font-size:.82rem"></select><button class="iconbtn sheet-x" title="Close" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div id="activityList"><p class="muted">Pick an asset to load recent transactions (network-permitting).</p></div>
-      <p class="muted" style="margin-top:.7rem">Each transaction is content-addressed: its hash <span class="kbadge">κ</span> re-derives from the signed bytes (Law L5). Balances are live mutable state — not a κ object — so they read fresh from RPC, honestly.</p>
+    <div class="sheet" id="sheet-network"><div class="grab"></div>
+      <div class="head"><h2>Select a network</h2><button class="iconbtn sheet-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div id="netList"></div>
+      <p class="muted" style="margin-top:.6rem">One seed, every chain (BIP-44 / SLIP-0010). Switching filters your tokens and activity to that network — your keys never move.</p>
     </div>
 
     <div class="sheet" id="sheet-sites"><div class="grab"></div>
@@ -310,16 +368,18 @@
       <p class="muted" style="margin-top:.6rem">Exposed by <span class="mono">mcp/holo-wallet-mcp.mjs</span>, declared in the app manifest's <span class="mono">tools</span>.</p>
     </div>
 
-    <!-- ── FULL-SCREEN APPROVAL ── -->
+    <!-- ── FULL-SCREEN CONFIRMATION (MetaMask form: request → who → estimated changes → reject/confirm) ── -->
     <section id="view-approve">
-      <div class="ahead"><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h2 id="appTitle">Approve signature</h2></div>
+      <div class="ahead"><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h2 id="appTitle">Transaction request</h2></div>
       <div class="abody">
+        <div class="appmeta"><span class="m1"><span class="adot"></span><span id="appAccount">Account 0</span></span><span class="pill" id="appNetwork">—</span></div>
         <div class="explain"><div class="who" id="appWho">A request to sign with your wallet.</div><div id="appPlain">—</div></div>
-        <div class="risk ok" id="appRisk"><span>✓</span><span id="appRiskMsg">Default-deny — nothing signs unless you approve.</span></div>
+        <div class="risk ok" id="appRisk"><span>✓</span><span id="appRiskMsg">Default-deny — nothing signs unless you confirm.</span></div>
+        <h3 style="margin:.4rem 0 .2rem">Estimated changes</h3>
         <div id="appRows"></div>
         <div class="kstamp"><div class="lbl">◈ Re-derived in this tab — verify, don't trust</div><div class="val" id="appKappa">holo://—</div></div>
       </div>
-      <div class="afoot"><button class="btn ghost" id="appDeny">Deny</button><button class="btn" id="appApprove">Approve &amp; sign</button></div>
+      <div class="afoot"><button class="btn ghost" id="appDeny">Reject</button><button class="btn" id="appApprove">Confirm</button></div>
     </section>
 
     <div class="toast" id="toast"></div>
@@ -377,7 +437,10 @@
             : req.type === "signTypedData" ? `Sign typed data (EIP-712) — e.g. a dapp login or order. No funds move from this signature itself.`
             : `Send ${req.amount} ${sym} to ${short(req.to, 8)} on ${CHAINS[req.chain]?.name || req.chain}.`;
           $("appPlain").textContent = plain;
-          $("appTitle").textContent = req.type === "swap" ? "Approve swap" : req.type === "sign" || req.type === "signTypedData" ? "Approve signature" : "Approve transaction";
+          const isSig = req.type === "sign" || req.type === "signTypedData";
+          $("appTitle").textContent = isSig ? "Signature request" : "Transaction request";
+          $("appAccount").textContent = "Account 0";
+          $("appNetwork").textContent = CHAINS[req.chain]?.name || (req.type === "swap" ? "Solana" : req.chain || "—");
           const moves = req.type === "send" || req.type === "swap";
           $("appRisk").className = "risk " + (moves ? "warn" : "ok");
           $("appRisk").querySelector("span:first-child").textContent = moves ? "⚠" : "✓";
@@ -451,11 +514,20 @@
 
       // ── DASHBOARD: chain filter + token list + net worth ──
       let addresses = {}, balances = {}, selectedChain = "all";
-      function renderChips() {
-        const all = `<button class="chip ${selectedChain === "all" ? "on" : ""}" data-c="all">All chains</button>`;
-        const each = Object.entries(CHAINS).map(([k, c]) => `<button class="chip ${selectedChain === k ? "on" : ""}" data-c="${k}"><span class="cdot" style="background:${c.accent}">${esc(c.symbol[0])}</span>${esc(c.name)}</button>`).join("");
-        $("chainChips").innerHTML = all + each;
-        for (const b of $("chainChips").querySelectorAll(".chip")) b.onclick = () => { selectedChain = b.dataset.c; renderChips(); renderTokens(); };
+      // network selector — the MetaMask header pill reflects the active network; the sheet switches it.
+      function updateNetPill() {
+        const c = selectedChain === "all" ? null : CHAINS[selectedChain];
+        $("netName").textContent = c ? c.name : "All Networks";
+        $("netDot").style.background = c ? c.accent : "var(--acc)";
+      }
+      function renderNetworks() {
+        const row = (k, name, accent, sym) => `<div class="netrow ${selectedChain === k ? "on" : ""}" data-c="${k}"><span class="nd" style="background:${accent}">${esc(sym)}</span><span class="nm">${esc(name)}</span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>`;
+        const all = row("all", "All Networks", "var(--acc)", "◎");
+        const each = Object.entries(CHAINS).map(([k, c]) => row(k, c.name, c.accent, c.symbol[0])).join("");
+        $("netList").innerHTML = all + each;
+        for (const r of $("netList").querySelectorAll(".netrow")) r.onclick = () => {
+          selectedChain = r.dataset.c; updateNetPill(); renderTokens(); renderActivity(); closeSheet();
+        };
       }
       function renderTokens() {
         const el = $("chainList"); el.innerHTML = "";
@@ -477,7 +549,8 @@
       }
       async function renderChains() {
         addresses = await wallet.addresses(0);
-        renderChips(); renderTokens();
+        $("walletDid").textContent = short(addresses.ethereum || addresses[Object.keys(CHAINS)[0]] || "", 10);   // MetaMask-style 0x address under the account name
+        updateNetPill(); renderTokens();
         for (const [k, c] of Object.entries(CHAINS)) {
           wallet.balance(k, 0).then((bal) => {
             balances[k] = bal;
@@ -537,6 +610,7 @@
 
       // ── activity (wallet.history → κ-stamped rows) ──
       async function renderActivity() {
+        if (selectedChain !== "all" && $("actChain")) $("actChain").value = selectedChain;   // follow the active network
         const k = $("actChain").value, c = CHAINS[k], addr = addresses[k];
         const el = $("activityList"); el.innerHTML = `<p class="muted">Loading ${esc(c.name)} activity…</p>`;
         try {
@@ -583,14 +657,28 @@
       function openSheet(s) {
         const el = sheetById(s); if (!el) return;
         if (s === "receive") renderReceive();
-        if (s === "activity") renderActivity();
         if (s === "sites") renderSites();
+        if (s === "network") renderNetworks();
         $("scrim").classList.add("on"); el.classList.add("on"); openSheetId = s;
       }
       function closeSheet() { if (openSheetId) sheetById(openSheetId).classList.remove("on"); $("scrim").classList.remove("on"); openSheetId = null; }
       $("scrim").onclick = closeSheet;
       for (const x of document.querySelectorAll(".sheet-x")) x.onclick = closeSheet;
-      for (const a of document.querySelectorAll(".act")) a.onclick = () => openSheet(a.dataset.sheet);
+      // round action buttons: Receive/Send/Swap open sheets; Bridge/Buy are declared but not yet engine-backed.
+      for (const a of document.querySelectorAll(".mmact")) a.onclick = () => {
+        if (a.dataset.sheet) return openSheet(a.dataset.sheet);
+        if (a.dataset.act === "bridge") return toast("Bridge — cross-chain routing isn’t engine-backed yet (Swap covers Solana spot)");
+        if (a.dataset.act === "buy") return toast("Buy — an on-ramp isn’t connected yet");
+      };
+      // Tokens · NFTs · Activity tabs
+      for (const t of document.querySelectorAll("#view-wallet .mm-tab")) t.onclick = () => {
+        document.querySelectorAll("#view-wallet .mm-tab").forEach((x) => x.classList.toggle("on", x === t));
+        document.querySelectorAll("#view-wallet .mm-pane").forEach((p) => p.classList.add("hidden"));
+        $("pane-" + t.dataset.tab).classList.remove("hidden");
+        if (t.dataset.tab === "activity") renderActivity();
+      };
+      $("netPill").onclick = () => openSheet("network");
+      $("acctPill").onclick = () => copy(addresses.ethereum || addresses[Object.keys(CHAINS)[0]] || wallet.did);
       $("sitesBtn").onclick = () => openSheet("sites");
       $("settingsBtn").onclick = () => openSheet("settings");
       $("agentsBtn").onclick = () => { closeSheet(); openSheet("agents"); };

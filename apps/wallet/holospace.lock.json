@@ -3,18 +3,18 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:e2dda263f962494951168012a64f6edc18a9ea59717d4751a2b3aa3a9bd91e06",
+  "root": "did:holo:sha256:738e2bdedea84d9579b206f328a82970f4a957e0cb144c883af075a03c569358",
   "identifier": "org.hologram.HoloWallet",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 3590,
-    "page": 14,
-    "byte": 6,
-    "r96": 6,
-    "phi": 3590
+    "cell": 856,
+    "page": 3,
+    "byte": 88,
+    "r96": 88,
+    "phi": 856
   },
   "files": 12,
   "closure": {
@@ -46,12 +46,12 @@
       ]
     },
     "apps/wallet/index.html": {
-      "kappa": "did:holo:sha256:43eb11bb27d47100914408cfabb29f58c25e0ce18c585629fd067aa34cd53884",
-      "sri": "sha256-Q+sRuyfUcQCRRAjPq7KfWMJeDOGMWFYp/QZ6o0zVOIQ=",
-      "multibase": "uEiBD6xG7J9RxAJFECM-rsp9Ywl4M4YxYVin9BnqjTNU4hA",
-      "bytes": 59435,
+      "kappa": "did:holo:sha256:4223026475dd993b7d4b490021b14bb1acc483173b26c8a13b25e582cb530b89",
+      "sri": "sha256-QiMCZHXdmTt9S0kAIbFLsazEgxc7JsihOyXlgstTC4k=",
+      "multibase": "uEiBCIwJkdd2ZO31LSQAhsUuxrMSDFzsmyKE7JeWCy1MLiQ",
+      "bytes": 68086,
       "alsoKnownAs": [
-        "did:holo:blake3:a2dff1e9f6ceab4ab3d5101d8d1e9c742d082e7a639b9e9a487bd7a4aae8aff6"
+        "did:holo:blake3:456eaa7a001314e54a6509c4b72f58ec01eb31db23f622ad312b9f50ea8671e4"
       ]
     },
     "_shared/holo-manage.js": {
