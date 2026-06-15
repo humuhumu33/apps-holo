@@ -45,6 +45,15 @@
       main { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; position: relative; }
       .wrap { width: 100%; max-width: 30rem; padding: 1rem 1rem 5.5rem; }
       .center { min-height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 1.1rem; padding: 2rem 1.2rem; max-width: 28rem; margin: 0 auto; }
+      /* unlock — a biometric-first gate (re-shown on every open of the docked wallet) */
+      #view-unlock.center { justify-content: space-between; gap: 0; }
+      .ucol { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; width: 100%; }
+      .shield { width: 74px; height: 74px; filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--acc) 38%, transparent)); }
+      .shield .a { stop-color: var(--acc); } .shield .b { stop-color: var(--good); }
+      .btn.bio { display: inline-flex; align-items: center; gap: .5rem; min-width: 15rem; justify-content: center; }
+      .btn.bio svg { width: 19px; height: 19px; }
+      .resetbar { width: 100%; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .35rem; }
+      .resetbar a { font-weight: 600; }
       .lede { color: var(--dim); }
 
       /* ── controls ── */
@@ -196,13 +205,22 @@
       </section>
 
       <section id="view-unlock" class="center hidden">
-        <div class="acct" style="flex-direction:column; gap:.6rem"><span class="av" style="width:54px;height:54px">◈</span></div>
-        <h1>Welcome back</h1>
-        <p class="lede mono" id="unlockDid">did:key —</p>
-        <input id="unlockpass" type="password" placeholder="passphrase" autocomplete="current-password" style="max-width:20rem" />
-        <div class="row"><button class="btn" id="doUnlock">Unlock</button></div>
-        <p class="muted" id="unlockErr"></p>
-        <a href="#" id="forgot" class="muted">Restore from recovery phrase instead</a>
+        <div class="ucol">
+          <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs><path fill="url(#shg)" d="M12 2l8 3v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3z"/></svg>
+          <p class="lede" style="max-width:16rem">Secure and trusted multi-chain crypto wallet</p>
+          <button class="btn bio" id="doUnlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3 0 5-1 7M7.5 8.5a5 5 0 0 1 9 2.5c0 3-.5 5-1.5 7M5 11a7 7 0 0 1 12-5M9.5 12c0 4 0 6-1.5 8M12 15v2"/></svg> Unlock with Biometrics</button>
+          <a href="#" id="bioTrouble" class="muted">Having trouble with biometrics?</a>
+          <div id="passFallback" class="hidden" style="width:100%; max-width:17rem; margin-top:.4rem">
+            <input id="unlockpass" type="password" placeholder="passphrase" autocomplete="current-password" />
+            <button class="btn wide" id="doUnlockPass" style="margin-top:.6rem">Unlock</button>
+          </div>
+          <p class="muted" id="unlockErr"></p>
+          <p class="lede mono hidden" id="unlockDid"></p>
+        </div>
+        <div class="resetbar">
+          <div class="muted">Can’t login? You can erase your current wallet and set up a new one.</div>
+          <a href="#" id="resetWallet">Reset wallet</a>
+        </div>
       </section>
 
       <!-- ── DASHBOARD ── -->
@@ -389,22 +407,21 @@
 
       const wallet = new HoloWallet({ store, gate });
 
-      // ── boot ──
-      let currentOp = null;
+      // ── boot ── the docked wallet RE-MOUNTS on every open, so boot always runs LOCKED and gates on
+      //    biometrics first (passphrase is the fallback). Never auto-unlock — the human taps every time.
+      let currentOp = null, bioReady = false;
       async function boot() {
         try { currentOp = await login.currentOperator(); } catch { currentOp = null; }
-        if (currentOp) {
-          $("unlockDid").textContent = currentOp.did ? short(currentOp.did, 12) : (currentOp.label || "your Hologram identity");
-          $("doUnlock").textContent = currentOp.cred ? "Open with biometric" : "Open wallet";
-          show("view-unlock");
-          if (currentOp.cred && await teeAvailable().catch(() => false)) {
-            try { await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret)); await enterWallet(); return; }
-            catch (e) { $("unlockErr").textContent = "Approve with your device to open your wallet"; }
-          }
-          return;
-        }
-        if (await wallet.hasVault()) { $("unlockDid").textContent = "encrypted vault on this device"; show("view-unlock"); }
-        else show("view-welcome");
+        const hasVault = await wallet.hasVault().catch(() => false);
+        if (!currentOp && !hasVault) return show("view-welcome");
+        bioReady = !!(currentOp && currentOp.cred) && await teeAvailable().catch(() => false);
+        $("unlockErr").textContent = "";
+        $("unlockDid").textContent = currentOp?.did ? short(currentOp.did, 12) : (hasVault ? "encrypted vault on this device" : "");
+        // biometric available → show the biometric button; else fall straight to passphrase.
+        $("doUnlock").classList.toggle("hidden", !bioReady);
+        $("bioTrouble").classList.toggle("hidden", !bioReady);
+        $("passFallback").classList.toggle("hidden", bioReady);
+        show("view-unlock");
       }
 
       function setIdentityBar() {
@@ -598,7 +615,6 @@
       $("importBtn").onclick = () => show("view-import");
       $("agentsHint").onclick = (e) => { e.preventDefault(); enterWallet().then(() => openSheet("agents")).catch(() => toast("create or unlock a wallet first")); };
       $("importBack").onclick = () => show("view-welcome");
-      $("forgot").onclick = (e) => { e.preventDefault(); show("view-import"); };
       $("finishImport").onclick = async () => {
         const words = $("importwords").value.trim().replace(/\s+/g, " "), pass = $("importpass").value;
         if (pass.length < 12) return ($("importErr").textContent = "passphrase must be at least 12 characters");
@@ -607,15 +623,34 @@
       };
 
       // ── unlock / lock / backup ──
+      // Biometric is the primary door: the OS prompt (Touch ID / Windows Hello) fires on tap; the secret
+      // it releases unlocks the same content-addressed vault. Required on every open of the docked wallet.
       $("doUnlock").onclick = async () => {
+        if (!currentOp || !currentOp.cred) return revealPass();
+        $("unlockErr").textContent = "Authenticating…";
         try {
-          if (currentOp && !$("unlockpass").value && currentOp.cred) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret));
-          else if (currentOp) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, $("unlockpass").value));
+          await wallet.openSeed(await login.unlockSeed(currentOp.kappa, (await teeAssert({ credentialId: currentOp.cred })).secret));
+          await enterWallet();
+        } catch (e) { $("unlockErr").textContent = "Biometric cancelled — try again, or use your passphrase"; revealPass(); }
+      };
+      const revealPass = () => { $("passFallback").classList.remove("hidden"); $("unlockpass").focus(); };
+      $("bioTrouble").onclick = (e) => { e.preventDefault(); revealPass(); };
+      $("doUnlockPass").onclick = async () => {
+        $("unlockErr").textContent = "";
+        try {
+          if (currentOp) await wallet.openSeed(await login.unlockSeed(currentOp.kappa, $("unlockpass").value));
           else await wallet.unlock($("unlockpass").value);
           await enterWallet();
-        } catch (e) { $("unlockErr").textContent = (currentOp && !$("unlockpass").value) ? "Biometric cancelled — or type your passphrase" : "wrong passphrase"; }
+        } catch (e) { $("unlockErr").textContent = "wrong passphrase"; }
       };
-      $("unlockpass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("doUnlock").click(); });
+      $("unlockpass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("doUnlockPass").click(); });
+      // Reset wallet — erase the on-device vault (the seed lives only in your recovery phrase / Holo Login).
+      $("resetWallet").onclick = (e) => {
+        e.preventDefault();
+        if (!confirm("Erase this wallet from this device? You can restore it any time from your recovery phrase.")) return;
+        try { for (const k of Object.keys(localStorage)) if (k.startsWith("hw:")) localStorage.removeItem(k); } catch {}
+        location.reload();
+      };
       $("lockBtn").onclick = () => { wallet.lock(); closeSheet(); $("sitesBtn").classList.add("hidden"); $("settingsBtn").classList.add("hidden"); $("verPill").textContent = "κ —"; $("verPill").style.color = ""; boot(); };
       $("backupBtn").onclick = () => { const l = wallet.vaultLinkValue; if (l) copy(l); toast("backup link copied — restore it anywhere"); };
 
@@ -644,6 +679,9 @@
       $("fsBtn").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
       addEventListener("keydown", (e) => { if (e.key === "f" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) $("fsBtn").click(); if (e.key === "Escape") { if ($("view-approve").classList.contains("on")) closeGate(false); else closeSheet(); } });
       $("refreshBtn").onclick = () => { loadPrices().then(() => renderChains()); };
+
+      // docked in the shell's right-edge wallet panel → fullscreen is meaningless; hide it for a clean dock.
+      if (new URLSearchParams(location.search).get("panel")) $("fsBtn").classList.add("hidden");
 
       boot();
       window.__holoWallet = wallet; // for the browser witness
