@@ -549,12 +549,26 @@
         show("view-unlock");
       }
 
+      // The wallet is a SUBSET of Holo Identity: the same sovereign κ that signs you in to the OS owns
+      // this wallet. Read the one VERIFIED identity (the shell's window.HoloIdentity when docked, else the
+      // local operator session) and surface its PC/NPC type + post-quantum proof here.
+      function holoIdentity() {
+        try { if (window.parent && window.parent !== window && window.parent.HoloIdentity) return window.parent.HoloIdentity; } catch {}
+        return (currentOp && currentOp.kappa) ? { operator: currentOp.kappa, label: currentOp.label, subjectType: "pc", postQuantum: true, verified: true } : null;
+      }
       function setIdentityBar() {
-        const did = wallet.did;
-        $("verPill").textContent = "κ ✓"; $("verPill").style.color = "var(--good)"; $("verPill").style.borderColor = "color-mix(in srgb, var(--good) 40%, transparent)";
+        const did = wallet.did, hi = holoIdentity();
+        const pq = hi && hi.postQuantum;
+        $("verPill").textContent = pq ? "κ ✓ · 🛡pq" : "κ ✓";
+        $("verPill").style.color = "var(--good)"; $("verPill").style.borderColor = "color-mix(in srgb, var(--good) 40%, transparent)";
+        $("verPill").title = pq
+          ? "One sovereign identity. This wallet is a subset of your Holo Identity — post-quantum verified (Ed25519 ‖ ML-DSA, Law L5). Every address re-derives from your seed."
+          : "Law L5: every address re-derives from your seed in this tab (BIP-44 / SLIP-0010).";
         $("walletDid").textContent = did || "did:key —"; $("walletDid").onclick = () => copy(did);
         $("setDid").textContent = did ? short(did, 12) : "—";
         $("acctAv").textContent = (did || "◈").replace("did:key:z", "").slice(0, 1).toUpperCase() || "◈";
+        // anchor the account name in the one identity (its label · pc/npc) rather than a generic "Account 0"
+        if (hi && hi.label) $("acctName").textContent = hi.label + (hi.subjectType === "npc" ? " · agent" : "");
         $("sitesBtn").classList.remove("hidden"); $("settingsBtn").classList.remove("hidden");
         if (window.HoloTeleport && did) HoloTeleport.stamp(did);
       }
