@@ -481,10 +481,13 @@
 
       // ── the human-approval gate: returns a promise resolved by Approve/Deny (full-screen view) ──
       let gateResolve = null;
+      let agentCtx = null;   // set by handleSignRequest when a verified agent (NPC) is the one asking
       async function gate(req) {
         return new Promise(async (resolve) => {
           gateResolve = resolve;
-          $("appWho").textContent = req._who || "A request to sign with your wallet.";
+          $("appWho").textContent = agentCtx
+            ? ("Your agent “" + (agentCtx.label || "agent") + "” is asking, under the access you granted. You decide.")
+            : (req._who || "A request to sign with your wallet.");
           // plain-language "what this does" — derived locally, not from a remote explorer.
           const sym = CHAINS[req.chain]?.symbol || "";
           const plain = req.type === "swap"
@@ -495,7 +498,7 @@
           $("appPlain").textContent = plain;
           const isSig = req.type === "sign" || req.type === "signTypedData";
           $("appTitle").textContent = isSig ? "Signature request" : "Transaction request";
-          $("appAccount").textContent = "Account 0";
+          $("appAccount").textContent = agentCtx ? ("🤖 " + (agentCtx.label || "Agent") + " · acting for you") : "Account 0";
           $("appNetwork").textContent = CHAINS[req.chain]?.name || (req.type === "swap" ? "Solana" : req.chain || "—");
           const moves = req.type === "send" || req.type === "swap";
           $("appRisk").className = "risk " + (moves ? "warn" : "ok");
@@ -937,10 +940,25 @@
         if (!d || d.type !== "holo-wallet:sign-request") return;
         if (!wallet.unlocked) return reply({ error: "wallet locked — open Holo Wallet and unlock" });
         const req = d.request || {};
+        // ── AGENT (NPC) DELEGATION: if a grant is attached, the agent must be authorised to even ASK —
+        //    verify it (hybrid Ed25519 ‖ ML-DSA, re-derived κ, unexpired — Law L5), check it isn't revoked,
+        //    and that it grants the capability THIS request needs. The human still approves at the gate;
+        //    this only governs who may ask. Default-deny: a bad/expired/revoked/unscoped grant never reaches it.
+        agentCtx = null;
+        if (req.delegation) {
+          try {
+            const { authorizeRequest } = await import("../../_shared/holo-delegate.mjs");
+            const owner = (currentOp && currentOp.kappa) || (req.delegation.issuer);
+            let revoked = []; try { revoked = JSON.parse(localStorage.getItem("holo.revoked:" + owner) || "[]"); } catch {}
+            const auth = authorizeRequest(req.delegation, { kind: req.kind, revoked, nowIso: new Date().toISOString() });
+            if (!auth.ok) return reply({ error: "agent: " + auth.reason });
+            agentCtx = auth.agent;
+          } catch (e) { return reply({ error: "agent delegation error: " + (e && e.message) }); }
+        }
         // reads (address) never gate; everything else is logged + block-checked + gated.
         if (req.kind !== "address") {
           if (sites.isBlocked(origin)) return reply({ error: "blocked by you in Connected sites" });
-          sites.touch(origin, req.kind || "send"); if (openSheetId === "sites") renderSites();
+          sites.touch(agentCtx ? ("agent · " + (agentCtx.label || agentCtx.subject)) : origin, req.kind || "send"); if (openSheetId === "sites") renderSites();
         }
         try {
           if (req.kind === "sign") reply({ ok: true, signature: await wallet.signMessage({ chain: req.chain, message: req.message }) });
