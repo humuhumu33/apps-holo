@@ -29,9 +29,6 @@
     "holo-collab.js",
     "holo-manage.js",
     "holo-mobile.css",
-    "holo-obs.js",
-    "holo-owncast.js",
-    "holo-pump.js",
     "holo-rtc.js",
     "holo-theme.js",
     "teleport.js"

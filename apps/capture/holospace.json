@@ -29,7 +29,6 @@
     ]
   },
   "shared": [
-    "holo-capture.js",
     "holo-manage.js",
     "holo-mobile.css",
     "holo-theme.js",

@@ -349,16 +349,16 @@
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
     <script type="module">
       import * as E from "./_shared/holo-eth.js";
-      import { CHAINS, Blockscout } from "./_shared/holo-blockscout.js";
-      import { EtherscanFamily } from "./_shared/holo-etherscan-api.js";
-      import { EthStream } from "./_shared/holo-eth-stream.js";
+      import { CHAINS, Blockscout } from "./holo-blockscout.js";
+      import { EtherscanFamily } from "./holo-etherscan-api.js";
+      import { EthStream } from "./holo-eth-stream.js";
       import { SolanaSource, isSolAddress, isSolSig, fmtSol, progName, LAMPORTS } from "./_shared/holo-solana.js";
       import { SolStream } from "./_shared/holo-solana-stream.js";
       import { HyperCore } from "./_shared/holo-hypercore.js";
       import { HcStream } from "./_shared/holo-hypercore-stream.js";
-      import { BRAND, brandOf, chainLinks, inkOn } from "./_shared/holo-chain-brand.js";
+      import { BRAND, brandOf, chainLinks, inkOn } from "./holo-chain-brand.js";
       import { OmniAccount } from "./_shared/holo-omni.js";
-      import { makeTools } from "./_shared/holo-scan-tools.js";
+      import { makeTools } from "./holo-scan-tools.js";
       const $ = (id) => document.getElementById(id);
       const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
       const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

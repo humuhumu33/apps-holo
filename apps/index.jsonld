@@ -133,7 +133,6 @@
         "holo-dock-config.json",
         "holo-dock.css",
         "holo-dock.js",
-        "holo-install.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-phi.css",
@@ -178,7 +177,6 @@
       "dcat:landingPage": "apps/capture/index.html",
       "schema:image": "apps/capture/icon.svg",
       "schema:softwareRequirements": [
-        "holo-capture.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-theme.js",
@@ -306,18 +304,13 @@
       "dcat:landingPage": "apps/etherscan/index.html",
       "schema:image": "apps/etherscan/icon.svg",
       "schema:softwareRequirements": [
-        "holo-blockscout.js",
-        "holo-chain-brand.js",
-        "holo-eth-stream.js",
         "holo-eth.js",
-        "holo-etherscan-api.js",
         "holo-hypercore-stream.js",
         "holo-hypercore.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-omni.js",
         "holo-phi.css",
-        "holo-scan-tools.js",
         "holo-solana-stream.js",
         "holo-solana.js",
         "holo-theme.css",
@@ -428,8 +421,6 @@
       "schema:softwareRequirements": [
         "favicon.png",
         "holo-collab.js",
-        "holo-git.js",
-        "holo-gitea.js",
         "holo-manage.js",
         "holo-mobile.css",
         "holo-theme.js"
@@ -467,7 +458,6 @@
         "holo-manage.js",
         "holo-mobile.css",
         "holo-phi.css",
-        "holo-snapshot.js",
         "holo-theme.js",
         "teleport.js"
       ]
@@ -543,7 +533,6 @@
         "holo-mobile.css",
         "holo-object.js",
         "holo-stations.js",
-        "holo-subsonic.js",
         "holo-theme.js",
         "teleport.js"
       ]
@@ -566,7 +555,6 @@
         "holo-memory.js",
         "holo-mobile.css",
         "holo-record.js",
-        "holo-roam.js",
         "holo-theme.js",
         "holo-zk.js"
       ]
@@ -778,9 +766,6 @@
         "holo-collab.js",
         "holo-manage.js",
         "holo-mobile.css",
-        "holo-obs.js",
-        "holo-owncast.js",
-        "holo-pump.js",
         "holo-rtc.js",
         "holo-theme.js",
         "teleport.js"

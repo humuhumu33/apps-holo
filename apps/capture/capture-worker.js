@@ -16,7 +16,7 @@
 // One source of truth: the SAME _shared/holo-capture.js renderer the page uses.
 
 /* global HoloCapture */
-importScripts("../../_shared/holo-capture.js");
+importScripts("./holo-capture.js");
 
 const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, "0")).join("");
 async function sha256(u8) { const d = await crypto.subtle.digest("SHA-256", u8); return "sha256:" + hex(new Uint8Array(d)); }

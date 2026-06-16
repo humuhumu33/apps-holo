@@ -243,7 +243,7 @@
     <script type="module">
       import * as IPFS from "../../_shared/holo-ipfs.js";
       import * as DWEB from "../../_shared/holo-dweb.js";      // Holo Home: the unified dweb directory (UOR objects)
-      import * as SNAP from "../../_shared/holo-snapshot.js";  // save any web2 page to the dweb (single-file → CID)
+      import * as SNAP from "./holo-snapshot.js";  // save any web2 page to the dweb (single-file → CID)
       import { namehash } from "../../_shared/holo-eth.js";   // reuse the Etherscan engine's EIP-137 namehash
       const $ = (id) => document.getElementById(id);
       const params = new URLSearchParams(location.search);
