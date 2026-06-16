@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# Holo Q 2-bit model artifact — content-addressed weights, fetched not committed (belongs in holo-models).
+apps/q/_qwen7b.2bit/
