@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Stream — Hologram OS</title>
-    <meta name="description" content="Holo Stream — OBS Studio, hologram-native: live screen + camera streaming of an isolated holospace, entirely in the browser. Scenes, sources (Display/Window/Holospace/Camera/Mic), an audio mixer, recording to a content-addressed κ clip, and OBS's egress — a serverless WebRTC mesh (holo://κ room) plus WHIP. 100% UOR content-addressable: recordings and rooms are their content." />
+    <title>Holo Stream Hologram OS</title>
+    <meta name="description" content="Holo Stream OBS Studio, hologram-native: live screen + camera streaming of an isolated holospace, entirely in the browser. Scenes, sources (Display/Window/Holospace/Camera/Mic), an audio mixer, recording to a content-addressed κ clip, and OBS's egress a serverless WebRTC mesh (holo://κ room) plus WHIP. 100% UOR content-addressable: recordings and rooms are their content." />
     <meta name="holo-app" content="Holo Stream" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --acc: var(--holo-accent); }
       * { box-sizing: border-box; }
@@ -80,7 +80,7 @@
       if ((params.get("watch") === "1" || params.has("watch")) && room && window.holoStream) window.holoStream.watch(room, h.get("r") || params.get("r") || "");
       try { parent !== window && parent.postMessage({ type: "holo-stream-ready" }, "*"); } catch {}
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

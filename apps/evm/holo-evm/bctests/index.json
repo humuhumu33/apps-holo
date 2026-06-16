@@ -1,5 +1,5 @@
 {
-  "_comment": "Vendored Ethereum Foundation consensus vectors (ethereum/tests BlockchainTests/ValidBlocks/bcExample, develop branch). Each is a self-contained full-block state-transition test: complete pre-state alloc + RLP block(s) + expected post-state root. Holo EVM re-executes the whole block and reproduces the post-state root byte-for-byte — offline, no network. Law L5: evm.html + evm-witness.mjs re-derive each file sha256 vs the pin below.",
+  "_comment": "Vendored Ethereum Foundation consensus vectors (ethereum/tests BlockchainTests/ValidBlocks/bcExample, develop branch). Each is a self-contained full-block state-transition test: complete pre-state alloc + RLP block(s) + expected post-state root. Holo EVM re-executes the whole block and reproduces the post-state root byte-for-byte offline, no network. Law L5: evm.html + evm-witness.mjs re-derive each file sha256 vs the pin below.",
   "source": "https://github.com/ethereum/tests/tree/develop/BlockchainTests/ValidBlocks/bcExample",
   "algo": "sha256",
   "tests": [

@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloGit",
   "name": "Holo Git",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A self-hosted git forge — issues, pull requests and merges, serverless.",
+  "summary": "A self-hosted git forge issues, pull requests and merges, serverless.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "DeveloperApplication",

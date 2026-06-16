@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloAmp",
   "name": "Holo Amp",
   "type": [
@@ -36,7 +36,7 @@
   "loader": "winamp.html",
   "description": [
     {
-      "p": "A music player should be fun, personal and yours — skins and all."
+      "p": "A music player should be fun, personal and yours skins and all."
     },
     {
       "p": "The classic player runs in the browser with the genuine skin format and Web Audio playback; its skins are content-addressed."

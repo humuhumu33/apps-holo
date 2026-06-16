@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloBrc",
   "name": "Holo BRC Miner",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Mine, send and explore real BrowserCoin — wallet, miner and explorer in one.",
+  "summary": "Mine, send and explore real BrowserCoin wallet, miner and explorer in one.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "CommunicationApplication",
@@ -39,7 +39,7 @@
     },
     {
       "ul": [
-        "Wallet, miner, explorer and mempool — the full app",
+        "Wallet, miner, explorer and mempool the full app",
         "Real on-chain coin, no simulation",
         "No install, extension or server",
         "Content-addressed and verifiable"

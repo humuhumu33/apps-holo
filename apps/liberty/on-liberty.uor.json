@@ -9,8 +9,8 @@
     "schema:Book",
     "prov:Collection"
   ],
-  "schema:name": "On Liberty — a self-verifying UOR edition",
-  "schema:comment": "Project Gutenberg #34901 (public domain), published natively into the UOR content-addressable substrate as a self-verifying linked-data Merkle-DAG. Re-derive any node's did:holo from its content to verify it — the root commits to every word, with no server to trust (Law L5).",
+  "schema:name": "On Liberty a self-verifying UOR edition",
+  "schema:comment": "Project Gutenberg #34901 (public domain), published natively into the UOR content-addressable substrate as a self-verifying linked-data Merkle-DAG. Re-derive any node's did:holo from its content to verify it the root commits to every word, with no server to trust (Law L5).",
   "root": "did:holo:sha256:3dd559e0fd7c038589a1b3a650d6ad1ea46d03abfc224a1995bc6433e52af2f7",
   "source": "did:holo:sha256:494eab090db5fbacf640d05f19a5ebc85a05bb2d0b00e21ec066677191ddf3ce",
   "@graph": [
@@ -54,7 +54,7 @@
       "schema:abstract": "The grand, leading principle, towards which every argument\nunfolded in these pages directly converges, is the absolute and\nessential importance of human development in its richest\ndiversity.--WILHELM VON HUMBOLDT: _Sphere and Duties of\nGovernment_.",
       "schema:license": "https://www.gutenberg.org/policy/license.html",
       "schema:isBasedOn": "https://www.gutenberg.org/ebooks/34901",
-      "schema:creditText": "Project Gutenberg eBook #34901 — public domain.",
+      "schema:creditText": "Project Gutenberg eBook #34901 public domain.",
       "dcterms:source": "did:holo:sha256:494eab090db5fbacf640d05f19a5ebc85a05bb2d0b00e21ec066677191ddf3ce",
       "prov:wasDerivedFrom": {
         "@id": "did:holo:sha256:494eab090db5fbacf640d05f19a5ebc85a05bb2d0b00e21ec066677191ddf3ce"

@@ -3,18 +3,18 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:25c74fd3a5bc030460158eff3ddc9aefb7492912a61fd10ceaf7ae5a5266968a",
+  "root": "did:holo:sha256:2a9e855448ef08d1b28b26a76f0a9ca047b38e3282cdb182e6fed05ceb526c4a",
   "identifier": "org.hologram.HoloFiles",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 5770,
-    "page": 22,
-    "byte": 138,
-    "r96": 42,
-    "phi": 5770
+    "cell": 3146,
+    "page": 12,
+    "byte": 74,
+    "r96": 74,
+    "phi": 3146
   },
   "files": 18,
   "closure": {
@@ -37,21 +37,21 @@
       ]
     },
     "apps/files/index.html": {
-      "kappa": "did:holo:sha256:3d4dc05a01768070fec0ebb075fee127e6de7e77ed7eeacc253f7e8f6c7aff42",
-      "sri": "sha256-PU3AWgF2gHD+wOuwdf7hJ+befnftfurMJT9+j2x6/0I=",
-      "multibase": "uEiA9TcBaAXaAcP7A67B1_uEn5t5-d-1-6swlP36PbHr_Qg",
-      "bytes": 94176,
+      "kappa": "did:holo:sha256:e58335ce3c7940e60eaf13bb38c45f323c630750f10ec69663960ad0ad08f511",
+      "sri": "sha256-5YM1zjx5QOYOrxO7OMRfMjxjB1DxDsaWY5YK0K0I9RE=",
+      "multibase": "uEiDlgzXOPHlA5g6vE7s4xF8yPGMHUPEOxpZjlgrQrQj1EQ",
+      "bytes": 104558,
       "alsoKnownAs": [
-        "did:holo:blake3:0811aea54ace1ba13e693abcf672126828733a001844723d9ea9f6544a20a023"
+        "did:holo:blake3:c37647c4d6b40ff7c96aab3fbe2e13d6d9c45f8b7eca01b02a52c09ffa2074ba"
       ]
     },
     "_shared/holo-files.js": {
-      "kappa": "did:holo:sha256:1d7f3e26612cc8f9ecddd42cc8be1a83bb4842975b3e9fc152c4c2c4d9cde1a8",
-      "sri": "sha256-HX8+JmEsyPns3dQsyL4ag7tIQpdbPp/BUsTCxNnN4ag=",
-      "multibase": "uEiAdfz4mYSzI-ezd1CzIvhqDu0hCl1s-n8FSxMLE2c3hqA",
-      "bytes": 37751,
+      "kappa": "did:holo:sha256:24f614f27928ce32a32125c2c66fd5b06b415fb9a8727a0c39a0b1185b0de3fb",
+      "sri": "sha256-JPYU8nkozjKjISXCxm/VsGtBX7mocnoMOaCxGFsN4/s=",
+      "multibase": "uEiAk9hTyeSjOMqMhJcLGb9Wwa0Ffuahyegw5oLEYWw3j-w",
+      "bytes": 46918,
       "alsoKnownAs": [
-        "did:holo:blake3:a410c43f49f8675681f4bb688d81eb348d0a5aed1865d22a5832641e303fadec"
+        "did:holo:blake3:adbc41dba0b1cd7b88e9d7dd5006745b3d63a86d45fdc18ea2ab283e1444f8ea"
       ]
     },
     "_shared/holo-platform.js": {

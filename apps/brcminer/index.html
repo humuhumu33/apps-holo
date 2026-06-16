@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Holo BRC Miner</title>
-    <meta name="description" content="Holo BRC Miner — BrowserCoin, hologram-native: mine, send and explore real BrowserCoin (BRC) right in your browser. Real Argon2id PoW via our κ-pinned engine, BrowserCoin's real consensus, live mainnet over content-addressed REST. Real wallet, real QR, real transactions. No simulation." />
+    <meta name="description" content="Holo BRC Miner BrowserCoin, hologram-native: mine, send and explore real BrowserCoin (BRC) right in your browser. Real Argon2id PoW via our κ-pinned engine, BrowserCoin's real consensus, live mainnet over content-addressed REST. Real wallet, real QR, real transactions. No simulation." />
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark;
         --bg:var(--holo-bg); --bg2:var(--holo-surface-2); --card:var(--holo-surface); --card2:var(--holo-surface-2); --line:var(--holo-border); --line2:color-mix(in srgb, var(--holo-border) 55%, var(--holo-ink));
@@ -108,13 +108,13 @@
       </nav>
       <div class="netstats" id="netstats">
         <span class="s"><span class="dot" id="ns-dot">●</span> <span id="ns-status">connecting…</span></span>
-        <span class="s">height <b id="ns-height">—</b></span><span class="s">miners <b id="ns-miners">—</b></span>
-        <span class="s">peers <b id="ns-peers">—</b></span><span class="s">diff <b id="ns-diff">—</b></span>
+        <span class="s">height <b id="ns-height"></b></span><span class="s">miners <b id="ns-miners"></b></span>
+        <span class="s">peers <b id="ns-peers"></b></span><span class="s">diff <b id="ns-diff"></b></span>
       </div>
     </header>
     <main id="view"></main>
     <footer>
-      Holo BRC Miner — real BrowserCoin (BRC) · Argon2id 32&nbsp;MiB PoW via the κ-pinned prism-argon2id engine · BrowserCoin's real consensus · live mainnet over content-addressed REST (GET&nbsp;/blocks, POST&nbsp;/block, POST&nbsp;/txs) — every block validated locally, <b>no simulation</b>. <span id="f-eng" class="mut"></span>
+      Holo BRC Miner real BrowserCoin (BRC) · Argon2id 32&nbsp;MiB PoW via the κ-pinned prism-argon2id engine · BrowserCoin's real consensus · live mainnet over content-addressed REST (GET&nbsp;/blocks, POST&nbsp;/block, POST&nbsp;/txs) every block validated locally, <b>no simulation</b>. <span id="f-eng" class="mut"></span>
     </footer>
     <div id="toast"></div>
     <div class="qr-modal" id="qrmodal"><div class="qr-modal-card"><button class="qr-modal-close" id="qrmodal-x">×</button><div class="qr-modal-svg" id="qrmodal-svg"></div><div class="qr-modal-addr mono" id="qrmodal-addr"></div><div class="qr-modal-caption">Scan to send coins to this wallet.</div></div></div>
@@ -148,7 +148,7 @@
       let engineOk=false;
       (async()=>{ try{ await loadEngine(); const v=new Uint8Array(148); for(let i=0;i<148;i++)v[i]=i&0xff;
         engineOk = toHex(await enginePow(v))===ENGINE_KAT && bytesToHex(hashHeader(GENESIS.header))===GENESIS_K;
-        $("f-eng").textContent = engineOk? "· engine κ ✓ (argon2id KAT + genesis 9fe010e8)" : "· ✗ engine κ mismatch — mining disabled (Law L5)";
+        $("f-eng").textContent = engineOk? "· engine κ ✓ (argon2id KAT + genesis 9fe010e8)" : "· ✗ engine κ mismatch mining disabled (Law L5)";
       }catch(e){ $("f-eng").textContent="· ✗ engine failed"; } })();
 
       // ── wallet (Ed25519, account model) ─────────────────────────────────────────
@@ -243,7 +243,7 @@
       function stopMining(){ mining=false; hardStop(); paintLive(); }
       async function onWk(d){
         if(d.type==="hashrate"){ if(d.gen!==mineGen)return; hpsByWid.set(d.wid,d.hps||0); attemptsThisBlock+=d.delta||0; return; }
-        if(d.type==="oom"){ toast("worker hit a WASM memory ceiling — fewer cores","err"); return; }
+        if(d.type==="oom"){ toast("worker hit a WASM memory ceiling fewer cores","err"); return; }
         if(d.type==="exhausted"){ if(d.gen!==mineGen)return; if(mining){ buildTemplate(); dispatch(); } return; }
         if(d.type==="solved"){ if(d.gen!==mineGen||accepting||!mining||!template)return; accepting=true; lastNonceHex="0x"+(d.nonce>>>0).toString(16); lastHashHex=d.hashHex;
           for(const w of workers){ try{ w.postMessage({cmd:"stop"}); }catch{} }
@@ -251,7 +251,7 @@
           const hb=encodeHeader(solved.header); const digest=await enginePow(hb);
           const meets=hashMeetsTarget(digest, compactToTarget(solved.header.difficulty));
           const err=await chain.addBlockWithPow(solved, meets);
-          if(err===null){ sessionBlocks++; sessionReward+=blockReward(solved.header.height); toast(`⛏ mined block #${solved.header.height} — +50 BRC`,"ok");
+          if(err===null){ sessionBlocks++; sessionReward+=blockReward(solved.header.height); toast(`⛏ mined block #${solved.header.height} +50 BRC`,"ok");
             if(MODE==="mainnet") submitBlock(solved); }
           accepting=false; if(mining){ buildTemplate(); dispatch(); } if(activeRoute()) render(); }
       }
@@ -299,9 +299,9 @@
       // ── views ───────────────────────────────────────────────────────────────────
       const route=()=> (location.hash.replace(/^#/,"")||"/");
       const activeRoute=()=>true;
-      function tipDiffBits(){ try{ return diffBits(compactToTarget(chain.tipDifficulty)); }catch{ return "—"; } }
+      function tipDiffBits(){ try{ return diffBits(compactToTarget(chain.tipDifficulty)); }catch{ return ""; } }
       function expHashes(){ try{ return Number((1n<<256n)/(compactToTarget(chain.tipDifficulty)+1n)); }catch{ return 0; } }
-      function estSolve(){ const hps=aggHps(); if(!hps) return "—"; const sec=expHashes()/hps; return sec<90?Math.round(sec)+"s":sec<5400?Math.round(sec/60)+"m":(sec/3600).toFixed(1)+"h"; }
+      function estSolve(){ const hps=aggHps(); if(!hps) return ""; const sec=expHashes()/hps; return sec<90?Math.round(sec)+"s":sec<5400?Math.round(sec/60)+"m":(sec/3600).toFixed(1)+"h"; }
       const infoIco='<span class="ico">i</span>';
 
       function walletCardHtml(){ return `<div class="card"><h3>Your wallet ${infoIco}<span class="sp"></span><a href="#/wallet">Open wallet →</a></h3>
@@ -333,16 +333,16 @@
         return `<div class="card"><h3>Pending transactions ${infoIco}<span class="sp"></span><a href="#/mempool">Open mempool →</a></h3><div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Amount</th><th>Fee</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }
       function networkCardHtml(){ const synced=caughtUp(); return `<div class="card"><h3>Network ${infoIco}</h3><div class="wlist">
         <span class="l">Status</span><span class="v" style="color:${apisUp>0?'var(--good)':'var(--bad)'}">${apisUp>0?'online':'offline'}</span>
-        <span class="l">Peers</span><span class="v">${stats.peerCount??'—'}</span>
-        <span class="l">Miners</span><span class="v">${stats.minersActive??'—'}</span>
+        <span class="l">Peers</span><span class="v">${stats.peerCount??''}</span>
+        <span class="l">Miners</span><span class="v">${stats.minersActive??''}</span>
         <span class="l">Height</span><span class="v">${chain.height.toLocaleString()}</span>
         <span class="l">Server</span><span class="v">${synced?'in sync':'syncing'} · ${(serverTip.height||0).toLocaleString()} · ${apisUp}/${apis.length} up</span></div>
-        <div class="mut" style="font-size:.78rem;margin-top:.8rem">${MODE==='mainnet'?'Connected to the real public BrowserCoin network over content-addressed REST. Every block is validated locally — the helpers are not authorities.':'Devnet: a solo content-addressed chain at the genesis floor.'}</div></div>`; }
+        <div class="mut" style="font-size:.78rem;margin-top:.8rem">${MODE==='mainnet'?'Connected to the real public BrowserCoin network over content-addressed REST. Every block is validated locally the helpers are not authorities.':'Devnet: a solo content-addressed chain at the genesis floor.'}</div></div>`; }
       function activityCardHtml(n){ const rows=activity().slice(0,n||4);
-        const body=rows.length?rows.map(a=>`<tr><td><span class="badge">${a.status.toUpperCase()}</span></td><td>${a.dir==='in'?'<span class="pos">⟵ recv</span>':a.dir==='out'?'<span class="neg">⟶ sent</span>':'⛏ mined'}</td><td class="mono">${esc(short(a.cp,12))}</td><td class="${a.amt>=0n?'pos':'neg'}">${a.amt>=0n?'+':''}${fmtBRC(a.amt)} BRC</td><td class="mut">${ago(a.when)} ago</td></tr>`).join(""):`<tr><td colspan="5" class="empty">No activity yet — mine a block or receive coins.</td></tr>`;
+        const body=rows.length?rows.map(a=>`<tr><td><span class="badge">${a.status.toUpperCase()}</span></td><td>${a.dir==='in'?'<span class="pos">⟵ recv</span>':a.dir==='out'?'<span class="neg">⟶ sent</span>':'⛏ mined'}</td><td class="mono">${esc(short(a.cp,12))}</td><td class="${a.amt>=0n?'pos':'neg'}">${a.amt>=0n?'+':''}${fmtBRC(a.amt)} BRC</td><td class="mut">${ago(a.when)} ago</td></tr>`).join(""):`<tr><td colspan="5" class="empty">No activity yet mine a block or receive coins.</td></tr>`;
         return `<div class="card"><h3>Recent activity ${infoIco}<span class="sp"></span><a href="#/wallet">View all →</a></h3><div class="scroll"><table><thead><tr><th>Status</th><th>Dir</th><th>Counterparty</th><th>Amount</th><th>When</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }
 
-      function viewHome(){ return `<h1 class="page">Welcome to Holo BRC Miner</h1><div class="sub">A real, content-addressed cryptocurrency you can mine, send and explore — right here in your browser, hologram-native.</div>
+      function viewHome(){ return `<h1 class="page">Welcome to Holo BRC Miner</h1><div class="sub">A real, content-addressed cryptocurrency you can mine, send and explore right here in your browser, hologram-native.</div>
         <div class="grid2">${walletCardHtml()}${miningCardHtml(false)}</div>
         <div class="grid2" style="margin-top:1.1rem">${activityCardHtml(4)}${networkCardHtml()}</div>
         <div class="grid2" style="margin-top:1.1rem">${recentBlocksHtml(5)}${pendingHtml(5)}</div>`; }
@@ -372,7 +372,7 @@
         $("w-actbody") && ($("w-actbody").innerHTML=`<table><thead><tr><th>Status</th><th>Dir</th><th>Counterparty</th><th>Amount</th><th>When</th></tr></thead><tbody>${body}</tbody></table>`); }
 
       function viewMine(){ const d=tipDiffBits(); return `<h1 class="page">Mining</h1><div class="sub">Solve the Argon2id puzzle, win the block, earn the reward. <b>Real</b> proof-of-work via the κ-pinned prism-argon2id engine.</div>
-        <div style="margin-bottom:1rem"><span class="pill ${gateOk()?'':'warn'}"><span class="d"></span><span>${MODE==='devnet'?'Devnet · solo floor chain — blocks land in seconds':`Connected via ${apisUp}/${apis.length} API relays · ${stats.minersActive||0} miners on the network`}</span></span></div>
+        <div style="margin-bottom:1rem"><span class="pill ${gateOk()?'':'warn'}"><span class="d"></span><span>${MODE==='devnet'?'Devnet · solo floor chain blocks land in seconds':`Connected via ${apisUp}/${apis.length} API relays · ${stats.minersActive||0} miners on the network`}</span></span></div>
         <div class="card" style="text-align:center"><div class="mut" style="margin-bottom:.4rem">mining block <b style="color:var(--ink)">#${chain.height+1}</b></div>
           <div class="stat-num acc" style="font-size:3rem" id="mn-hps">${fmtHps(mining?aggHps():0)}</div><div class="mut" id="mn-nh">${mining?`nonce ${lastNonceHex} · hash ${short(lastHashHex,18)}`:'idle'}</div>
           <div style="margin-top:1rem"><button class="startbtn ${mining?'on':''}" id="mn-start">${mining?'Stop mining':'Start mining'}</button></div></div>
@@ -388,8 +388,8 @@
             <div class="l mut" style="font-size:.72rem">CPU power: <span id="mn-cpu">${Math.round(throttle*100)}</span>%</div><input class="slider" id="mn-throttle" type="range" min="5" max="100" value="${Math.round(throttle*100)}" style="width:100%;margin:.4rem 0 1rem"/>
             <div style="display:flex;align-items:center"><span class="l mut" style="font-size:.72rem">Threads: ${coreCount} / ${MAXCORES} available</span><label style="margin-left:auto;font-size:.82rem"><input type="checkbox" id="mn-auto" ${autoThreads?'checked':''} style="width:auto"/> auto</label></div>
             <input class="slider" id="mn-cores" type="range" min="1" max="${MAXCORES}" value="${coreCount}" style="width:100%;margin-top:.4rem" ${autoThreads?'disabled':''}/>
-            <div class="mut" style="font-size:.78rem;margin-top:.6rem">Argon2id is memory-bandwidth bound — adding threads scales sub-linearly (that's the ASIC/GPU resistance). Lower CPU power to keep using your machine.</div></div>
-          <div class="card"><h3>How mining works ${infoIco}</h3><div class="prose"><p>Your browser builds a candidate block from the chain tip, then grinds nonces: for each, it hashes the 148-byte header with memory-hard Argon2id (32 MiB) and wins if the digest falls below the target.</p><p>The winning block is validated by BrowserCoin's real consensus and broadcast to the network (POST /block). Mining uses your CPU heavily — your laptop will warm up.</p></div></div></div>
+            <div class="mut" style="font-size:.78rem;margin-top:.6rem">Argon2id is memory-bandwidth bound adding threads scales sub-linearly (that's the ASIC/GPU resistance). Lower CPU power to keep using your machine.</div></div>
+          <div class="card"><h3>How mining works ${infoIco}</h3><div class="prose"><p>Your browser builds a candidate block from the chain tip, then grinds nonces: for each, it hashes the 148-byte header with memory-hard Argon2id (32 MiB) and wins if the digest falls below the target.</p><p>The winning block is validated by BrowserCoin's real consensus and broadcast to the network (POST /block). Mining uses your CPU heavily your laptop will warm up.</p></div></div></div>
         <div class="card" style="margin-top:1.1rem"><h3>Mining diagnostics ${infoIco}<span class="sp"></span><button class="b sm" id="mn-restart">Restart workers</button></h3>
           <div id="mn-workers" class="scroll"></div></div>`; }
 
@@ -414,20 +414,20 @@
           <div class="card"><h3>Pending transactions ${infoIco}<span class="sp"></span><span class="mut">${mempoolTxs.length} pending · ${fmtBRC(val)} BRC · ${fmtBRC(fees)} fees</span></h3>
           <div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Amount</th><th>Fee</th><th>Nonce</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }
 
-      function viewAbout(){ return `<h1 class="page">About</h1><div class="sub">Holo BRC Miner — BrowserCoin, hologram-native.</div>
-        <div class="card prose"><p>Holo BRC Miner is a faithful, native rebuild of <a href="https://github.com/swompythesecond/BrowserCoin" target="_blank" rel="noopener">BrowserCoin</a> (MIT) inside a holospace. It mines, sends and explores <b>real BRC on the live public network</b> — no install, no extension, no simulation.</p>
-        <ul><li><b>Real Argon2id PoW</b> (32 MiB, 1 pass) via our κ-pinned <code>prism-argon2id</code> engine — byte-identical to BrowserCoin's own verifier, so the blocks it grinds are network-valid.</li>
-        <li><b>BrowserCoin's real consensus</b> (ASERT retarget, account model, Ed25519 signatures) — every block validated locally; the helper servers are not authorities.</li>
-        <li><b>Content-addressed substrate</b> — each block's id is its sha256 κ; the chain is verified by re-derivation (Law L5), and boot resumes from a content-addressed state snapshot.</li>
-        <li><b>Honest:</b> a browser tab is a small miner. At current difficulty, solo block-finding takes a while — proof-of-work can't be shortcut.</li></ul>
+      function viewAbout(){ return `<h1 class="page">About</h1><div class="sub">Holo BRC Miner BrowserCoin, hologram-native.</div>
+        <div class="card prose"><p>Holo BRC Miner is a faithful, native rebuild of <a href="https://github.com/swompythesecond/BrowserCoin" target="_blank" rel="noopener">BrowserCoin</a> (MIT) inside a holospace. It mines, sends and explores <b>real BRC on the live public network</b> no install, no extension, no simulation.</p>
+        <ul><li><b>Real Argon2id PoW</b> (32 MiB, 1 pass) via our κ-pinned <code>prism-argon2id</code> engine byte-identical to BrowserCoin's own verifier, so the blocks it grinds are network-valid.</li>
+        <li><b>BrowserCoin's real consensus</b> (ASERT retarget, account model, Ed25519 signatures) every block validated locally; the helper servers are not authorities.</li>
+        <li><b>Content-addressed substrate</b> each block's id is its sha256 κ; the chain is verified by re-derivation (Law L5), and boot resumes from a content-addressed state snapshot.</li>
+        <li><b>Honest:</b> a browser tab is a small miner. At current difficulty, solo block-finding takes a while proof-of-work can't be shortcut.</li></ul>
         <p class="mut">Monetary policy mirrors BrowserCoin: 50 BRC initial reward, halving every 210,000 blocks, 21,000,000 BRC max supply, ~2.5-minute target block time.</p></div>`; }
 
       function viewDevelopers(){ return `<h1 class="page">Developers</h1><div class="sub">Build on the chain, or inspect how this works.</div>
         <div class="card prose"><p>The protocol is BrowserCoin's, vendored as a content-addressed library:</p>
-        <ul><li><code>_shared/brc-core/holo-core.js</code> — BrowserCoin's real chain + consensus + transactions, as a browser ESM.</li>
-        <li><code>_shared/prism-argon2id/</code> — the κ-pinned Argon2id PoW engine (Law L5, re-derivable).</li>
-        <li><code>brc-worker.js</code> — the multi-core nonce grinder.</li>
-        <li><code>brcminer.html</code> — this app.</li></ul>
+        <ul><li><code>_shared/brc-core/holo-core.js</code> BrowserCoin's real chain + consensus + transactions, as a browser ESM.</li>
+        <li><code>_shared/prism-argon2id/</code> the κ-pinned Argon2id PoW engine (Law L5, re-derivable).</li>
+        <li><code>brc-worker.js</code> the multi-core nonce grinder.</li>
+        <li><code>brcminer.html</code> this app.</li></ul>
         <p><b>REST endpoints</b> (the network helpers, content-addressed):</p>
         <ul><li><code>GET /tip</code> · <code>GET /blocks?fromHeight=N&max=M</code> · <code>POST /block</code> · <code>GET /mempool</code> · <code>POST /txs</code> · <code>GET /stats</code></li></ul>
         <p>Addresses are Ed25519 public keys (64 hex). A transaction signs over <code>chainId | from | to | amount | fee | nonce</code>. Witness: <code>brcminer-witness.mjs</code>.</p></div>`; }
@@ -442,13 +442,13 @@
           <div class="l mut" style="font-size:.72rem">CPU power: <span id="set-cpu">${Math.round(throttle*100)}</span>%</div><input class="slider" id="set-throttle" type="range" min="5" max="100" value="${Math.round(throttle*100)}" style="width:100%;margin:.4rem 0 1rem"/>
           <div style="display:flex;align-items:center"><span class="l mut" style="font-size:.72rem">Threads: ${coreCount} / ${MAXCORES}</span><label style="margin-left:auto;font-size:.82rem"><input type="checkbox" id="set-auto" ${autoThreads?'checked':''} style="width:auto"/> auto (use all cores)</label></div>
           <input class="slider" id="set-cores" type="range" min="1" max="${MAXCORES}" value="${coreCount}" style="width:100%;margin-top:.4rem" ${autoThreads?'disabled':''}/>
-          <div class="field"><label>Your private key (hex) — keep secret</label><div class="row" style="margin-top:0"><button class="b sm" id="set-export">Copy private key</button></div></div></div></div>`; }
+          <div class="field"><label>Your private key (hex) keep secret</label><div class="row" style="margin-top:0"><button class="b sm" id="set-export">Copy private key</button></div></div></div></div>`; }
 
       // ── render + wiring ───────────────────────────────────────────────────────────
       function setThrottle(v){ throttle=Math.max(0.05,Math.min(1,v/100)); localStorage.setItem("brc.throttle",throttle); if(mining){ dispatch(); } }
       function setCores(v){ coreCount=Math.max(1,Math.min(MAXCORES,v)); localStorage.setItem("brc.cores",coreCount); if(mining){ spawn(); dispatch(); } }
       function copy(t){ navigator.clipboard?.writeText(t); toast("Copied"); }
-      function toggleMine(){ if(!engineOk){ toast("engine not verified","err"); return; } if(mining) stopMining(); else if(!gateOk()){ toast(MODE==='mainnet'?"still syncing to the live tip — mining starts when caught up":"not ready","err"); } else startMining(); render(); }
+      function toggleMine(){ if(!engineOk){ toast("engine not verified","err"); return; } if(mining) stopMining(); else if(!gateOk()){ toast(MODE==='mainnet'?"still syncing to the live tip mining starts when caught up":"not ready","err"); } else startMining(); render(); }
 
       function wireWalletCommon(prefix){ const c=$(prefix+"-copy"); if(c)c.onclick=()=>copy(key.address); const q=$(prefix+"-qr"); if(q)paintQr(q,key.address); }
 
@@ -473,7 +473,7 @@
         else if(r==="/developers"){ v.innerHTML=viewDevelopers(); }
         else if(r==="/settings"){ v.innerHTML=viewSettings();
           for(const b of $("set-mode").children) b.onclick=()=>{ const m=b.dataset.m; if(m===MODE)return; localStorage.setItem("brc.mode",m); location.reload(); };
-          $("set-save").onclick=()=>{ const list=$("set-apis").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); if(list.length){ apis=list; localStorage.setItem("brc.apis",JSON.stringify(list)); toast("saved — reconnecting"); location.reload(); } };
+          $("set-save").onclick=()=>{ const list=$("set-apis").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); if(list.length){ apis=list; localStorage.setItem("brc.apis",JSON.stringify(list)); toast("saved reconnecting"); location.reload(); } };
           $("set-reset").onclick=()=>{ localStorage.removeItem("brc.apis"); apis=MAINNET_APIS.slice(); render(); };
           $("set-throttle").oninput=e=>{ setThrottle(+e.target.value); $("set-cpu").textContent=Math.round(throttle*100); };
           $("set-auto").onchange=e=>{ autoThreads=e.target.checked; localStorage.setItem("brc.auto",autoThreads?"1":"0"); if(autoThreads) setCores(MAXCORES); render(); };
@@ -482,8 +482,8 @@
 
       // hot-number updater (doesn't rebuild inputs)
       function paintLive(){ const r=route();
-        $("ns-height")&&($("ns-height").textContent=chain.height.toLocaleString()); $("ns-miners")&&($("ns-miners").textContent=stats.minersActive??"—");
-        $("ns-peers")&&($("ns-peers").textContent=stats.peerCount??"—"); $("ns-diff")&&($("ns-diff").textContent=tipDiffBits()+" bits");
+        $("ns-height")&&($("ns-height").textContent=chain.height.toLocaleString()); $("ns-miners")&&($("ns-miners").textContent=stats.minersActive??"");
+        $("ns-peers")&&($("ns-peers").textContent=stats.peerCount??""); $("ns-diff")&&($("ns-diff").textContent=tipDiffBits()+" bits");
         const synced=caughtUp()||MODE==="devnet"; const d=$("ns-dot"); if(d){ d.className="dot "+(apisUp>0||MODE==="devnet"?"on":""); } $("ns-status")&&($("ns-status").textContent= MODE==="devnet"?"devnet":(syncing?"syncing…":(synced?"online · in sync":"syncing…")));
         if(r==="/"){ $("m-hps")&&($("m-hps").textContent=fmtHps(mining?aggHps():0)); $("m-start")&&($("m-start").textContent=mining?"Stop":"Start")&&($("m-start").className="startbtn "+(mining?"on":"")); $("hi-bal")&&($("hi-bal").innerHTML=esc(fmtBRC(myBalance()))+'<span class="u">BRC</span>'); $("m-block")&&($("m-block").innerHTML=(mining?`mining block #${chain.height+1}`:'idle')+` <span class="mut">· ~${(expHashes()/1e6).toFixed(2)}M hashes/block</span>`); }
         if(r==="/mine"){ $("mn-hps")&&($("mn-hps").textContent=fmtHps(mining?aggHps():0)); $("mn-nh")&&($("mn-nh").textContent=mining?`nonce ${lastNonceHex} · hash ${short(lastHashHex,18)}`:'idle'); $("mn-est")&&($("mn-est").textContent=estSolve()); $("mn-sb")&&($("mn-sb").textContent=sessionBlocks); $("mn-sr")&&($("mn-sr").textContent=fmtBRC(sessionReward)+" BRC"); $("mn-start")&&($("mn-start").textContent=mining?"Stop mining":"Start mining")&&($("mn-start").className="startbtn "+(mining?"on":"")); renderWorkers(); }
@@ -516,7 +516,7 @@
 
       boot();
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

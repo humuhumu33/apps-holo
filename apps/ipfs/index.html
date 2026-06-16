@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo IPFS — Hologram OS</title>
-    <meta name="description" content="Holo IPFS — the InterPlanetary File System, hologram-native: browse the entire IPFS/IPLD space as easily as the web. Every block is re-derived against its CID in the browser (Law L5 = the IETF Trustless Gateway contract), so no gateway is trusted. Open CIDs, ipfs:// and ipns:// links and DNSLink sites, walk UnixFS directories, preview files, discover providers, add files to get real CIDs with no daemon, and pin-to-own into the content-addressed κ-store. No simulation: real on-network content, verified." />
+    <title>Holo IPFS Hologram OS</title>
+    <meta name="description" content="Holo IPFS the InterPlanetary File System, hologram-native: browse the entire IPFS/IPLD space as easily as the web. Every block is re-derived against its CID in the browser (Law L5 = the IETF Trustless Gateway contract), so no gateway is trusted. Open CIDs, ipfs:// and ipns:// links and DNSLink sites, walk UnixFS directories, preview files, discover providers, add files to get real CIDs with no daemon, and pin-to-own into the content-addressed κ-store. No simulation: real on-network content, verified." />
     <meta name="holo-app" content="Holo IPFS" />
     <!-- Shared mobile-conformance layer every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <style>
       :root {
@@ -172,7 +172,7 @@
   </head>
   <body>
     <div id="bar">
-      <span class="brand" id="homeBtn" title="Holo Home — the front page of the dweb" style="cursor:pointer">
+      <span class="brand" id="homeBtn" title="Holo Home the front page of the dweb" style="cursor:pointer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 12l8.66-5M12 12v10M12 12L3.34 7"/></svg>
         Holo IPFS <span class="tag">· holospace</span>
       </span>
@@ -188,8 +188,8 @@
         <button id="goBtn">Open</button>
       </div>
       <div class="hud">
-        <span id="verify" title="Law L5: every block is re-derived against its CID in this browser. The gateway is never trusted.">κ —</span>
-        <span id="lat" title="which trustless gateway won the race, and its round-trip">⚡ —</span>
+        <span id="verify" title="Law L5: every block is re-derived against its CID in this browser. The gateway is never trusted.">κ </span>
+        <span id="lat" title="which trustless gateway won the race, and its round-trip">⚡ </span>
       </div>
       <div id="viewToggle" title="Render the site (every subresource verified by the service worker) vs browse the verified file tree">
         <button data-mode="site" class="on" disabled>Site</button>
@@ -202,7 +202,7 @@
       <div id="main">
         <div id="crumbs" style="display:none"></div>
         <div id="siteWrap">
-          <iframe id="siteFrame" title="IPFS site — every subresource is re-derived against its CID by the service worker before it loads"
+          <iframe id="siteFrame" title="IPFS site every subresource is re-derived against its CID by the service worker before it loads"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
           <div id="siteVeil"><span class="sv"><b></b> Verifying every block…</span></div>
         </div>
@@ -218,12 +218,12 @@
         </div>
         <div class="card">
           <h3>Add to IPFS · no daemon</h3>
-          <div id="drop">Drop a file here — its <b>real CID</b> is computed in your browser (UnixFS, sha2-256), then pin-to-own.</div>
+          <div id="drop">Drop a file here its <b>real CID</b> is computed in your browser (UnixFS, sha2-256), then pin-to-own.</div>
           <div id="saverow" style="display:flex;gap:.35rem;margin-top:.6rem">
             <input id="saveUrl" class="mono" autocomplete="off" spellcheck="false" placeholder="https://any-web-page.com" style="flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius: var(--holo-radius-sm, 8px);color:var(--ink);padding:.42rem .5rem;font-size: var(--holo-text-sm, 1rem)" />
             <button id="saveUrlBtn" class="pill cta" style="white-space:nowrap">Save page</button>
           </div>
-          <div style="color:var(--dim);font-size: var(--holo-text-sm, 1rem);margin-top:.4rem">Snapshots a live web page into a single self-contained file → a verifiable CID you own. An archive — faithful to what was fetched, self-verifying from then on.</div>
+          <div style="color:var(--dim);font-size: var(--holo-text-sm, 1rem);margin-top:.4rem">Snapshots a live web page into a single self-contained file → a verifiable CID you own. An archive faithful to what was fetched, self-verifying from then on.</div>
         </div>
         <div class="card" id="statsCard" style="display:none">
           <h3>This object</h3>
@@ -312,8 +312,8 @@
       const short = (s, n = 14) => { s = String(s); return s.length > 2 * n + 1 ? s.slice(0, n) + "…" + s.slice(-n) : s; };
       const fmtSize = (n) => { if (n == null) return ""; const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + " " + u[i]; };
       function setVerify(state, text) { const v = $("verify"); v.className = state; v.textContent = text; }
-      const gwHost = (gw) => { if (!gw) return "—"; if (gw === "static") return "bundled (offline)"; try { return gw.includes("://") ? new URL(gw).host : gw; } catch { return gw; } };
-      function setLat(gw, ms) { $("lat").innerHTML = gw ? `⚡ <b>${gwHost(gw)}</b> · ${ms}ms` : "⚡ —"; }
+      const gwHost = (gw) => { if (!gw) return ""; if (gw === "static") return "bundled (offline)"; try { return gw.includes("://") ? new URL(gw).host : gw; } catch { return gw; } };
+      function setLat(gw, ms) { $("lat").innerHTML = gw ? `⚡ <b>${gwHost(gw)}</b> · ${ms}ms` : "⚡ "; }
 
       const FOLDER = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
       const FILE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
@@ -520,7 +520,7 @@
         else if (mime === "application/pdf") { const f = document.createElement("iframe"); f.src = url; box.appendChild(f); }
         else if (mime === "text/html") { const f = document.createElement("iframe"); f.sandbox = "allow-scripts allow-popups"; f.srcdoc = new TextDecoder().decode(bytes); box.appendChild(f); }
         else if (bytes.length < 2_000_000 && (mime.startsWith("text/") || mime === "application/json" || mime === "application/xml")) { const pre = document.createElement("pre"); pre.textContent = new TextDecoder().decode(bytes); box.appendChild(pre); }
-        else { box.innerHTML = `<div style="padding:1.2rem;color:var(--dim)">${fmtSize(bytes.length)} · ${escapeHtml(mime)} — binary. Use Download or Pin.</div>`; }
+        else { box.innerHTML = `<div style="padding:1.2rem;color:var(--dim)">${fmtSize(bytes.length)} · ${escapeHtml(mime)} binary. Use Download or Pin.</div>`; }
       }
       function renderText(text, mime, res) { const v = $("view"); v.innerHTML = ""; v.appendChild(fileHeader(res, curName()).el); const box = document.createElement("div"); box.className = "pbox"; const pre = document.createElement("pre"); pre.textContent = text; box.appendChild(pre); v.appendChild(box); }
       function renderCbor(res) { const v = $("view"); v.innerHTML = ""; v.appendChild(fileHeader(res, curName()).el); const box = document.createElement("div"); box.className = "pbox"; const pre = document.createElement("pre"); pre.textContent = JSON.stringify(res.info.value, (k, val) => (val instanceof Uint8Array ? "0x" + IPFS.toHex(val) : val), 2); box.appendChild(pre); v.appendChild(box); }
@@ -548,7 +548,7 @@
         const c = parseTry(res.cid);
         const rows = [
           ["CID", short(res.cid, 12)], ["codec", res.codec], ["multihash", res.hash], ["kind", res.kind],
-          ["did:holo", res.did ? short(res.did, 12) : "—"], ["holo://", short(res.holo, 12)],
+          ["did:holo", res.did ? short(res.did, 12) : ""], ["holo://", short(res.holo, 12)],
           ["source", gwHost(res.gw)], ["verify", "block re-derived ✓"],
         ];
         $("stats").innerHTML = rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span class="v" title="${escapeHtml(String(v))}">${escapeHtml(String(v))}</span></div>`).join("");
@@ -556,7 +556,7 @@
       const parseTry = (c) => { try { return IPFS.parseCID(c); } catch { return null; } };
 
       // ── providers discovery (delegated routing /routing/v1) — best-effort ────────────
-      const filecoinNote = () => '<div class="pv fc">⬡ Filecoin: content backed by a storage deal is retrievable via w3s.link, which is in the gateway race — so persistence (Filecoin) and retrieval (IPFS) are one address.</div>';
+      const filecoinNote = () => '<div class="pv fc">⬡ Filecoin: content backed by a storage deal is retrievable via w3s.link, which is in the gateway race so persistence (Filecoin) and retrieval (IPFS) are one address.</div>';
       async function discoverProviders(cid) {
         const card = $("provCard"), box = $("providers");
         card.style.display = "block"; box.innerHTML = '<div class="pv"><span class="spin"></span> finding providers…</div>';
@@ -602,7 +602,7 @@
         const host = new URL(url).host;
         toast(`snapshotting ${host}…`);
         const page = await fetchResource(url);
-        if (!page) { toast("could not fetch the page (CORS/network — run holo-serve, or add ?cors=<proxy>)"); return; }
+        if (!page) { toast("could not fetch the page (CORS/network run holo-serve, or add ?cors=<proxy>)"); return; }
         const single = await SNAP.inlineHtml(new TextDecoder().decode(page.bytes), url, fetchResource);
         const bytes = new TextEncoder().encode(single);
         const res = await ask({ type: "add", name: "index.html", bytes: bytes.buffer, wrap: "index.html" });
@@ -617,12 +617,12 @@
         const v = $("view"); v.innerHTML = "";
         const el = document.createElement("div"); el.id = "preview";
         el.innerHTML = `<div class="ptitle"><span class="nm">${escapeHtml(name)}</span><span class="badge v">CID computed locally</span></div>
-          <p style="color:var(--dim);margin:0">Same bytes, addressed on every axis (ADR-022/025). These are real IPFS CIDs — no daemon ran.</p>
+          <p style="color:var(--dim);margin:0">Same bytes, addressed on every axis (ADR-022/025). These are real IPFS CIDs no daemon ran.</p>
           <div class="kv">
             <span class="k">UnixFS root</span><span class="v">${res.root} <span class="copy" data-c="${res.root}">⧉</span></span>
             <span class="k">sha2-256 CID</span><span class="v">${res.dual.sha256} <span class="copy" data-c="${res.dual.sha256}">⧉</span></span>
             <span class="k">blake3 CID</span><span class="v">${res.dual.blake3} <span class="copy" data-c="${res.dual.blake3}">⧉</span></span>
-            <span class="k">did:holo</span><span class="v">${res.did || "—"} <span class="copy" data-c="${res.did || ""}">⧉</span></span>
+            <span class="k">did:holo</span><span class="v">${res.did || ""} <span class="copy" data-c="${res.did || ""}">⧉</span></span>
             <span class="k">holo://</span><span class="v">${res.holo} <span class="copy" data-c="${res.holo}">⧉</span></span>
             <span class="k">blocks · size</span><span class="v">${res.count} block(s) · ${fmtSize(res.size)}</span>
           </div>
@@ -661,7 +661,7 @@
         const kind = mime.startsWith("video/") ? "video" : mime.startsWith("audio/") ? "audio" : mime.startsWith("image/") ? "image" : "file";
         const msg = { type: "holo-open", kind, mime, name, cid, holo: IPFS.holoUri(cid), src: dataUrl };
         let sent = false; try { if (parent !== window) { parent.postMessage(msg, "*"); sent = true; } } catch {}
-        toast(sent ? "handed to host holospace" : "no host frame — use Download");
+        toast(sent ? "handed to host holospace" : "no host frame use Download");
       }
       function showError(msg) { const v = $("view"); v.innerHTML = `<div class="card" style="border-color:#4a1d1d"><h3 style="color:var(--bad)">could not open</h3><div style="color:var(--dim)">${escapeHtml(msg)}</div><p style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)">Trustless gateways may be busy or the CID may be unprovided. Try another CID, or check the Providers panel.</p></div>`; }
       const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -670,7 +670,7 @@
       function showHome() {
         applyMode("files"); $("siteWrap").classList.remove("on"); $("main").classList.remove("site");
         $("crumbs").style.display = "none"; $("statsCard").style.display = "none"; $("provCard").style.display = "none";
-        $("addr").value = ""; setVerify("", "κ —"); setLat(null);
+        $("addr").value = ""; setVerify("", "κ "); setLat(null);
         buildHome(); renderYourDweb();
         try { parent !== window && parent.postMessage({ type: "holo-ipfs-status", home: true }, "*"); } catch {}
       }
@@ -686,15 +686,15 @@
         const h = document.createElement("div"); h.id = "home";
         const hero = document.createElement("div"); hero.className = "home-hero";
         hero.innerHTML = `<h1>The front page of the dweb</h1>
-          <p>One address bar for it all — paste a CID, an <b>ipfs://</b> / <b>ipns://</b> link, a <b>DNSLink</b> site, an <b>ENS</b> name, or just search.
-          IPFS, ENS, the web, web3 and Hologram apps are one content-addressed graph here, and <b>every page is verified in your browser</b> — not trusted.</p>
+          <p>One address bar for it all paste a CID, an <b>ipfs://</b> / <b>ipns://</b> link, a <b>DNSLink</b> site, an <b>ENS</b> name, or just search.
+          IPFS, ENS, the web, web3 and Hologram apps are one content-addressed graph here, and <b>every page is verified in your browser</b> not trusted.</p>
           <div class="subs"><span><b>✓</b> trustless · Law L5</span><span><b>⬡</b> IPFS + Filecoin</span><span><b>ⓔ</b> ENS + DNSLink</span><span><b>◰</b> holospace apps</span><span><b>∞</b> one UOR substrate</span></div>`;
         h.appendChild(hero);
         if (results) {
           const sec = document.createElement("div"); sec.className = "sect";
           sec.innerHTML = `<div class="shead"><h2>Results</h2><span class="note">${results.length} match(es) across the dweb · or press Enter to resolve it directly</span></div>`;
           const grid = document.createElement("div"); grid.className = "tiles";
-          if (!results.length) grid.innerHTML = '<div style="color:var(--dim)">nothing in the directory — press Enter to resolve it as a CID / name / URL.</div>';
+          if (!results.length) grid.innerHTML = '<div style="color:var(--dim)">nothing in the directory press Enter to resolve it as a CID / name / URL.</div>';
           results.forEach((e) => grid.appendChild(tileEl(e))); sec.appendChild(grid); h.appendChild(sec);
         } else {
           for (const s of DWEB.SECTIONS) {
@@ -704,7 +704,7 @@
             s.entries.forEach((e) => grid.appendChild(tileEl(e))); sec.appendChild(grid); h.appendChild(sec);
           }
           const asec = document.createElement("div"); asec.className = "sect";
-          asec.innerHTML = `<div class="shead"><h2>Hologram apps</h2><span class="note">native holospaces — first-class citizens of the same substrate</span></div>`;
+          asec.innerHTML = `<div class="shead"><h2>Hologram apps</h2><span class="note">native holospaces first-class citizens of the same substrate</span></div>`;
           const ag = document.createElement("div"); ag.className = "apps";
           for (const a of DWEB.APPS) { const el = document.createElement("div"); el.className = "app"; el.title = "holo://" + a.id; el.innerHTML = `<span class="dot" style="background:${a.accent}"></span><div><div class="an">${escapeHtml(a.name)}</div><div class="ad">${escapeHtml(a.desc)}</div></div>`; el.onclick = () => openApp(a); ag.appendChild(el); }
           asec.appendChild(ag); h.appendChild(asec);
@@ -729,7 +729,7 @@
         let html = "";
         if (pins.length) html += `<div style="font-size: var(--holo-text-sm, 1rem);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:.2rem 0">Owned · offline</div>` + pins.slice(0, 6).map((p) => item(p.name || short(p.cid, 10), p.cid, p.holo || p.cid)).join("");
         if (recents.length) html += `<div style="font-size: var(--holo-text-sm, 1rem);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:.4rem 0 .2rem">Recent</div>` + recents.map((r) => item(r.label, r.addr)).join("");
-        if (!pins.length && !recents.length) html = '<div class="empty">Nothing yet. Open a CID or site, then <b>Pin · own it</b> — your owned content + history live here, content-addressed and portable.</div>';
+        if (!pins.length && !recents.length) html = '<div class="empty">Nothing yet. Open a CID or site, then <b>Pin · own it</b> your owned content + history live here, content-addressed and portable.</div>';
         box.innerHTML = html = '<div class="yd">' + html + '</div>';
         box.querySelectorAll(".yi").forEach((el) => el.onclick = () => go(el.dataset.go));
       }
@@ -772,6 +772,6 @@
       window.holoIpfs.ready = true;
       try { parent !== window && parent.postMessage({ type: "holo-ipfs-ready", version: IPFS.VERSION }, "*"); } catch {}
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>

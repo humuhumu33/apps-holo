@@ -4,7 +4,7 @@
   "items": [
     {
       "id": "dev-bbb-2160",
-      "title": "Big Buck Bunny — 4K",
+      "title": "Big Buck Bunny 4K",
       "sourceId": "bbb",
       "sourceKappa": "sha256:2a338a2bc796086be42f2b9c85a6efdd2198f5e88c92f5ce0332bf141b8f4edd",
       "height": 2160,
@@ -23,7 +23,7 @@
       "runtimeSec": 10,
       "bytes": 13785203,
       "receipt": "video/dev/dev-bbb-2160/receipt.jsonld",
-      "blurb": "Big Buck Bunny, developed from 360p to 4K and pinned as a content-addressed object you own — served O(1), Law-L5 verified."
+      "blurb": "Big Buck Bunny, developed from 360p to 4K and pinned as a content-addressed object you own served O(1), Law-L5 verified."
     }
   ]
 }

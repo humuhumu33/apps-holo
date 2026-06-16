@@ -5,7 +5,7 @@
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A real AI that thinks entirely in your browser — no server, no cloud, no API key.",
+  "summary": "A real AI that thinks entirely in your browser no server, no cloud, no API key.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "ProductivityApplication",

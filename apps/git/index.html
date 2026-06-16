@@ -9,8 +9,8 @@
          the whole forge — code + issues + pull requests — runs serverless in the tab. -->
     <title>Holo Git</title>
     <link rel="icon" href="/.holo/sha256/d6b1ebebae5132c2a1169af9c2094776a80d13e0169e2be8a0c1ad82e5acbd19.png" data-holo-shared="favicon.png" />
-    <meta name="description" content="Holo Git — a completely serverless, end-to-end-encrypted, content-addressed git forge (Gitea, hologram-native). Code lives as git objects in a deduplicated κ-store; issues, pull requests, reviews and merges are a conflict-free CvRDT; clone/fetch/push are 'fetch the reachable oids I lack' over a content-blind relay. Runs entirely in the browser tab — a shared repo IS its content address (holo://κ)." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Git a completely serverless, end-to-end-encrypted, content-addressed git forge (Gitea, hologram-native). Code lives as git objects in a deduplicated κ-store; issues, pull requests, reviews and merges are a conflict-free CvRDT; clone/fetch/push are 'fetch the reachable oids I lack' over a content-blind relay. Runs entirely in the browser tab a shared repo IS its content address (holo://κ)." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark;
         --bg:var(--holo-bg); --panel:var(--holo-surface); --panel2:var(--holo-surface-2); --line:var(--holo-border); --line2:color-mix(in srgb, var(--holo-border) 55%, var(--holo-ink)); --dim:var(--holo-ink-dim); --ink:var(--holo-ink); --ink2:var(--holo-ink);
@@ -195,7 +195,7 @@
       <span class="srch"><input class="search" id="search" placeholder="Search repositories…" /></span>
       <span class="peers" id="peers" title="people in this workspace (live)"></span>
       <button class="tbtn ghost" id="identityBtn" title="your identity">👤</button>
-      <button class="tbtn ghost" id="shareBtn" title="share — mints a workspace link (room secret in the URL fragment, never sent to a server)">⤴ Share</button>
+      <button class="tbtn ghost" id="shareBtn" title="share mints a workspace link (room secret in the URL fragment, never sent to a server)">⤴ Share</button>
       <button class="tbtn cta" id="newBtn">＋ New</button>
     </div>
 
@@ -237,7 +237,7 @@
     <div class="overlay hidden" id="shareDlg"><div class="dlg">
       <h2>Share this workspace</h2>
       <div class="body">
-        <p class="muted small">Anyone with this link joins the SAME live forge — code, issues and pull requests sync peer-to-peer, end-to-end-encrypted. The room secret rides the URL <b>#fragment</b>, so it is never sent to any server.</p>
+        <p class="muted small">Anyone with this link joins the SAME live forge code, issues and pull requests sync peer-to-peer, end-to-end-encrypted. The room secret rides the URL <b>#fragment</b>, so it is never sent to any server.</p>
         <div class="field"><label>Workspace link</label><input class="tin mono" id="shareUrl" readonly /></div>
       </div>
       <div class="foot"><button class="tbtn ghost" data-close>Close</button><button class="tbtn cta" id="shareCopy">Copy link</button></div>
@@ -278,7 +278,7 @@
       (async () => { try {
         const buf = new Uint8Array(await (await fetch(location.pathname, { cache: "no-store" })).arrayBuffer());
         selfKappa = "sha256:" + Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), (b) => b.toString(16).padStart(2, "0")).join("");
-        $("kaddr").textContent = "holo://" + selfKappa.slice(0, 18) + "…"; $("kaddr").title = "holo://" + selfKappa + " — this page re-derives to its content hash (Law L5)";
+        $("kaddr").textContent = "holo://" + selfKappa.slice(0, 18) + "…"; $("kaddr").title = "holo://" + selfKappa + " this page re-derives to its content hash (Law L5)";
         $("ver").textContent = "✓ κ"; $("ver").classList.add("ok");
       } catch {} })();
 
@@ -302,7 +302,7 @@
       async function makeSync() {
         const s = relayUrl.startsWith("ws") ? new WsKappaSync(relayUrl) : new BrokerKappaSync(DEFAULT_BROKER);
         const ok = await Promise.race([s.ready.then(() => true).catch(() => false), new Promise((r) => setTimeout(() => r(false), 3500))]);
-        if (!ok) { try { s.close && s.close(); } catch {} toast("offline — working locally; everything is content-addressed (holo://κ)"); return new OfflineSync(); }
+        if (!ok) { try { s.close && s.close(); } catch {} toast("offline working locally; everything is content-addressed (holo://κ)"); return new OfflineSync(); }
         return s;
       }
 
@@ -661,7 +661,7 @@
         return out;
       }
       function emptyRepo(owner, repo, cloneUrl) {
-        return `<div class="fileview"><div class="fhead">Quick setup — this repository is empty</div><div style="padding:1rem">
+        return `<div class="fileview"><div class="fhead">Quick setup this repository is empty</div><div style="padding:1rem">
           <p class="muted">Content address: <span class="mono">${esc(cloneUrl)}</span></p>
           <button class="tbtn cta" id="erAdd">＋ Create a file</button></div></div>`;
       }
@@ -804,7 +804,7 @@
         </div>${(i.assignees || []).map((a) => avatar(a)).join("")}</div>`;
       function openNewIssue(owner, repo) {
         $("gTitle").textContent = "New issue";
-        $("gBody").innerHTML = `<div class="field"><label>Title</label><input class="tin" id="niTitle" placeholder="Title" /></div><div class="field"><label>Description (markdown — supports #refs, @mentions, task lists, tables)</label><textarea class="ta" id="niBody" placeholder="Leave a description…"></textarea></div>`;
+        $("gBody").innerHTML = `<div class="field"><label>Title</label><input class="tin" id="niTitle" placeholder="Title" /></div><div class="field"><label>Description (markdown supports #refs, @mentions, task lists, tables)</label><textarea class="ta" id="niBody" placeholder="Leave a description…"></textarea></div>`;
         $("gOk").textContent = "Create issue";
         showGeneric(async () => { const t = $("niTitle").value.trim(); if (!t) { toast("title required"); return false; } const i = await gt.createIssue(owner, repo, { title: t, body: $("niBody").value }); toast("opened #" + i.number); nav(`/${owner}/${repo}/issues/${i.number}`); return true; });
       }
@@ -849,7 +849,7 @@
       async function openIssueLabelPicker(owner, repo, number, current) {
         const labels = await gt.listLabels(owner, repo); const cur = new Set(current.map((l) => l.id));
         $("gTitle").textContent = "Apply labels";
-        $("gBody").innerHTML = labels.length ? labels.map((l) => `<label class="chk" style="display:flex;margin:.35rem 0"><input type="checkbox" data-lbl="${esc(l.id)}" ${cur.has(l.id) ? "checked" : ""}> ${labelChip(l)} <span class="muted small">${esc(l.description || "")}</span></label>`).join("") : '<p class="muted small">No labels — create some from the Labels manager first.</p>';
+        $("gBody").innerHTML = labels.length ? labels.map((l) => `<label class="chk" style="display:flex;margin:.35rem 0"><input type="checkbox" data-lbl="${esc(l.id)}" ${cur.has(l.id) ? "checked" : ""}> ${labelChip(l)} <span class="muted small">${esc(l.description || "")}</span></label>`).join("") : '<p class="muted small">No labels create some from the Labels manager first.</p>';
         $("gOk").textContent = "Apply";
         showGeneric(async () => { const ids = [...$("gBody").querySelectorAll("[data-lbl]:checked")].map((c) => c.dataset.lbl); await gt.setIssueLabels(owner, repo, number, ids); render(); return true; });
       }
@@ -912,7 +912,7 @@
                 <button class="tbtn cta" id="mergeBtn">⇄ Merge pull request</button>
                 <label class="chk small"><input type="checkbox" id="delHead"> delete branch</label></div></div>`;
           const reviewBox = `<div class="comment"><div class="chead">Reviews</div><div class="cbody">
-            ${reviews.length ? reviews.map((r) => `<div style="margin:.3rem 0">${avatar(r.user)} <b>${esc(r.user.login)}</b> <span class="review-badge ${esc(r.state)}">${REVIEW_LABEL[r.state] || r.state}</span> ${r.body ? `<span class="muted small">— ${esc(r.body)}</span>` : ""}</div>`).join("") : '<span class="muted small">No reviews yet.</span>'}
+            ${reviews.length ? reviews.map((r) => `<div style="margin:.3rem 0">${avatar(r.user)} <b>${esc(r.user.login)}</b> <span class="review-badge ${esc(r.state)}">${REVIEW_LABEL[r.state] || r.state}</span> ${r.body ? `<span class="muted small"> ${esc(r.body)}</span>` : ""}</div>`).join("") : '<span class="muted small">No reviews yet.</span>'}
             ${!p.merged && p.state !== "closed" ? `<hr style="border-color:var(--line)"><div class="field"><label>Submit a review</label><textarea class="ta" id="revBody" placeholder="Optional review comment…"></textarea></div>
               <div style="display:flex;gap:8px"><select class="branch" id="revState"><option value="COMMENT">Comment</option><option value="APPROVE">Approve</option><option value="REQUEST_CHANGES">Request changes</option></select><button class="tbtn cta" id="revSubmit">Submit review</button></div>` : ""}
           </div></div>`;
@@ -1015,7 +1015,7 @@
         };
       })();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

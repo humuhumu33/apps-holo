@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Capture — Hologram OS</title>
-    <meta name="description" content="Holo Capture — Flameshot, hologram-native: capture your screen with the W3C Screen Capture API, annotate with Flameshot's full tool set (pencil, line, arrow, rectangle, circle, marker, text, pixelate/blur, numbered counter), then copy, save, pin or share — every capture content-addressed (holo://κ) and κ-verified. Runs entirely in the browser." />
+    <title>Holo Capture Hologram OS</title>
+    <meta name="description" content="Holo Capture Flameshot, hologram-native: capture your screen with the W3C Screen Capture API, annotate with Flameshot's full tool set (pencil, line, arrow, rectangle, circle, marker, text, pixelate/blur, numbered counter), then copy, save, pin or share every capture content-addressed (holo://κ) and κ-verified. Runs entirely in the browser." />
     <meta name="holo-app" content="Holo Capture" />
     <!-- Shared mobile-conformance layer every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --acc: var(--holo-accent); }
       * { box-sizing: border-box; }
@@ -134,7 +134,7 @@
       <span class="ver" id="ver" title="Law L5: the exported capture re-derives to its κ"></span>
       <span class="sp"></span>
       <span class="stat" id="stat"></span>
-      <button id="newBtn" class="cta" title="New capture — Screen Capture API" data-holo-shortcut="mod+N">+ New capture</button>
+      <button id="newBtn" class="cta" title="New capture Screen Capture API" data-holo-shortcut="mod+N">+ New capture</button>
       <button id="undoBtn" title="Undo" data-holo-shortcut="mod+Z" disabled>↶</button>
       <button id="redoBtn" title="Redo" data-holo-shortcut="mod+Shift+Z" disabled>↷</button>
       <button id="copyBtn" title="Copy to clipboard" data-holo-shortcut="mod+C" disabled>Copy</button>
@@ -162,7 +162,7 @@
           </svg>
         </div>
         <h1>Capture anything</h1>
-        <p>Grab your screen, a window or a tab with the W3C Screen Capture API — then annotate with
+        <p>Grab your screen, a window or a tab with the W3C Screen Capture API then annotate with
           Flameshot's full tool set and copy, save, pin or share. Every capture is content-addressed.</p>
         <div class="opts">
           <button id="capScreen" class="cta">Capture screen</button>
@@ -267,7 +267,7 @@
 
       // ── capture sources ─────────────────────────────────────────────────────────────
       async function captureScreen(preferTab) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast("Screen Capture API unavailable — open or paste an image instead"); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast("Screen Capture API unavailable open or paste an image instead"); return; }
         let stream;
         try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1 }, audio: false, preferCurrentTab: !!preferTab }); }
         catch (e) { if (e && e.name === "NotAllowedError") return; toast("capture cancelled"); return; }
@@ -510,7 +510,7 @@
       async function copyToClipboard() {
         try { const res = await flatten("png"); await settleKappa(res);
           if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ "image/png": res.blob })]); toast("copied · " + short(res.kappa)); }
-          else { downloadBlob(res.blob, "capture.png"); toast("clipboard unavailable — downloaded instead"); }
+          else { downloadBlob(res.blob, "capture.png"); toast("clipboard unavailable downloaded instead"); }
         } catch (e) { toast("copy failed: " + e.message); }
       }
       async function saveCapture() {
@@ -539,7 +539,7 @@
         try { const res = await flatten("png"); await settleKappa(res); const dataUrl = await blobToDataUrl(res.blob);
           const msg = { type: "holo-open", kind: "image", mime: "image/png", kappa: res.kappa, dataUrl, name: "capture.png" };
           let sent = false; try { if (parent !== window) { parent.postMessage(msg, "*"); sent = true; } } catch {}
-          toast(sent ? "handed to host holospace" : "no host frame — saved to κ-store"); if (!sent) await putInStore(res.kappa, res.bytes);
+          toast(sent ? "handed to host holospace" : "no host frame saved to κ-store"); if (!sent) await putInStore(res.kappa, res.bytes);
         } catch (e) { toast("open failed: " + e.message); }
       }
       const short = (k) => { const [a, h] = String(k).split(":"); return h ? a + ":" + h.slice(0, 10) + "…" : k; };
@@ -617,7 +617,7 @@
 
       async function pasteImage() {
         try { const items = await navigator.clipboard.read(); for (const it of items) { const t = it.types.find((x) => x.startsWith("image/")); if (t) return loadFromBlob(await it.getType(t)); } toast("no image in clipboard"); }
-        catch { toast("paste needs clipboard permission — try Open image"); }
+        catch { toast("paste needs clipboard permission try Open image"); }
       }
       addEventListener("paste", (e) => { const it = [...(e.clipboardData || {}).items || []].find((x) => x.type.startsWith("image/")); if (it) loadFromBlob(it.getAsFile()); });
       // drag-drop
@@ -657,7 +657,7 @@
         try { parent !== window && parent.postMessage({ type: "holo-capture-ready", tools: H.TOOLS.length }, "*"); } catch {}
       })();
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

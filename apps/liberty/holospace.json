@@ -1,5 +1,5 @@
 {
-  "$comment": "An easter egg, and a proof. John Stuart Mill's On Liberty (1859, Project Gutenberg #34901, public domain) published NATIVELY into the UOR content-addressable substrate — a self-verifying linked-data Merkle-DAG whose root did:holo commits to every word. It demonstrates the repository's whole claim on one famous artifact: a content-addressable substrate that unlocks self-verifying, serverless applications. Not listed in the Hub catalog — reachable only by its did:holo / over MCP. Built by build-liberty.mjs.",
+  "$comment": "An easter egg, and a proof. John Stuart Mill's On Liberty (1859, Project Gutenberg #34901, public domain) published NATIVELY into the UOR content-addressable substrate a self-verifying linked-data Merkle-DAG whose root did:holo commits to every word. It demonstrates the repository's whole claim on one famous artifact: a content-addressable substrate that unlocks self-verifying, serverless applications. Not listed in the Hub catalog reachable only by its did:holo / over MCP. Built by build-liberty.mjs.",
   "id": "did:holo:sha256:3dd559e0fd7c038589a1b3a650d6ad1ea46d03abfc224a1995bc6433e52af2f7",
   "name": "On Liberty",
   "type": [
@@ -8,7 +8,7 @@
     "schema:CreativeWork",
     "prov:Entity"
   ],
-  "summary": "On Liberty by John Stuart Mill, published as a self-verifying object — the whole book re-derives from its own content (Law L5).",
+  "summary": "On Liberty by John Stuart Mill, published as a self-verifying object the whole book re-derives from its own content (Law L5).",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "ReferenceApplication",
@@ -29,7 +29,7 @@
       "uri": "apps/liberty/on-liberty.uor.json",
       "name": "On Liberty (UOR Merkle-DAG)",
       "type": "schema:Book",
-      "description": "The whole book as a self-verifying linked-data κ-DAG (Book → Chapters → text). Each node is schema.org JSON-LD with a did:holo; the root commits to every word. Fetch it and re-derive every hash — provenance + integrity, no trusted server (Law L5). Provenance: dcterms:source pins the exact Project Gutenberg #34901 bytes by sha-256 κ.",
+      "description": "The whole book as a self-verifying linked-data κ-DAG (Book → Chapters → text). Each node is schema.org JSON-LD with a did:holo; the root commits to every word. Fetch it and re-derive every hash provenance + integrity, no trusted server (Law L5). Provenance: dcterms:source pins the exact Project Gutenberg #34901 bytes by sha-256 κ.",
       "mimeType": "application/ld+json"
     }
   ],
@@ -79,7 +79,7 @@
     {
       "ul": [
         "The full text of On Liberty",
-        "Self-verifying — re-derives from its content",
+        "Self-verifying re-derives from its content",
         "Reads offline and serverless",
         "A reference holospace for published works"
       ]

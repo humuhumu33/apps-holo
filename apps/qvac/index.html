@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>QVAC Playground — build AI apps, watch them run</title>
-    <meta name="description" content="Build, run and share on-device AI apps with the QVAC SDK — describe it, let an agent help, or write code. It runs live as you type, on your device, with no server. Native to Hologram OS (ADR-0067)." />
+    <title>QVAC Playground build AI apps, watch them run</title>
+    <meta name="description" content="Build, run and share on-device AI apps with the QVAC SDK describe it, let an agent help, or write code. It runs live as you type, on your device, with no server. Native to Hologram OS (ADR-0067)." />
     <meta name="theme-color" content="#0b0c0e" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QVAC Playground" />
-    <meta property="og:title" content="QVAC Playground — build AI apps, watch them run" />
+    <meta property="og:title" content="QVAC Playground build AI apps, watch them run" />
     <meta property="og:description" content="Describe it, or write code. It runs live on your device with no server. Share it as a link that arrives running." />
     <meta property="og:image" content="icon.svg" />
     <style>
@@ -125,7 +125,7 @@
         <div class="body">
           <!-- describe -->
           <div id="pane-describe">
-            <p class="lede dim">Tell it what you want — in plain words. It builds and runs as you type.</p>
+            <p class="lede dim">Tell it what you want in plain words. It builds and runs as you type.</p>
             <div class="examples" id="examples"></div>
             <textarea id="desc" placeholder="e.g. a friendly tutor that explains things simply"></textarea>
             <span class="built" id="built"><holo-icon name="check_circle" size="15" aria-hidden="true"></holo-icon> <span id="built-t">a chat app</span></span>
@@ -152,7 +152,7 @@
 
     <footer>
       <span class="seg2"><holo-icon name="bolt" size="12" aria-hidden="true"></holo-icon> <span id="f-prov">reference</span></span>
-      <span class="seg2 build"><holo-icon name="tag" size="12" aria-hidden="true"></holo-icon> <span class="k" id="f-build">build —</span></span>
+      <span class="seg2 build"><holo-icon name="tag" size="12" aria-hidden="true"></holo-icon> <span class="k" id="f-build">build </span></span>
       <span class="seg2"><holo-icon name="verified" size="12" aria-hidden="true"></holo-icon> <span class="k" id="f-rcpt">no answer yet</span></span>
       <span class="right">QVAC SDK · encoded native · ADR-0067 · everything re-derives (Law L5)</span>
     </footer>
@@ -184,11 +184,11 @@
       const state = { mode: "describe", cap: "chat", cfg: { instruction: "You are a helpful assistant." }, code: "" };
 
       const CAPS = {
-        chat: { label: "chat app", hint: "Talk to it — it replies live." },
-        classify: { label: "classifier", hint: "Type text — it sorts it into your labels live." },
-        translate: { label: "translator", hint: "Type text — it translates live." },
-        search: { label: "search app", hint: "Ask — it finds the closest passages live." },
-        summarize: { label: "summarizer", hint: "Paste text — it shortens it live." },
+        chat: { label: "chat app", hint: "Talk to it it replies live." },
+        classify: { label: "classifier", hint: "Type text it sorts it into your labels live." },
+        translate: { label: "translator", hint: "Type text it translates live." },
+        search: { label: "search app", hint: "Ask it finds the closest passages live." },
+        summarize: { label: "summarizer", hint: "Paste text it shortens it live." },
       };
       const EXAMPLES = [
         "a friendly tutor that explains simply",
@@ -220,7 +220,7 @@
       // ── content address of the app (Law L5) ───────────────────────────────────────────────────────
       const appUOR = () => ({ "@context": { hosqvac: "https://hologram.os/ns/qvac#" }, "@type": "hosqvac:App", "hosqvac:capability": state.cap, "hosqvac:config": state.cfg, "hosqvac:code": state.mode === "code" ? state.code : undefined });
       const buildKappa = async () => { try { return await address(appUOR()); } catch (e) { return null; } };
-      async function refreshKappa() { const k = await buildKappa(); const hex = k ? k.split(":").pop() : ""; const el = $("#f-build"); el.textContent = hex ? "holo://" + hex.slice(0, 12) + "…" : "build —"; el.title = hex ? "holo://" + hex : ""; return k; }
+      async function refreshKappa() { const k = await buildKappa(); const hex = k ? k.split(":").pop() : ""; const el = $("#f-build"); el.textContent = hex ? "holo://" + hex.slice(0, 12) + "…" : "build "; el.title = hex ? "holo://" + hex : ""; return k; }
       function showReceipt(r, ok) { const el = $("#f-rcpt"); el.textContent = r ? r.id : "no answer yet"; el.title = r ? r.id : ""; el.parentElement.classList.toggle("bad", r && ok === false); }
       async function sealAndShow(r) { if (!r || !r.id) return; let ok = true; try { ok = await Q.verify(r); } catch (e) {} showReceipt(r, ok); }
 
@@ -246,7 +246,7 @@
         $("#chatin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
         add("ai", esc(greeting()));
       }
-      const greeting = () => { const i = state.cfg.instruction || ""; return /tutor/i.test(i) ? "Hi! Ask me anything and I'll explain it simply." : "Hi — I'm ready. Ask me anything."; };
+      const greeting = () => { const i = state.cfg.instruction || ""; return /tutor/i.test(i) ? "Hi! Ask me anything and I'll explain it simply." : "Hi I'm ready. Ask me anything."; };
 
       function mountTextIO(st) {
         const cap = state.cap;
@@ -319,7 +319,7 @@
         const note = state.cap === "classify" ? "sorting into " + (state.cfg.labels || []).join(", ")
           : state.cap === "translate" ? "translating to " + state.cfg.lang
           : state.cap === "search" ? "searching your notes" : state.cap === "summarize" ? "summarizing text" : "a chat assistant";
-        aadd("bot", "Done — built a " + CAPS[state.cap].label + " (" + note + "). It's live on the right; try it.");
+        aadd("bot", "Done built a " + CAPS[state.cap].label + " (" + note + "). It's live on the right; try it.");
         mountStage(); refreshKappa();
       }
       $("#assist-send").addEventListener("click", assistSend);
@@ -389,8 +389,8 @@
         const k = await buildKappa(); const hex = k ? k.split(":").pop() : "";
         const frag = "#b=" + b64e(JSON.stringify(snapshot())) + (hex ? "&k=" + hex : "");
         const url = location.origin + location.pathname + frag; history.replaceState(null, "", frag);
-        if (navigator.share) navigator.share({ title: "My QVAC app", text: "Open my on-device AI app — holo://" + hex.slice(0, 12), url }).catch(() => {});
-        navigator.clipboard && navigator.clipboard.writeText(url).then(() => toast("Copied holo://" + hex.slice(0, 10) + "… — it opens running and self-verifies"), () => toast("Share link is in the address bar"));
+        if (navigator.share) navigator.share({ title: "My QVAC app", text: "Open my on-device AI app holo://" + hex.slice(0, 12), url }).catch(() => {});
+        navigator.clipboard && navigator.clipboard.writeText(url).then(() => toast("Copied holo://" + hex.slice(0, 10) + "… it opens running and self-verifies"), () => toast("Share link is in the address bar"));
       });
       const SKEY = "qvac.apps";
       const loadSaved = () => { try { return JSON.parse(localStorage.getItem(SKEY) || "[]"); } catch (e) { return []; } };
@@ -399,7 +399,7 @@
       $("#save").addEventListener("click", async () => { const k = await buildKappa(); const hex = k ? k.split(":").pop() : "";
         const name = (CAPS[state.cap].label) + (state.cfg.lang ? " · " + state.cfg.lang : "");
         const list = loadSaved().filter((b) => b.kappa !== hex); list.unshift({ kappa: hex, name, snap: b64e(JSON.stringify(snapshot())) });
-        localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 30))); renderSaved(); toast("Saved — holo://" + hex.slice(0, 10) + "…"); });
+        localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 30))); renderSaved(); toast("Saved holo://" + hex.slice(0, 10) + "…"); });
       $("#saved").addEventListener("change", async (e) => { const i = e.target.value; e.target.value = ""; if (i === "") return; const b = loadSaved()[+i]; if (!b) return; restore(JSON.parse(b64d(b.snap))); await setMode(state.mode || "describe"); });
       renderSaved();
 
@@ -411,15 +411,15 @@
           + '<script src="/_shared/holo-theme.js"><\/script><script type="module" src="/_shared/holo-conscience.js"><\/script><script type="module" src="/_shared/holo-object.js"><\/script>'
           + '<script type="module">import { ready, qvac } from "/_shared/holo-sdk.js";await ready();const Q=await qvac();const params=' + JSON.stringify(PARAMS) + ';const el=document.getElementById("o");let line=null;const print=(t,o)=>{o=o||{};el.textContent+=(o.inline?"":"\\n")+t;};const receipt=async r=>{if(r&&r.id){const ok=await Q.verify(r);print("\\n["+(ok?"receipt \\u2713":"receipt \\u2717")+"] "+r.id);}};const openai=Q.openai;try{await (async()=>{\n' + safe + '\n})();}catch(e){print("\\n\\u26A0 "+(e.message||e));}<\/script></body></html>';
         const dl = (n, t, ty) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: ty })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-        dl("index.html", html, "text/html"); toast("Exported a serverless holospace — drop it in apps/");
+        dl("index.html", html, "text/html"); toast("Exported a serverless holospace drop it in apps/");
       }
 
       // ════ ARRIVE-RUNNING — open a shared app, verify it, run it ══════════════════════════════════
       const mb = location.hash.match(/[#&]b=([^&]+)/), mk = location.hash.match(/[#&]k=([0-9a-f]{64})/i);
       if (mb) {
         try { restore(JSON.parse(b64d(mb[1]))); const k = await buildKappa(); const hex = k ? k.split(":").pop() : "";
-          if (mk && hex !== mk[1].toLowerCase()) toast("⚠ this app was altered in transit — running, unverified");
-          else toast("opened a verified app — holo://" + hex.slice(0, 10) + "…");
+          if (mk && hex !== mk[1].toLowerCase()) toast("⚠ this app was altered in transit running, unverified");
+          else toast("opened a verified app holo://" + hex.slice(0, 10) + "…");
           await setMode(state.mode || "describe");
         } catch (e) { await setMode("describe"); }
       } else { onDescribe(); await setMode("describe"); }

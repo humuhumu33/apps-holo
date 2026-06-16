@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>BTC Miner — Hologram OS</title>
-    <meta name="description" content="A real, self-custodial Bitcoin wallet + live network, entirely in your browser — BrowserCoin's experience applied to real BTC. Real secp256k1 keys, real bech32 address, real send/receive (testnet-first), real blocks/mempool, every block prism-κ-verified. No simulation." />
+    <title>BTC Miner Hologram OS</title>
+    <meta name="description" content="A real, self-custodial Bitcoin wallet + live network, entirely in your browser BrowserCoin's experience applied to real BTC. Real secp256k1 keys, real bech32 address, real send/receive (testnet-first), real blocks/mempool, every block prism-κ-verified. No simulation." />
     <script src="coi-serviceworker.min.js"></script>
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <script type="module" src="/.holo/sha256/f06225898cce8ded3bddebb5abf6a4f2478e40b7eac828905d38290cebb820de.js" data-holo-shared="holo-ux.js"></script>
     <style>
@@ -130,9 +130,9 @@
         <div class="wal-top">
           <div class="wal-left">
             <div class="bal"><span id="w-bal">0.00000000</span><span class="u" id="w-coin">tBTC</span></div>
-            <div class="bal-sub" id="w-balsub">—</div>
+            <div class="bal-sub" id="w-balsub"></div>
             <div class="addrline">
-              <input id="w-addr" readonly value="" title="your address — share it to receive" />
+              <input id="w-addr" readonly value="" title="your address share it to receive" />
               <button class="b sm" id="w-copy">Copy</button>
             </div>
             <div class="btnrow">
@@ -176,7 +176,7 @@
         <h3>Mining <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· prism sha256d, browser-native chain</span></h3>
         <div class="mine-nums">
           <div><div class="l">Hashrate</div><div class="n" id="m-hps">0 H/s</div></div>
-          <div><div class="l">Difficulty</div><div class="n acc" id="m-diff">—</div></div>
+          <div><div class="l">Difficulty</div><div class="n acc" id="m-diff"></div></div>
           <div><div class="l">Blocks</div><div class="n" id="m-height">0</div></div>
         </div>
         <div class="mine-ctl">
@@ -184,7 +184,7 @@
           <label class="mut" style="font-size:.8rem">cores <select id="m-cores"></select></label>
           <span class="dot" id="m-peerdot"></span><span class="mut" id="m-peers" style="font-size:.78rem">0 peers</span>
         </div>
-        <div class="mine-foot" id="m-foot">Real <code>sha256d</code> proof-of-work — but a browser can't out-hash mainnet's ASICs (~2⁻⁷⁷/block), so this mines its own content-addressed chain, not mainnet.</div>
+        <div class="mine-foot" id="m-foot">Real <code>sha256d</code> proof-of-work but a browser can't out-hash mainnet's ASICs (~2⁻⁷⁷/block), so this mines its own content-addressed chain, not mainnet.</div>
       </div>
 
       <!-- RECENT ACTIVITY -->
@@ -192,7 +192,7 @@
         <h3>Recent activity <span class="sp"></span><a id="a-all" target="_blank" rel="noopener">View all →</a></h3>
         <div class="scroll">
           <table id="t-act"><thead><tr><th>Status</th><th>Dir</th><th>Amount</th><th>When</th><th>Tx</th></tr></thead>
-            <tbody><tr><td colspan="5" class="empty">No activity yet — share your address to receive, or send.</td></tr></tbody></table>
+            <tbody><tr><td colspan="5" class="empty">No activity yet share your address to receive, or send.</td></tr></tbody></table>
         </div>
       </div>
 
@@ -201,11 +201,11 @@
         <h3><span class="dot" id="n-dot"></span> Network <span class="sp"></span><span class="mut" id="n-name" style="text-transform:none;letter-spacing:0">testnet</span></h3>
         <div class="netlist">
           <span class="l">Status</span><span class="v g" id="n-status">connecting…</span>
-          <span class="l">Height</span><span class="v" id="n-height">—</span>
-          <span class="l">Difficulty</span><span class="v" id="n-diff">—</span>
-          <span class="l">Network hashrate</span><span class="v a" id="n-hr">—</span>
-          <span class="l">Mempool</span><span class="v" id="n-mp">—</span>
-          <span class="l">Tip age</span><span class="v" id="n-age">—</span>
+          <span class="l">Height</span><span class="v" id="n-height"></span>
+          <span class="l">Difficulty</span><span class="v" id="n-diff"></span>
+          <span class="l">Network hashrate</span><span class="v a" id="n-hr"></span>
+          <span class="l">Mempool</span><span class="v" id="n-mp"></span>
+          <span class="l">Tip age</span><span class="v" id="n-age"></span>
         </div>
       </div>
 
@@ -228,7 +228,7 @@
       </div>
     </main>
 
-    <footer>Real <span id="f-net">testnet</span> data via mempool.space · keys are generated &amp; signed on-device (scure-btc-signer) · every block re-derived through the prism <code>sha256d</code> engine — no simulation.</footer>
+    <footer>Real <span id="f-net">testnet</span> data via mempool.space · keys are generated &amp; signed on-device (scure-btc-signer) · every block re-derived through the prism <code>sha256d</code> engine no simulation.</footer>
 
     <div id="toast"></div>
 
@@ -279,7 +279,7 @@
         $("w-open").href = N.explorer + "/address/" + addr;
         $("a-all").href = N.explorer + "/address/" + addr;
         $("w-faucet").style.display = N.faucet ? "" : "none"; if (N.faucet) $("w-faucet").href = N.faucet;
-        $("r-hint").textContent = netKey === "testnet" ? "Testnet coins have no value — grab some from the faucet to test Send." : "";
+        $("r-hint").textContent = netKey === "testnet" ? "Testnet coins have no value grab some from the faucet to test Send." : "";
         txt("n-name", netKey); txt("f-net", netKey);
         for (const b of $("netseg").children) b.classList.toggle("on", b.dataset.net === netKey);
         showK("addr:" + addr);
@@ -296,13 +296,13 @@
       }
       function renderActivity(rows) {
         const tb = $("t-act").querySelector("tbody");
-        if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No activity yet — share your address to receive, or send.</td></tr>'; return; }
+        if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No activity yet share your address to receive, or send.</td></tr>'; return; }
         const N = W.NETWORKS[netKey];
         tb.innerHTML = rows.slice(0, 40).map((r) => `<tr>
           <td>${r.confirmed ? "✓ conf" : "<span class='mut'>pending</span>"}</td>
           <td>${r.dir === "in" ? "<span class='pos'>recv</span>" : "<span class='neg'>sent</span>"}</td>
           <td class="${r.dir === "in" ? "pos" : "neg"}">${r.net >= 0 ? "+" : ""}${sats2btc(r.net)}</td>
-          <td class="mut">${r.time ? new Date(r.time * 1000).toLocaleDateString() : "—"}</td>
+          <td class="mut">${r.time ? new Date(r.time * 1000).toLocaleDateString() : ""}</td>
           <td><a href="${N.explorer}/tx/${r.txid}" target="_blank" rel="noopener">${short(r.txid, 8)}</a></td></tr>`).join("");
       }
 
@@ -324,7 +324,7 @@
           const res = await W.send({ priv, toAddr: to, amountSats: amt, netKey });
           const link = W.NETWORKS[netKey].explorer + "/tx/" + res.txid;
           msg.className = "sendmsg ok"; msg.innerHTML = `broadcast ✓ fee ${res.fee} sats · <a href="${link}" target="_blank" rel="noopener">${short(res.txid, 12)}</a>`;
-          toast(`Sent — <a href="${link}" target="_blank" rel="noopener" style="color:#6cb6ff">view tx ↗</a>`, "ok");
+          toast(`Sent <a href="${link}" target="_blank" rel="noopener" style="color:#6cb6ff">view tx ↗</a>`, "ok");
           $("s-to").value = $("s-amt").value = ""; setTimeout(refreshWallet, 1500);
         } catch (e) { msg.className = "sendmsg err"; msg.textContent = "✗ " + (e.message || e); }
         $("s-send").disabled = false;
@@ -333,7 +333,7 @@
       // key management
       $("w-new").onclick = () => { if (!confirm("Generate a NEW wallet? Your current key is erased unless you exported it.")) return; priv = W.newKey(); saveWallet(); refreshWallet(); toast("New wallet generated"); };
       $("w-import").onclick = () => { hideAll(); $("k-label").textContent = "Paste a private key (WIF or 64-hex)"; $("k-val").value = ""; $("k-val").type = "text"; $("k-action").textContent = "Import"; $("k-warn").textContent = ""; $("k-panel").classList.remove("hidden"); $("k-action").onclick = doImport; };
-      $("w-export").onclick = () => { hideAll(); $("k-label").textContent = "Private key (WIF) — keep it secret!"; $("k-val").value = W.toWIF(priv, netKey); $("k-val").readOnly = true; $("k-action").textContent = "Copy"; $("k-warn").textContent = "Anyone with this key controls the funds."; $("k-panel").classList.remove("hidden"); $("k-action").onclick = () => { navigator.clipboard?.writeText($("k-val").value); toast("Private key copied"); }; };
+      $("w-export").onclick = () => { hideAll(); $("k-label").textContent = "Private key (WIF) keep it secret!"; $("k-val").value = W.toWIF(priv, netKey); $("k-val").readOnly = true; $("k-action").textContent = "Copy"; $("k-warn").textContent = "Anyone with this key controls the funds."; $("k-panel").classList.remove("hidden"); $("k-action").onclick = () => { navigator.clipboard?.writeText($("k-val").value); toast("Private key copied"); }; };
       $("k-cancel").onclick = hideAll;
       function doImport() {
         try { const r = W.importSecret($("k-val").value); priv = r.priv; if (r.netKey) netKey = r.netKey; saveWallet(); hideAll(); refreshWallet(); toast("Wallet imported"); }
@@ -344,11 +344,11 @@
       // network toggle
       for (const b of $("netseg").children) b.onclick = () => {
         const target = b.dataset.net;
-        if (target === "mainnet" && netKey !== "mainnet" && !confirm("Switch to MAINNET — this wallet will hold REAL bitcoin. Continue?")) return;
+        if (target === "mainnet" && netKey !== "mainnet" && !confirm("Switch to MAINNET this wallet will hold REAL bitcoin. Continue?")) return;
         netKey = target; saveWallet(); refreshWallet(); loadLive();
         $("m-foot").innerHTML = netKey === "mainnet"
-          ? "Real <code>sha256d</code> proof-of-work — a browser can't out-hash mainnet's ASICs (~2⁻⁷⁷/block), so this mines its own content-addressed chain, not mainnet."
-          : "Real <code>sha256d</code> proof-of-work on a browser-native chain. Mainnet would need ASICs — that wall is physics, not code.";
+          ? "Real <code>sha256d</code> proof-of-work a browser can't out-hash mainnet's ASICs (~2⁻⁷⁷/block), so this mines its own content-addressed chain, not mainnet."
+          : "Real <code>sha256d</code> proof-of-work on a browser-native chain. Mainnet would need ASICs that wall is physics, not code.";
       };
 
       loadWallet(); refreshWallet();
@@ -376,8 +376,8 @@
           $("n-dot").classList.add("on");
           txt("n-status", "online");
           txt("n-height", blks[0].height.toLocaleString());
-          txt("n-diff", hr.currentDifficulty ? fmtDiff(hr.currentDifficulty) : "—");
-          txt("n-hr", hr.currentHashrate ? fmtHR(hr.currentHashrate) : "—");
+          txt("n-diff", hr.currentDifficulty ? fmtDiff(hr.currentDifficulty) : "");
+          txt("n-hr", hr.currentHashrate ? fmtHR(hr.currentHashrate) : "");
           txt("n-mp", (mp.count || 0).toLocaleString() + " tx");
           txt("n-age", ago(blks[0].timestamp) + " ago");
           renderBlocks(blks.slice(0, 12), ex); renderPending(recent.slice(0, 12), ex);
@@ -385,14 +385,14 @@
       }
       function renderBlocks(blks, ex) {
         $("t-blocks").querySelector("tbody").innerHTML = blks.map((b, i) => {
-          const pool = (b.extras && b.extras.pool && b.extras.pool.name) || "—";
+          const pool = (b.extras && b.extras.pool && b.extras.pool.name) || "";
           return `<tr><td class="mono">${b.height}</td>
             <td><a class="mono" href="${ex}/block/${b.id}" target="_blank" rel="noopener">${short(b.id)}</a></td>
             <td>${b.tx_count.toLocaleString()}</td><td>${pool}</td><td class="mut">${ago(b.timestamp)}</td>
             <td class="kwait" id="kv-${i}">…</td></tr>`;
         }).join("");
         blks.forEach(async (b, i) => { const ok = await kappaVerify(b); const c = $("kv-" + i); if (!c) return;
-          c.textContent = ok === null ? "—" : ok ? "✓" : "✗"; c.className = ok === null ? "kwait" : ok ? "kok" : "kbad";
+          c.textContent = ok === null ? "" : ok ? "✓" : "✗"; c.className = ok === null ? "kwait" : ok ? "kok" : "kbad";
           c.title = ok ? "prism re-derived this block's sha256d → matches the network" : "mismatch"; });
       }
       function renderPending(txs, ex) {
@@ -437,6 +437,6 @@
       if (window.parent && window.parent !== window) { try { window.parent.postMessage({ type: "holo-btc-ready" }, "*"); } catch {} }
       addEventListener("message", (e) => { const m = e.data || {}; if (m.type === "holo-btc-status") { try { e.source && e.source.postMessage({ type: "holo-btc-result", network: netKey, address: addr, mining }, "*"); } catch {} } });
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
   </body>
 </html>

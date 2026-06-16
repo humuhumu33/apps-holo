@@ -5,7 +5,7 @@
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A live map of every holospace — discover, verify and monitor the whole OS by content address.",
+  "summary": "A live map of every holospace discover, verify and monitor the whole OS by content address.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "DeveloperApplication",
@@ -36,12 +36,12 @@
       "p": "You can trust a directory ranked by content; you can't trust one ranked by popularity."
     },
     {
-      "p": "Every holospace's identity is its content address (did:holo), so the map shows verifiable truth — each entry re-derives to prove it is genuine (Law L5)."
+      "p": "Every holospace's identity is its content address (did:holo), so the map shows verifiable truth each entry re-derives to prove it is genuine (Law L5)."
     },
     {
       "ul": [
         "A constellation graph and searchable directory of every holospace",
-        "Identity is the content hash — no registry to trust",
+        "Identity is the content hash no registry to trust",
         "A live in-tab verification badge",
         "Discover, verify and monitor the whole OS in one place"
       ]

@@ -38,7 +38,7 @@
       "p": "A build is normally something you're told to trust; it should be something anyone can reproduce and verify."
     },
     {
-      "p": "Holo Forge makes the compiler itself a content-addressed object and every build a re-derivable proof — Holo-C compiles to spec-valid WebAssembly that re-derives byte-for-byte (Law L5)."
+      "p": "Holo Forge makes the compiler itself a content-addressed object and every build a re-derivable proof Holo-C compiles to spec-valid WebAssembly that re-derives byte-for-byte (Law L5)."
     },
     {
       "ul": [

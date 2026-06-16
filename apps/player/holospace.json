@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloPlayer",
   "name": "Holo Player",
   "type": [

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Holo Files — the native explorer for Hologram OS</title>
+<title>Holo Files the native explorer for Hologram OS</title>
 <link rel="icon" href="icon.svg" />
 <link rel="stylesheet" href="_shared/holo-mobile.css" />
 <!-- Holo UI (theme/look engine) + Holo UX (device-tier profile) — every object wears the one design
@@ -236,7 +236,7 @@
 
   <!-- status -->
   <div id="status">
-    <span id="st-count">—</span>
+    <span id="st-count"></span>
     <span id="st-sel"></span>
     <span class="sp"></span>
     <span class="badge">{i:shield}<span>content-addressed</span></span>
@@ -549,7 +549,7 @@ async function renderDetails(n){
         ${n.kind==="file"?`<div class="drow"><span class="l">Tags</span><span class="v"><span class="tagpick">${TAGS.map(t=>`<i class="dtd ${tagsOf(n).includes(t.id)?'on':''}" data-tag="${t.id}" style="--c:${t.color}" title="${t.name}"></i>`).join("")}</span></span></div>`:""}
       </div>
       ${(n.did||n.source==="opfs"||n.source==="fhs")?`<button class="vbtnbig" id="verify">${I.shield}<span>Verify · re-derive κ (Law L5)</span></button>`:""}
-      <div class="lawnote">Law L5 — trust by re-derivation. The bytes are re-hashed locally; if the result doesn't match the pinned content address, the object is refused. Nothing leaves your device.</div>
+      <div class="lawnote">Law L5 trust by re-derivation. The bytes are re-hashed locally; if the result doesn't match the pinned content address, the object is refused. Nothing leaves your device.</div>
     </div>`;
   const vb = $("#verify"); if(vb) vb.onclick = ()=> doVerify(n, vb);
   $$("#details .dtd").forEach(el=> el.onclick=()=>{ toggleTag(n, el.dataset.tag); el.classList.toggle("on"); refreshTags(); });
@@ -567,8 +567,8 @@ async function doVerify(n, btn){
   btn.innerHTML = I.shield+"<span>Re-deriving…</span>";
   let r; try{ r = await HoloFiles.verify(n); }catch(e){ r={ok:false, reason:e.message||String(e)}; }
   btn.disabled=false;
-  if(r.ok===true){ btn.className="vbtnbig ok"; btn.innerHTML=I.verified+"<span>Verified — κ re-derives (Law L5)</span>"; toast("✓ "+n.name+" re-derives to its content address"); }
-  else if(r.ok===false){ btn.className="vbtnbig bad"; btn.innerHTML=I.x+"<span>Refused — bytes do not match κ</span>"; toast("✗ "+(r.reason||"content address mismatch")); }
+  if(r.ok===true){ btn.className="vbtnbig ok"; btn.innerHTML=I.verified+"<span>Verified κ re-derives (Law L5)</span>"; toast("✓ "+n.name+" re-derives to its content address"); }
+  else if(r.ok===false){ btn.className="vbtnbig bad"; btn.innerHTML=I.x+"<span>Refused bytes do not match κ</span>"; toast("✗ "+(r.reason||"content address mismatch")); }
   else { btn.className="vbtnbig"; btn.innerHTML=I.shield+"<span>"+(r.reason||"no pinned κ")+"</span>"; toast(r.reason||"no pinned κ to check"); }
 }
 
@@ -782,7 +782,7 @@ async function runEnter(){
   await runWebSearch(q);
 }
 async function runWebSearch(q){
-  searchMode=true; $("#list").innerHTML=`<div class="empty">Searching the open web — no AI, every fact re-derivable…</div>`;
+  searchMode=true; $("#list").innerHTML=`<div class="empty">Searching the open web no AI, every fact re-derivable…</div>`;
   let web; try{ web=await HoloFiles.webSearch(q); }catch(e){ $("#list").innerHTML=`<div class="empty"><div>Open-web search needs a connection.</div><div style="color:var(--faint);font:var(--holo-text-sm,1rem) var(--mono)">${esc(e.message||e)}</div></div>`; return; }
   renderWeb(q,web);
 }
@@ -802,7 +802,7 @@ function renderWeb(q,web){
   if(!results.length && !ans) html+=`<div class="empty" style="position:static;padding:30px">No web results.</div>`;
   list_set(html);
   const os=$("#openSearch"); if(os) os.onclick=()=>launchHolospace("search");
-  $$("#list .webrow").forEach(el=> el.onclick=()=>{ const u=el.dataset.u; if(!u) return; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied — "+u),()=>toast(u)); });
+  $$("#list .webrow").forEach(el=> el.onclick=()=>{ const u=el.dataset.u; if(!u) return; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied "+u),()=>toast(u)); });
 }
 const list_set=(h)=>{ $("#list").innerHTML=h; };
 
@@ -927,7 +927,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 #dropz{position:fixed;inset:0;z-index:75;display:none;place-items:center;background:#0a1530cc;backdrop-filter:blur(3px)}
 #dropz.on{display:grid} #dropz .dzc{border:2px dashed var(--accent);border-radius:18px;padding:42px 64px;color:var(--ink);font:650 16px var(--sys);background:#0d1424ee;text-align:center;pointer-events:none} #dropz .dzc svg{width:30px;height:30px;opacity:.85}
 </style>`);
-document.body.insertAdjacentHTML("beforeend", `<div id="dropz"><div class="dzc">${I.cloudup}<div style="margin-top:10px">Drop files — or a <b>holo://κ</b> link — to add here</div></div></div>`);
+document.body.insertAdjacentHTML("beforeend", `<div id="dropz"><div class="dzc">${I.cloudup}<div style="margin-top:10px">Drop files or a <b>holo://κ</b> link to add here</div></div></div>`);
 
 /* ── dual-pane — a second, independent pane; drag across to copy/move ───────────────── */
 function toggleDual(){ dualOn=!dualOn; document.body.classList.toggle("dual",dualOn); $("#dualToggle").classList.toggle("on",dualOn); if(dualOn){ p2.trail.length?renderP2():openP2(LOCS[0]); } }
@@ -943,7 +943,7 @@ async function renderP2(){
   const list=$("#p2list"); list.innerHTML=`<div class="empty">Loading…</div>`;
   let kids; try{ kids=await HoloFiles.list(curP2()); }catch(e){ list.innerHTML=`<div class="empty">Couldn't read this location.</div>`; return; }
   p2.items=sortItems(kids);
-  list.innerHTML = p2.items.length ? `<div class="listv">`+p2.items.map((n,i)=>`<div class="lrow ${p2.sel&&p2.sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="width:18px;height:18px;color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${tagDots(n)}<span class="meta">${n.did?kshort(n.did):''}</span></div>`).join("")+`</div>` : `<div class="empty" style="position:static;padding:30px">${curP2()&&curP2().source==="opfs"?"Empty — drag files here":"Nothing here"}</div>`;
+  list.innerHTML = p2.items.length ? `<div class="listv">`+p2.items.map((n,i)=>`<div class="lrow ${p2.sel&&p2.sel.id===n.id?'sel':''}" data-i="${i}"><span class="gl" style="width:18px;height:18px;color:${tint(n)}">${glyphFor(n)}</span><span class="t">${esc(n.name)}</span>${tagDots(n)}<span class="meta">${n.did?kshort(n.did):''}</span></div>`).join("")+`</div>` : `<div class="empty" style="position:static;padding:30px">${curP2()&&curP2().source==="opfs"?"Empty drag files here":"Nothing here"}</div>`;
   wireP2();
 }
 function wireP2(){

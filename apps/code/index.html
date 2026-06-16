@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Holo Code — the terminal agent, sovereign</title>
+<title>Holo Code the terminal agent, sovereign</title>
 <meta name="description" content="An agentic coding partner that runs on your machine. The brain is local verifiable inference (Holo Q); the tools work over the content-addressed substrate; every tool call is judged by the OS conscience and every session seals to a re-derivable receipt (Law L5)." />
 <link rel="icon" href="icon.svg" />
 <!-- rich preview when the link is shared -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Holo Code" />
-<meta property="og:title" content="Holo Code — the terminal agent, sovereign" />
+<meta property="og:title" content="Holo Code the terminal agent, sovereign" />
 <meta property="og:description" content="Claude Code's sovereign twin: local brain, substrate-native tools, conscience-gated, every session a re-derivable receipt." />
 <meta property="og:image" content="icon.svg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -27,7 +27,7 @@
 <!-- the SDK is imported by the QVAC-style specifier; gen-imports pins this map to holo-sdk.js's κ. -->
 <script type="importmap">{ "imports": { "@hologram/sdk": "_shared/holo-sdk.js", "@hologram/app": "_shared/holo-app.mjs" } }</script>
 <!-- W3C semantic-web: the app describes itself + declares its conformance as JSON-LD. -->
-<script type="application/ld+json">{"@context":{"schema":"https://schema.org/","dcterms":"http://purl.org/dc/terms/"},"@type":["schema:SoftwareApplication","schema:WebApplication"],"schema:name":"Holo Code","schema:applicationCategory":"DeveloperApplication","schema:description":"A substrate-native, sovereign reproduction of the Claude Code terminal agent: a local brain, content-addressed tools, conscience-gated permission, and a re-derivable PROV-O session receipt.","schema:operatingSystem":"Hologram OS — UOR content-addressable substrate (serverless)","schema:isAccessibleForFree":true,"dcterms:conformsTo":[{"@id":"https://www.w3.org/TR/json-ld11/"},{"@id":"https://www.w3.org/TR/did-core/"},{"@id":"https://www.w3.org/TR/SRI/"},{"@id":"https://www.w3.org/TR/prov-o/"},{"@id":"https://www.w3.org/TR/WCAG22/"},{"@id":"https://github.com/Hologram-Technologies/holospaces"}]}</script>
+<script type="application/ld+json">{"@context":{"schema":"https://schema.org/","dcterms":"http://purl.org/dc/terms/"},"@type":["schema:SoftwareApplication","schema:WebApplication"],"schema:name":"Holo Code","schema:applicationCategory":"DeveloperApplication","schema:description":"A substrate-native, sovereign reproduction of the Claude Code terminal agent: a local brain, content-addressed tools, conscience-gated permission, and a re-derivable PROV-O session receipt.","schema:operatingSystem":"Hologram OS UOR content-addressable substrate (serverless)","schema:isAccessibleForFree":true,"dcterms:conformsTo":[{"@id":"https://www.w3.org/TR/json-ld11/"},{"@id":"https://www.w3.org/TR/did-core/"},{"@id":"https://www.w3.org/TR/SRI/"},{"@id":"https://www.w3.org/TR/prov-o/"},{"@id":"https://www.w3.org/TR/WCAG22/"},{"@id":"https://github.com/Hologram-Technologies/holospaces"}]}</script>
 <style>
   :root {
     color-scheme: dark;
@@ -194,7 +194,7 @@
       <option value="holo-q">holo q</option>
     </select>
     <label class="sr-only" for="hq-model">Holo Q model</label>
-    <select id="hq-model" title="Holo Q model — bigger is smarter, slower to load"><option value="">Holo Q model…</option></select>
+    <select id="hq-model" title="Holo Q model bigger is smarter, slower to load"><option value="">Holo Q model…</option></select>
     <button id="connect" class="primary"><holo-icon name="bolt" size="16" aria-hidden="true"></holo-icon> Connect Holo Q</button>
   </header>
 
@@ -321,9 +321,9 @@
       if (r.ok) {
         els.provider.value = "holo-q"; agent.setProvider("holo-q"); repl.setModel(r.model);
         els.connect.innerHTML = '<holo-icon name="bolt" size="16" aria-hidden="true"></holo-icon> ' + r.model;
-        update('<span class="ok">Holo Q connected</span> — <strong>' + r.model + '</strong> runs on your GPU. Ask it to read or change your code in plain words — it drives the tools itself, each call conscience-gated, the whole turn a re-derivable receipt.');
+        update('<span class="ok">Holo Q connected</span> <strong>' + r.model + '</strong> runs on your GPU. Ask it to read or change your code in plain words it drives the tools itself, each call conscience-gated, the whole turn a re-derivable receipt.');
       } else {
-        update('Holo Q: <strong>' + (r.status || "unavailable") + '</strong> — ' + (r.reason || ""));
+        update('Holo Q: <strong>' + (r.status || "unavailable") + '</strong> ' + (r.reason || ""));
       }
     }
   </script>

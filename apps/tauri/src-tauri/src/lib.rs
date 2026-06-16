@@ -309,8 +309,55 @@ fn holo_set_content_top(app: tauri::AppHandle, top: f64) {
     relayout(&app);
 }
 
+// ── Holo DevTools real-CDP discovery (ADR-0095, the NATIVE human door) ────────────────────────────
+// On Windows the Tauri webview IS Chromium (WebView2). With --remote-debugging-port (set at run()
+// start) WebView2 exposes the REAL Chrome DevTools Protocol on a localhost-only port — so Dev mode
+// gets genuine F12 of the live holospace tab (real DOM · Console · Sources · Network), not the κ-CDP
+// subset. The OS shell calls this to list the page targets; it then points the vendored
+// devtools-frontend at the matching target's webSocketDebuggerUrl. CDP stays the human door's PRIVATE
+// transport (ADR-0095 §7): localhost, native-only, never reachable off-device.
+const HOLO_CDP_PORT: u16 = 9333;
+
+#[tauri::command]
+fn holo_devtools_targets() -> Result<String, String> {
+    use std::io::{Read, Write};
+    use std::net::TcpStream;
+    use std::time::Duration;
+    let addr = format!("127.0.0.1:{HOLO_CDP_PORT}");
+    let mut stream =
+        TcpStream::connect(&addr).map_err(|e| format!("CDP endpoint not up on {addr}: {e}"))?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
+    let req = format!(
+        "GET /json/list HTTP/1.1\r\nHost: 127.0.0.1:{HOLO_CDP_PORT}\r\nConnection: close\r\n\r\n"
+    );
+    stream
+        .write_all(req.as_bytes())
+        .map_err(|e| e.to_string())?;
+    let mut buf = Vec::new();
+    stream.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&buf);
+    // /json/list returns a JSON ARRAY of page targets; slice it out robustly (skip HTTP headers and
+    // any transfer-encoding framing) by the outer brackets — the targets never contain a bare top [ ].
+    let body = text.splitn(2, "\r\n\r\n").nth(1).unwrap_or("");
+    let json = match (body.find('['), body.rfind(']')) {
+        (Some(s), Some(e)) if e >= s => &body[s..=e],
+        _ => body,
+    };
+    Ok(json.trim().to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Holo DevTools real-CDP (ADR-0095, native door): open WebView2's real Chrome DevTools Protocol on
+    // a localhost-only debugging port BEFORE any webview is created (WebView2 reads this env var at
+    // environment creation and appends it to the browser command line). --remote-allow-origins lets the
+    // devtools-frontend (origin holo://) complete the WebSocket handshake. Native + localhost only.
+    #[cfg(target_os = "windows")]
+    std::env::set_var(
+        "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+        format!("--remote-debugging-port={HOLO_CDP_PORT} --remote-allow-origins=*"),
+    );
     tauri::Builder::default()
         .manage(Mutex::new(Layout { content_top: DEFAULT_CONTENT_TOP }))
         .invoke_handler(tauri::generate_handler![
@@ -318,7 +365,8 @@ pub fn run() {
             tab_select,
             tab_ntp,
             tab_close,
-            holo_set_content_top
+            holo_set_content_top,
+            holo_devtools_targets
         ])
         // the OFFICIAL plugins — verbatim, the source of the native powers.
         .plugin(tauri_plugin_opener::init())

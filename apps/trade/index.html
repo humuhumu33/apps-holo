@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Trade — Hologram OS</title>
+    <title>Holo Trade Hologram OS</title>
     <meta
       name="description"
-      content="Holo Trade — a self-sovereign trading terminal over Hyperliquid (on-chain order-book DEX). Phase 0: the live read plane — perp markets, a per-market live order book and trade firehose, and read-only account positions & fills — straight from the official Hyperliquid Info API + WebSocket, key-less, serverless, in your browser. No signing in P0 (ADR-0070)."
+      content="Holo Trade a self-sovereign trading terminal over Hyperliquid (on-chain order-book DEX). Phase 0: the live read plane perp markets, a per-market live order book and trade firehose, and read-only account positions & fills straight from the official Hyperliquid Info API + WebSocket, key-less, serverless, in your browser. No signing in P0 (ADR-0070)."
     />
     <style>
       /* Self-contained dark trading theme. Token names mirror Holo Theme so the OS-served
@@ -168,7 +168,7 @@
         Holo&nbsp;<b>Trade</b>
       </span>
       <span class="tag">Hyperliquid · HyperCore</span>
-      <span class="tag" title="Phase 0 of ADR-0070: read plane only — no key, no signing.">read-only · P0</span>
+      <span class="tag" title="Phase 0 of ADR-0070: read plane only no key, no signing.">read-only · P0</span>
       <span class="sp"></span>
       <span class="ep mono" id="ep"></span>
       <span class="live"><span class="dot" id="dot"></span><span id="livetxt">connecting…</span></span>
@@ -190,7 +190,7 @@
         </div>
         <div id="bookwrap">
           <div class="bookhalf asks"><div class="bookhd"><span class="px">Price</span><span class="sz">Size</span><span class="tot">Total</span></div><div id="asks"></div></div>
-          <div id="spread"><span class="mut">spread</span><span id="spreadv" class="mono">—</span><span class="mid mono" id="midv">—</span></div>
+          <div id="spread"><span class="mut">spread</span><span id="spreadv" class="mono"></span><span class="mid mono" id="midv"></span></div>
           <div class="bookhalf bids"><div id="bids"></div></div>
         </div>
       </section>
@@ -202,23 +202,23 @@
           <div class="tkbody">
             <div class="tkside"><button class="sd buy on" data-side="buy">Buy / Long</button><button class="sd sell" data-side="sell">Sell / Short</button></div>
             <div class="tktype"><button class="ty on" data-type="limit">Limit</button><button class="ty" data-type="market">Market</button></div>
-            <label class="tkf"><span>Size · <span id="tkcoin">—</span></span><input id="tksz" inputmode="decimal" placeholder="0.0" autocomplete="off" /></label>
-            <label class="tkf" id="tkpxrow"><span>Limit price · USD</span><input id="tkpx" inputmode="decimal" placeholder="—" autocomplete="off" /></label>
+            <label class="tkf"><span>Size · <span id="tkcoin"></span></span><input id="tksz" inputmode="decimal" placeholder="0.0" autocomplete="off" /></label>
+            <label class="tkf" id="tkpxrow"><span>Limit price · USD</span><input id="tkpx" inputmode="decimal" placeholder="" autocomplete="off" /></label>
             <div class="tkmeta"><span>Notional <b id="tknotional">$0</b></span><span>Conscience cap <b id="tkcap">$10,000</b></span></div>
             <div class="tkactions"><button id="tksign">Sign · preview</button><button id="tkplace" class="alt">Place · testnet</button></div>
-            <div id="tkout" class="tkout"><div class="pad">Pick side, size &amp; price. <b>Sign · preview</b> runs the conscience gate and signs with your session agent key — <b>nothing is sent</b>. <b>Place · testnet</b> broadcasts to Hyperliquid testnet (no real funds).</div></div>
+            <div id="tkout" class="tkout"><div class="pad">Pick side, size &amp; price. <b>Sign · preview</b> runs the conscience gate and signs with your session agent key <b>nothing is sent</b>. <b>Place · testnet</b> broadcasts to Hyperliquid testnet (no real funds).</div></div>
           </div>
           <div class="tkkey mut">signer · <span id="tkaddr" class="mono">…</span></div>
           <div class="tksigner"><button id="tkconnect" class="lnk">Connect Holo Wallet</button><button id="tkgrant" class="lnk" disabled>Grant agent · 8h</button><span id="tkgrantinfo" class="mut"></span></div>
         </div>
         <div class="colhd"><h2>Live Trades</h2></div>
-        <div class="colbody" id="trades" style="flex:1 1 50%"><div class="skel">—</div></div>
+        <div class="colbody" id="trades" style="flex:1 1 50%"><div class="skel"></div></div>
         <div id="acct">
           <div class="colhd"><h2>Account · read-only</h2></div>
           <form id="acctform"><input id="acctaddr" placeholder="0x… address (positions & fills)" spellcheck="false" autocomplete="off" /><button type="submit">View</button></form>
-          <div id="acctbody"><div class="pad">Paste any <span class="mono">0x</span> address to read its HyperCore positions and recent fills. No key, no signing — Phase 0 is the verify-don't-trust read plane.</div></div>
+          <div id="acctbody"><div class="pad">Paste any <span class="mono">0x</span> address to read its HyperCore positions and recent fills. No key, no signing Phase 0 is the verify-don't-trust read plane.</div></div>
         </div>
-        <div class="lawnote">Read plane: live, key-less Hyperliquid Info API + WebSocket. Write plane: the <b>official Hyperliquid SDK, vendored &amp; sealed</b> (κ-verified at load) — every order is <b>conscience-gated before it's signed</b> and sealed as a re-derivable receipt (ADR-0070, Law L1/L5). The master key never enters the tab.</div>
+        <div class="lawnote">Read plane: live, key-less Hyperliquid Info API + WebSocket. Write plane: the <b>official Hyperliquid SDK, vendored &amp; sealed</b> (κ-verified at load) every order is <b>conscience-gated before it's signed</b> and sealed as a re-derivable receipt (ADR-0070, Law L1/L5). The master key never enters the tab.</div>
       </section>
     </div>
 
@@ -237,10 +237,10 @@
       const st = new HcStream(WS);
       $("ep").textContent = INFO.replace(/^https?:\/\//, "");
 
-      const fmtPx = (n) => { n = +n; if (!isFinite(n)) return "—"; const a = Math.abs(n); const d = a >= 1000 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6; return n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); };
-      const fmtSz = (n) => { n = +n; if (!isFinite(n)) return "—"; return n.toLocaleString(undefined, { maximumFractionDigits: n >= 1000 ? 0 : n >= 1 ? 3 : 4 }); };
-      const fmtUsd = (n) => { n = +n; if (!isFinite(n)) return "—"; const a = Math.abs(n); if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B"; if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M"; if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K"; return "$" + n.toFixed(2); };
-      const fmtPct = (n) => { n = +n; if (!isFinite(n)) return "—"; return (n >= 0 ? "+" : "") + n.toFixed(2) + "%"; };
+      const fmtPx = (n) => { n = +n; if (!isFinite(n)) return ""; const a = Math.abs(n); const d = a >= 1000 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6; return n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); };
+      const fmtSz = (n) => { n = +n; if (!isFinite(n)) return ""; return n.toLocaleString(undefined, { maximumFractionDigits: n >= 1000 ? 0 : n >= 1 ? 3 : 4 }); };
+      const fmtUsd = (n) => { n = +n; if (!isFinite(n)) return ""; const a = Math.abs(n); if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B"; if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M"; if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K"; return "$" + n.toFixed(2); };
+      const fmtPct = (n) => { n = +n; if (!isFinite(n)) return ""; return (n >= 0 ? "+" : "") + n.toFixed(2) + "%"; };
       const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
       let markets = [];          // [{coin, markPx, change24h, ...}]
@@ -364,7 +364,7 @@
           <div class="coin">${esc(m.coin)}<span class="mut" style="font-size:12px;font-weight:600"> ·PERP</span></div>
           <div class="mark mono" id="markpx" style="color:var(--ink)">${fmtPx(m.markPx)}</div>
           <div class="stat"><span class="l">24h</span><span class="v ${m.change24h >= 0 ? "up" : "dn"}">${fmtPct(m.change24h)}</span></div>
-          <div class="stat"><span class="l">Funding</span><span class="v ${m.funding >= 0 ? "up" : "dn"}">${m.funding != null ? (m.funding * 100).toFixed(4) + "%" : "—"}</span></div>
+          <div class="stat"><span class="l">Funding</span><span class="v ${m.funding >= 0 ? "up" : "dn"}">${m.funding != null ? (m.funding * 100).toFixed(4) + "%" : ""}</span></div>
           <div class="stat"><span class="l">Open Interest</span><span class="v">${fmtUsd((m.openInterest || 0) * (m.markPx || 0))}</span></div>
           <div class="stat"><span class="l">24h Volume</span><span class="v">${fmtUsd(m.dayNtlVlm)}</span></div>
           <div class="stat"><span class="l">Oracle</span><span class="v">${fmtPx(m.oraclePx)}</span></div>`;
@@ -463,11 +463,11 @@
         return +(($("tkpx").value || "").replace(/,/g, "")) || 0;
       }
       function tkCalc() { const sz = +$("tksz").value || 0; $("tknotional").textContent = "$" + (sz * tkPrice()).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
-      function tkSyncMarket() { $("tkcoin").textContent = sel || "—"; const m = markets.find((x) => x.coin === sel); if (m && tkType !== "market") $("tkpx").value = String(round8(m.markPx)); tkCalc(); }
+      function tkSyncMarket() { $("tkcoin").textContent = sel || ""; const m = markets.find((x) => x.coin === sel); if (m && tkType !== "market") $("tkpx").value = String(round8(m.markPx)); tkCalc(); }
       function tkOrderObj() { return { a: tkAssetIx.get(sel), isBuy: tkSide === "buy", px: String(round8(tkPrice())), sz: String(+$("tksz").value || 0), tif: tkType === "market" ? "Ioc" : "Gtc" }; }
       async function tkSubmit(broadcast) {
         const out = $("tkout");
-        if (tkAssetIx.get(sel) == null) { out.innerHTML = `<div class="vx">No asset index for ${esc(sel || "—")} — pick a perp market.</div>`; return; }
+        if (tkAssetIx.get(sel) == null) { out.innerHTML = `<div class="vx">No asset index for ${esc(sel || "")} pick a perp market.</div>`; return; }
         if (!(+$("tksz").value)) { out.innerHTML = `<div class="vx">Enter a size.</div>`; return; }
         const o = tkOrderObj();
         $("tksign").disabled = $("tkplace").disabled = true;
@@ -480,15 +480,15 @@
               + `<div class="kv">nonce ${intent.nonce}</div>`
               + `<div class="kv">sig.r <span class="k">${intent.signature.r.slice(0, 38)}…</span></div>`
               + `<div class="kv">receipt κ <span class="k">${receipt.id}</span></div>`
-              + `<div class="pad mut">Signed by your agent key — <b>not sent</b>. This is the exact payload Hyperliquid would receive.</div>`;
+              + `<div class="pad mut">Signed by your agent key <b>not sent</b>. This is the exact payload Hyperliquid would receive.</div>`;
           } else {
             const { result, receipt } = await tkHl.order(o, "na");
             out.innerHTML = `<div class="vc">✓ broadcast · testnet</div><div class="kv">${esc(JSON.stringify(result).slice(0, 220))}</div><div class="kv">receipt κ <span class="k">${receipt.id}</span></div>`;
           }
         } catch (e) {
           const msg = String(e?.message || e);
-          if (/conscience gate/.test(msg)) out.innerHTML = `<div class="vx">⛔ ${esc(msg)}</div><div class="pad mut">Blocked before signing — <b>no signature was produced</b> (ADR-0033 / Law L5).</div>`;
-          else if (/does not exist/i.test(msg)) out.innerHTML = `<div class="vc">✓ signature accepted by testnet</div><div class="kv">${esc(msg)}</div><div class="pad mut">Hyperliquid recovered your agent address — the signing is spec-correct. Fund this testnet account to rest the order.</div>`;
+          if (/conscience gate/.test(msg)) out.innerHTML = `<div class="vx">⛔ ${esc(msg)}</div><div class="pad mut">Blocked before signing <b>no signature was produced</b> (ADR-0033 / Law L5).</div>`;
+          else if (/does not exist/i.test(msg)) out.innerHTML = `<div class="vc">✓ signature accepted by testnet</div><div class="kv">${esc(msg)}</div><div class="pad mut">Hyperliquid recovered your agent address the signing is spec-correct. Fund this testnet account to rest the order.</div>`;
           else out.innerHTML = `<div class="vx">${esc(msg.slice(0, 240))}</div>`;
         } finally { $("tksign").disabled = $("tkplace").disabled = false; }
       }
@@ -497,7 +497,7 @@
         tkHl = new HoloHyperliquid({ wallet, testnet: true, limits: TKLIMITS });
         $("tkaddr").textContent = wallet.address;
         $("tkcap").textContent = "$" + TKLIMITS.maxNotionalUsd.toLocaleString();
-        try { const v = await verifySdk("./_shared/vendor/"); const b = $("tksdk"); b.textContent = v.ok ? "SDK ✓" : "SDK ✗"; b.classList.add(v.ok ? "ok" : "bad"); b.title = (v.ok ? "re-derives to " : "MISMATCH — expected ") + (v.head || v.expected || ""); } catch {}
+        try { const v = await verifySdk("./_shared/vendor/"); const b = $("tksdk"); b.textContent = v.ok ? "SDK ✓" : "SDK ✗"; b.classList.add(v.ok ? "ok" : "bad"); b.title = (v.ok ? "re-derives to " : "MISMATCH expected ") + (v.head || v.expected || ""); } catch {}
         try { const meta = await tkHl.info.meta(); (meta.universe || []).forEach((u, i) => tkAssetIx.set(u.name, i)); } catch {}
         document.querySelectorAll(".tkside .sd").forEach((b) => b.onclick = () => { tkSide = b.dataset.side; document.querySelectorAll(".tkside .sd").forEach((x) => x.classList.toggle("on", x === b)); tkCalc(); });
         document.querySelectorAll(".tktype .ty").forEach((b) => b.onclick = () => { tkType = b.dataset.type; document.querySelectorAll(".tktype .ty").forEach((x) => x.classList.toggle("on", x === b)); $("tkpxrow").style.display = tkType === "market" ? "none" : ""; tkSyncMarket(); });

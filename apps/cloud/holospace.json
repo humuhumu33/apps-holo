@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloCloud",
   "name": "Holo Cloud",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Your files — end-to-end encrypted, content-addressed, and shared without a server.",
+  "summary": "Your files end-to-end encrypted, content-addressed, and shared without a server.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "CommunicationApplication",
@@ -38,7 +38,7 @@
       "p": "A personal cloud shouldn't require a server you rent and trust."
     },
     {
-      "p": "Files are stored as deduplicated, content-addressed blocks and shared in real time — a shared file IS its content address."
+      "p": "Files are stored as deduplicated, content-addressed blocks and shared in real time a shared file IS its content address."
     },
     {
       "ul": [

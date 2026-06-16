@@ -2,7 +2,7 @@
   "name": "hologram-native",
   "version": "0.1.0",
   "private": true,
-  "description": "Hologram native host — a Tauri v2 shell that boots the content-addressed OS from holo:// (no Chrome, no CORS).",
+  "description": "Hologram native host a Tauri v2 shell that boots the content-addressed OS from holo:// (no Chrome, no CORS).",
   "license": "MIT",
   "type": "module",
   "scripts": {

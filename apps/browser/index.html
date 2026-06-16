@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Browser — Hologram OS</title>
-    <meta name="description" content="Holo Browser — Chromium, hologram-native: a content-addressed web browser for Hologram OS. It mirrors Chromium's browser process (tabs/WebContents, the NavigationController, the omnibox AutocompleteController, the SchemeRegistry) and routes every load through a URLLoaderFactory→ResourceHandler→KappaStore seam — each byte the renderer sees is re-derived against its content address first (Law L5). Browse any internet, local or holo://κ page as UOR content-addressable substrate. Humans drive the tabs; AI agents drive window.HoloBrowser. The renderer is the host engine, reached through a sandboxed iframe, so a live page is fetched once and MINTED into a κ — first sighting mints the address, every replay re-derives it." />
+    <title>Holo Browser Hologram OS</title>
+    <meta name="description" content="Holo Browser Chromium, hologram-native: a content-addressed web browser for Hologram OS. It mirrors Chromium's browser process (tabs/WebContents, the NavigationController, the omnibox AutocompleteController, the SchemeRegistry) and routes every load through a URLLoaderFactory→ResourceHandler→KappaStore seam each byte the renderer sees is re-derived against its content address first (Law L5). Browse any internet, local or holo://κ page as UOR content-addressable substrate. Humans drive the tabs; AI agents drive window.HoloBrowser. The renderer is the host engine, reached through a sandboxed iframe, so a live page is fetched once and MINTED into a κ first sighting mints the address, every replay re-derives it." />
     <meta name="holo-app" content="Holo Browser" />
     <!-- PWA: one link installs Hologram as its own Chrome-less window (manifest display:fullscreen →
          the OS's own chrome takes over) and registers web+hologram:// so any link opens it. The
@@ -18,7 +18,7 @@
     <meta name="application-name" content="Hologram" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <!-- Shared mobile-conformance layer every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <script type="module" src="/.holo/sha256/f06225898cce8ded3bddebb5abf6a4f2478e40b7eac828905d38290cebb820de.js" data-holo-shared="holo-ux.js"></script>
     <link rel="stylesheet" href="/_shared/holo-dock.css" data-holo-shared="holo-dock.css" />
@@ -202,7 +202,7 @@
       </div>
       <button class="navbtn" id="star" title="Bookmark" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3l-6.18 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.46 4.73L18.18 21z"/></svg></button>
       <button id="native" title="Open this page in the native Chromium (CEF) host">Open in Chromium ↗</button>
-      <button id="gonative" title="Open Hologram as a native window — Chrome-less, content-verified, opens to this page">
+      <button id="gonative" title="Open Hologram as a native window Chrome-less, content-verified, opens to this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3a9 9 0 0 0-7.8 4.5"/></svg>
         <span class="lbl">Open in Hologram ↗</span>
       </button>
@@ -235,10 +235,10 @@
     <!-- one-time install affordance: only shown if the hologram:// deep link finds no native host -->
     <div id="nativepop" role="dialog" aria-label="Open in Hologram" aria-modal="false">
       <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/></svg> Open in Hologram</h4>
-      <p>Run Hologram as its own window — like a new browser window, but Chrome-less and every byte content-verified. One paste to install; instant, one-click after that.</p>
+      <p>Run Hologram as its own window like a new browser window, but Chrome-less and every byte content-verified. One paste to install; instant, one-click after that.</p>
       <div class="cmd"><code id="nativecmd">irm https://raw.githubusercontent.com/humuhumu33/hologram-apps/master/apps/tauri/bootstrap.ps1 | iex</code><button id="nativecopy">Copy</button></div>
-      <p class="fine">One time · content-verified (<code>Law L5</code>) · registers <code>hologram://</code> so this button opens it instantly next time. <br/>No terminal? <a href="#" id="nativeweb">Install the web app instead</a> — no download, opens like a tab.</p>
-      <div class="row"><button id="nativeclose">Not now</button><button class="primary" id="nativeretry">I installed it — open</button></div>
+      <p class="fine">One time · content-verified (<code>Law L5</code>) · registers <code>hologram://</code> so this button opens it instantly next time. <br/>No terminal? <a href="#" id="nativeweb">Install the web app instead</a> no download, opens like a tab.</p>
+      <div class="row"><button id="nativeclose">Not now</button><button class="primary" id="nativeretry">I installed it open</button></div>
     </div>
 
     <script src="/.holo/sha256/a0ebbc696bda5154727b76b42c11921231cbc652de3e705dd6b632456e6f34aa.js" data-holo-shared="teleport.js" defer></script>
@@ -413,7 +413,7 @@
         if (cls.scheme === "ipfs") { const cid = url.replace(/^ipfs:\/\//, ""); loadFrame(BASE + "ipfsview/" + cid, t, t0, "ipfs"); return; }
         if (cls.scheme === "ipns") { toast("ipns:// resolution is best-effort (network)"); const n = url.replace(/^ipns:\/\//, ""); loadFrame(BASE + "ipfsview/" + n, t, t0, "ipns"); return; }
         // ENS .eth → resolve to a content target (best-effort, network), else search
-        if (cls.kind === "ens") { toast("Resolving " + cls.name + " on-chain…"); const tgt = await resolveEns(cls.name).catch(() => null); if (tgt) return go(tgt, { record: false }); toast("ENS resolution unavailable — searching"); return go(B.DEFAULT_SEARCH.url.replace("%s", encodeURIComponent(cls.name)), { record: false }); }
+        if (cls.kind === "ens") { toast("Resolving " + cls.name + " on-chain…"); const tgt = await resolveEns(cls.name).catch(() => null); if (tgt) return go(tgt, { record: false }); toast("ENS resolution unavailable searching"); return go(B.DEFAULT_SEARCH.url.replace("%s", encodeURIComponent(cls.name)), { record: false }); }
         // live web (http/https/search) → fetch once, mint a κ, render (the SW does it)
         loadFrame(VIEW + "w/" + enc(url), t, t0, cls.scheme);
       }
@@ -538,7 +538,7 @@
       }
       $("gonative").onclick = bootNative;
       if (localStorage.getItem(NATIVE_OK)) $("gonative").classList.add("ok");
-      $("nativecopy").onclick = async () => { try { await navigator.clipboard.writeText(nativeCmd()); toast("Copied — paste in your terminal"); } catch (e) { toast(nativeCmd()); } };
+      $("nativecopy").onclick = async () => { try { await navigator.clipboard.writeText(nativeCmd()); toast("Copied paste in your terminal"); } catch (e) { toast(nativeCmd()); } };
       $("nativeclose").onclick = () => $("nativepop").classList.remove("on");
       $("nativeretry").onclick = () => { $("nativepop").classList.remove("on"); bootNative(); };
       $("nativeweb").onclick = (e) => { e.preventDefault(); $("nativepop").classList.remove("on"); if (window.HoloInstall && HoloInstall.offer) HoloInstall.offer(); else toast("Use your browser menu -> Install Hologram."); };
@@ -589,7 +589,7 @@
         await registerSW(); registerIpfsSW();
         // a built-in, offline holo://κ welcome document so content-addressed loading works out
         // of the box (and the witness has a κ to re-derive) — minted + handed to the loader store.
-        const welcome = '<!doctype html><html><head><meta charset="utf-8"><title>Welcome — holo://κ</title><style>body{font:16px/1.6 system-ui;background:#0a0e14;color:#e8eef5;margin:0;display:grid;place-items:center;height:100vh}.b{max-width:560px;padding:2rem;text-align:center}h1{color:#4285f4}code{background:#11151c;padding:.15rem .4rem;border-radius:6px;color:#34a853}</style></head><body><div class="b"><h1 id="hi">Served from the κ-store</h1><p>This page came from <code>holo://&lt;κ&gt;</code>. Its bytes were re-derived against their content address in your browser before it rendered — <b>Law L5</b>. The gateway is never trusted.</p><p>A live web page is fetched once and <b>minted</b> into a κ; every replay re-derives it.</p></div></body></html>';
+        const welcome = '<!doctype html><html><head><meta charset="utf-8"><title>Welcome holo://κ</title><style>body{font:16px/1.6 system-ui;background:#0a0e14;color:#e8eef5;margin:0;display:grid;place-items:center;height:100vh}.b{max-width:560px;padding:2rem;text-align:center}h1{color:#4285f4}code{background:#11151c;padding:.15rem .4rem;border-radius:6px;color:#34a853}</style></head><body><div class="b"><h1 id="hi">Served from the κ-store</h1><p>This page came from <code>holo://&lt;κ&gt;</code>. Its bytes were re-derived against their content address in your browser before it rendered <b>Law L5</b>. The gateway is never trusted.</p><p>A live web page is fetched once and <b>minted</b> into a κ; every replay re-derives it.</p></div></body></html>';
         const bytes = toBytes(welcome); demoKappa = toHex(blake3(bytes));
         await kput(demoKappa, bytes, { contentType: "text/html; charset=utf-8", source: "holo://welcome" });
         browser.newTab("chrome://newtab"); renderTabs(); setOmni("chrome://newtab"); setSecurity(); showNTP(true);
@@ -664,7 +664,7 @@
       async function installBytes(bytes, source) {
         const rec = await mgr.install(bytes, { source, enable: true });   // throws if it doesn't re-derive (Law L5)
         await idbPut(rec.kappa, bytes); saveIndex(); const b = await pushSeam(); render();
-        toast(`installed ${rec.name} — κ ${rec.kappa.slice(0, 10)}…  (${b.dnr.length} rules, ${b.contentScripts.length} scripts active)`);
+        toast(`installed ${rec.name} κ ${rec.kappa.slice(0, 10)}…  (${b.dnr.length} rules, ${b.contentScripts.length} scripts active)`);
         return rec;
       }
       // ── content-addressed install — SERVERLESS, the Pages-native path. The CRX bytes come from the
@@ -673,12 +673,12 @@
       // κ is the trust — you run only bytes that re-derive (Law L5). Works on static GitHub Pages. ──
       async function installFromIpfs(cid) {
         const r = await fetch(BASE + "ipfsview/" + cid, { redirect: "follow" });   // the IPFS gateway SW re-derives every block
-        if (!r.ok) throw new Error("IPFS fetch failed (HTTP " + r.status + ") — the gateway re-derives every block; check the CID");
+        if (!r.ok) throw new Error("IPFS fetch failed (HTTP " + r.status + ") the gateway re-derives every block; check the CID");
         return installBytes(new Uint8Array(await r.arrayBuffer()), "ipfs:" + cid);
       }
       async function installFromKappa(kappa) {
         const bytes = await idbGet(kappa);
-        if (!bytes) throw new Error("holo://" + kappa.slice(0, 12) + "… is not in your κ-store yet — publish it to IPFS for a shareable address");
+        if (!bytes) throw new Error("holo://" + kappa.slice(0, 12) + "… is not in your κ-store yet publish it to IPFS for a shareable address");
         return installBytes(bytes, "holo:" + kappa);
       }
       // a CRX bundled with the OS as a content-addressed static asset → installs with NO server
@@ -689,14 +689,14 @@
         const bytes = new Uint8Array(await r.arrayBuffer());
         const rec = await mgr.install(bytes, { expectedKappa, source: "bundled:" + path, enable: true });
         await idbPut(rec.kappa, bytes); saveIndex(); const b = await pushSeam(); render();
-        toast(`installed ${rec.name} — κ ${rec.kappa.slice(0, 10)}…  (${b.dnr.length} rules active)`);
+        toast(`installed ${rec.name} κ ${rec.kappa.slice(0, 10)}…  (${b.dnr.length} rules active)`);
         return rec;
       }
       // the Chrome Web Store path needs the companion /web proxy (a server). On pure GitHub Pages there
       // is no server, so this degrades to an honest message — use ipfs://, holo://κ, a .crx, or the demo.
       async function installFromStore(id) {
         const r = await fetch(PROXY + encodeURIComponent(CRX.webStoreCrxUrl(id)), { redirect: "follow" }).catch(() => null);
-        if (!r || !r.ok) throw new Error("the Chrome Web Store needs the companion /web proxy (no server on GitHub Pages) — install from a .crx, ipfs://CID, or holo://κ instead");
+        if (!r || !r.ok) throw new Error("the Chrome Web Store needs the companion /web proxy (no server on GitHub Pages) install from a .crx, ipfs://CID, or holo://κ instead");
         return installBytes(new Uint8Array(await r.arrayBuffer()), "webstore:" + id);
       }
       // route any pasted address to the right install path (content-addressed first, store last).
@@ -746,10 +746,10 @@
       // `path` ⇒ bundled with the OS as a content-addressed static asset → installs serverlessly on Pages.
       // `id`   ⇒ a Chrome Web Store id → needs the companion /web proxy (absent on static Pages). ──
       const CATALOG = [
-        { path: "ext/holo-shield.crx", kappa: "9e7ff8a7327405abe42758678114665e46e896126e6479e306097a209553b8d4", name: "Holo Shield", note: "47-host ad/tracker blocker — ships with the OS, installs serverlessly (Pages-native)" },
-        { id: "ddkjiahejlhfcafbddmgiahcphecmpfh", name: "uBlock Origin Lite", note: "declarativeNetRequest content blocker — runs in-OS (needs the /web proxy to fetch)" },
-        { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", note: "content-script dark mode — runs in-OS (needs the /web proxy to fetch)" },
-        { id: "cjpalhdlnbpafiamejdnhcphjbkeiagm", name: "uBlock Origin (MV2)", note: "webRequest era — needs the native CEF host" },
+        { path: "ext/holo-shield.crx", kappa: "9e7ff8a7327405abe42758678114665e46e896126e6479e306097a209553b8d4", name: "Holo Shield", note: "47-host ad/tracker blocker ships with the OS, installs serverlessly (Pages-native)" },
+        { id: "ddkjiahejlhfcafbddmgiahcphecmpfh", name: "uBlock Origin Lite", note: "declarativeNetRequest content blocker runs in-OS (needs the /web proxy to fetch)" },
+        { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", note: "content-script dark mode runs in-OS (needs the /web proxy to fetch)" },
+        { id: "cjpalhdlnbpafiamejdnhcphjbkeiagm", name: "uBlock Origin (MV2)", note: "webRequest era needs the native CEF host" },
       ];
 
       // ── chrome (the drawer) ──────────────────────────────────────────────────────────
@@ -785,7 +785,7 @@
         .he-cat .nm{font-weight:600;font-size: var(--holo-text-sm, 1rem)}.he-cat .ds{opacity:.55;font-size: var(--holo-text-sm, 1rem)}`;
       document.head.appendChild(css);
 
-      const fab = document.createElement("button"); fab.id = "he-fab"; fab.className = "navbtn"; fab.title = "Extensions — κ-addressed (Law L5)"; fab.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M20 11h-2.6a2 2 0 0 1-2-2V6.4a2 2 0 0 0-2-2H6.4a2 2 0 0 0-2 2v2.2a2 2 0 0 0 2 2 1.6 1.6 0 1 1 0 3.2 2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h2.2a2 2 0 0 0 2-2 1.6 1.6 0 1 1 3.2 0 2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-2.6a2 2 0 0 0-2-2"/></svg><span class="badge">0</span>`;
+      const fab = document.createElement("button"); fab.id = "he-fab"; fab.className = "navbtn"; fab.title = "Extensions κ-addressed (Law L5)"; fab.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M20 11h-2.6a2 2 0 0 1-2-2V6.4a2 2 0 0 0-2-2H6.4a2 2 0 0 0-2 2v2.2a2 2 0 0 0 2 2 1.6 1.6 0 1 1 0 3.2 2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h2.2a2 2 0 0 0 2-2 1.6 1.6 0 1 1 3.2 0 2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-2.6a2 2 0 0 0-2-2"/></svg><span class="badge">0</span>`;
       const native = document.getElementById("native"); if (native && native.parentNode) native.parentNode.insertBefore(fab, native.nextSibling); else document.getElementById("navbar").appendChild(fab);
 
       const back = document.createElement("div"); back.id = "he-back";
@@ -796,7 +796,7 @@
           <div class="he-card">
             <div class="he-h">Install by content address</div>
             <div class="he-row"><input class="he-in" id="he-url" placeholder="ipfs://CID · holo://κ · or Web Store id" spellcheck="false" autocomplete="off"><button class="he-btn" id="he-install">Install</button></div>
-            <div class="he-note" style="margin-top:8px">Serverless by design — the bytes come from the substrate (<b>ipfs://</b> via the in-browser gateway, or a <b>holo://κ</b> you own), the κ is re-derived and the publisher signature verified before anything runs, and pinned forever. The store is a location; the κ is the trust. <i>Web Store ids need the optional /web proxy — absent on static GitHub Pages.</i></div>
+            <div class="he-note" style="margin-top:8px">Serverless by design the bytes come from the substrate (<b>ipfs://</b> via the in-browser gateway, or a <b>holo://κ</b> you own), the κ is re-derived and the publisher signature verified before anything runs, and pinned forever. The store is a location; the κ is the trust. <i>Web Store ids need the optional /web proxy absent on static GitHub Pages.</i></div>
             <div class="he-row" style="margin-top:10px"><button class="he-btn ghost" id="he-demo">Build a demo κ-extension</button><label class="he-btn ghost" style="cursor:pointer">Load .crx…<input id="he-file" type="file" accept=".crx" style="display:none"></label></div>
             <div class="he-row" style="margin-top:8px"><button class="he-btn ghost" id="he-testpage" style="width:100%">Open a holo://κ test page →</button></div>
           </div>
@@ -806,7 +806,7 @@
           </div>
           <div class="he-card">
             <div class="he-h">Catalog</div>
-            <div class="he-note" style="margin-bottom:6px">A federated index of Web Store metadata — the store is never trusted. IPFS-pinned entries install serverlessly; bare Web Store ids need the companion proxy.</div>
+            <div class="he-note" style="margin-bottom:6px">A federated index of Web Store metadata the store is never trusted. IPFS-pinned entries install serverlessly; bare Web Store ids need the companion proxy.</div>
             <div id="he-catalog"></div>
           </div>
         </div>`;
@@ -826,7 +826,7 @@
           const s = mgr.summary(e); const [cls, label] = PILL[s.verdict] || ["warn", s.verdict];
           const row = document.createElement("div"); row.className = "he-card he-ext";
           row.innerHTML = `<div class="top"><span class="nm"></span><span class="ver"></span><span class="he-pill ${cls}"></span></div>
-            <div class="he-k" title="content address (blake3) — re-derived on every load"></div>
+            <div class="he-k" title="content address (blake3) re-derived on every load"></div>
             <div class="acts"><span class="he-note" style="opacity:.7"></span><button class="he-sw"></button><button class="he-sw he-rm">Remove</button></div>`;
           $$(".nm", row).textContent = s.name; $$(".ver", row).textContent = "v" + s.version;
           const pill = $$(".he-pill", row); pill.textContent = label; pill.title = s.reason;
@@ -859,7 +859,7 @@
       // is visible on a CONTENT-ADDRESSED page: the κ verifies the source, the extension transforms the view.
       $$("#he-testpage", drawer).onclick = () => guard($$("#he-testpage", drawer), async () => {
         if (!window.HoloBrowser || !window.HoloBrowser.mint) throw new Error("browser engine not ready");
-        const html = '<!doctype html><html><head><meta charset="utf-8"><title>holo://κ test page</title><style>body{font:16px/1.7 system-ui;background:#0b0f15;color:#e8eef5;margin:0;min-height:100vh;display:grid;place-items:center}.c{max-width:560px;padding:2.5rem;text-align:center}h1{color:#4285f4}code{background:#11151c;padding:.15rem .45rem;border-radius:6px;color:#34a853}</style></head><body><div class="c"><h1>This is a holo://κ page</h1><p>Its bytes re-derive to their content address before it rendered — <b>Law L5</b>. If you installed a κ-verified content-script extension, watch the bottom-right corner: the extension transforms the <i>view</i>, while the <i>source κ</i> still verifies.</p><p><code>holo://κ</code> · the gateway is never trusted</p></div></body></html>';
+        const html = '<!doctype html><html><head><meta charset="utf-8"><title>holo://κ test page</title><style>body{font:16px/1.7 system-ui;background:#0b0f15;color:#e8eef5;margin:0;min-height:100vh;display:grid;place-items:center}.c{max-width:560px;padding:2.5rem;text-align:center}h1{color:#4285f4}code{background:#11151c;padding:.15rem .45rem;border-radius:6px;color:#34a853}</style></head><body><div class="c"><h1>This is a holo://κ page</h1><p>Its bytes re-derive to their content address before it rendered <b>Law L5</b>. If you installed a κ-verified content-script extension, watch the bottom-right corner: the extension transforms the <i>view</i>, while the <i>source κ</i> still verifies.</p><p><code>holo://κ</code> · the gateway is never trusted</p></div></body></html>';
         const k = await window.HoloBrowser.mint(html);
         open(false);
         window.HoloBrowser.navigate("holo://" + k);
@@ -877,7 +877,7 @@
       render(); hydrate();
       } catch (err) { console.error("[holo-ext] store init failed:", err); }
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
     <!-- The dock is Holo Browser's shortcut bar (ADR-0059): a tap opens that object in a tab. -->
     <script defer src="/_shared/holo-dock.js" data-holo-shared="holo-dock.js"></script>

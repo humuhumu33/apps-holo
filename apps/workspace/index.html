@@ -138,7 +138,7 @@
       a { color: #4daafc; }
     </style>
     <!-- Mobile conformance layer — loaded last so it wins the cascade (WCAG 2.2 §1.4.10/§2.5.8 + MD3). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
   </head>
   <body>
     <div id="titlebar">
@@ -214,7 +214,7 @@
         <span id="status" class="sb-item">starting…</span>
         <span id="sb-pos" class="sb-item">Ln 1, Col 1</span>
         <span id="sb-lang" class="sb-item">plaintext</span>
-        <span id="hk" class="sb-item k" title="content address (κ) of the active file">—</span>
+        <span id="hk" class="sb-item k" title="content address (κ) of the active file"></span>
         <span class="sb-item">Law L5</span>
       </div>
     </footer>
@@ -265,7 +265,7 @@
         const res = await fetch(path);
         const bytes = new Uint8Array(await res.arrayBuffer());
         if (!verify_kappa(bytes, K[path])) {
-          throw new Error(`κ mismatch importing ${path} — the gateway returned forged content (Law L5)`);
+          throw new Error(`κ mismatch importing ${path} the gateway returned forged content (Law L5)`);
         }
         return bytes;
       }
@@ -509,7 +509,7 @@
         // do NOT need it — fall back to a serverless in-memory workspace store so the editor is fully
         // live and FAST. The Linux emulator is an optional enhancement; nothing blocks on it.
         const td = new TextDecoder(), te = new TextEncoder();
-        let banner = "  \x1b[90mdevcontainer Linux emulator unavailable — the editor + build·run·share are live (the OS image is optional)\x1b[0m\r\n";
+        let banner = "  \x1b[90mdevcontainer Linux emulator unavailable the editor + build·run·share are live (the OS image is optional)\x1b[0m\r\n";
         // A DURABLE content-addressed file store over IndexedDB (db "holo-ide") — files survive reload
         // and tabs (Law L1). Sync in-memory mirror for the editor; persisted on every write.
         const idb = await new Promise((res) => { try { const r = indexedDB.open("holo-ide", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } });
@@ -586,7 +586,7 @@
         };
         tick();
       });
-      setStatus("running — type in the terminal, edit files in the explorer");
+      setStatus("running type in the terminal, edit files in the explorer");
 
       // Drive the terminal: capture keystrokes, echo locally, send whole lines as
       // canonical events to the running holospace (the OS shell does not echo).
@@ -613,7 +613,7 @@
       // ── The editor / file tree — environment content addressed by κ ──
       // Seed a sample devcontainer project; each file is content, its κ its identity.
       const project = {
-        "/work/README.md": "# Welcome to your holospace\n\nThis is a real devcontainer running in your browser tab — the OS boots\non the κ-addressed system emulator, no Docker daemon and no cloud VM.\n\nThe **terminal** below drives the running OS; this **editor** is the real\nMonaco editor, and every file is content addressed by κ (Law L1).\n",
+        "/work/README.md": "# Welcome to your holospace\n\nThis is a real devcontainer running in your browser tab the OS boots\non the κ-addressed system emulator, no Docker daemon and no cloud VM.\n\nThe **terminal** below drives the running OS; this **editor** is the real\nMonaco editor, and every file is content addressed by κ (Law L1).\n",
         "/work/.devcontainer/devcontainer.json": '{\n  "name": "holospace",\n  "image": "debian:12",\n  "features": {}\n}\n',
         "/work/hello.sh": '#!/bin/sh\necho "hello from the devcontainer"\n',
         "/work/sq.hc": "// Holo-C → WebAssembly. Press Ctrl+Enter (or F1 → \"Holo: Build & Run\") to\n// compile + run in this tab — content-addressed, serverless, self-verifying (ADR-0051).\nint sq(int x) { return x * x; }\nint fib(int n) { if (n < 2) return n; return fib(n - 1) + fib(n - 2); }\nint main() { return fib(10); }\n",
@@ -662,9 +662,9 @@
       async function fileKappa(text) { return (await sha256hex(text)).slice(0, 10); }   // short κ (5 bytes), memoized
       async function updateKappa() {
         if (!$("hk")) return;
-        if (!openPath) { $("hk").textContent = "—"; return; }
+        if (!openPath) { $("hk").textContent = ""; return; }
         const k = await kappaOf(editor.getValue());
-        $("hk").textContent = k ? "κ " + k.slice("did:holo:sha256:".length, "did:holo:sha256:".length + 12) + "…" : "—";
+        $("hk").textContent = k ? "κ " + k.slice("did:holo:sha256:".length, "did:holo:sha256:".length + 12) + "…" : "";
       }
       async function renderFiles() {
         const list = JSON.parse(ws.files());
@@ -839,7 +839,7 @@
       }
       function renderGraph() {
         const g = $("graph"); if (!g) return;
-        if (!(openPath && (openPath.endsWith(".hc") || openPath.endsWith(".c")))) { g.innerHTML = '<div style="padding:1rem;color:var(--vsc-dim)">The object graph reflects a Holo-C file — functions are nodes, calls are edges. Open a .hc file.</div>'; return; }
+        if (!(openPath && (openPath.endsWith(".hc") || openPath.endsWith(".c")))) { g.innerHTML = '<div style="padding:1rem;color:var(--vsc-dim)">The object graph reflects a Holo-C file functions are nodes, calls are edges. Open a .hc file.</div>'; return; }
         const { nodes, edges } = parseGraph(editor.getValue());
         if (!nodes.length) { g.innerHTML = '<div style="padding:1rem;color:var(--vsc-dim)">no functions yet</div>'; return; }
         const pad = 18, rowH = 58, nodeW = Math.min((g.clientWidth || 380) - 2 * pad - 60, 260), H = pad * 2 + nodes.length * rowH;
@@ -865,7 +865,7 @@
           if (frame.srcdoc !== src) frame.srcdoc = src;                  // re-derive → re-render (hot reload)
           return;
         }
-        if (!(openPath && (openPath.endsWith(".hc") || openPath.endsWith(".c"))) || !App) { rv.innerHTML = '<span style="color:var(--vsc-dim)">Open a .hc or .html file — Run renders the running object live (compiled output, or the rendered app).</span>'; return; }
+        if (!(openPath && (openPath.endsWith(".hc") || openPath.endsWith(".c"))) || !App) { rv.innerHTML = '<span style="color:var(--vsc-dim)">Open a .hc or .html file Run renders the running object live (compiled output, or the rendered app).</span>'; return; }
         let b; try { b = await App.build(editor.getValue()); } catch (e) { rv.innerHTML = `<span class="re">✗ ${esc(e.message)}</span>`; return; }
         let html = `<div class="rk">κ ${b.kappa}${b.hit ? '  ·  <span style="color:#e2c08d">⚡ O(1) rebind (cached, no recompile)</span>' : ""}</div>`;
         try { const r = await App.run(b.kappa), x = r.exports;
@@ -909,7 +909,7 @@
         try { const b = await App.build(editor.getValue()); k = b.kappa; window.__holoKappa = k; }
         catch (e) { term.write(`\r\n\x1b[31m  ✗ ${e.message}\x1b[0m\r\n`); return; }
         const s = App.share(k);
-        term.write(`\r\n\x1b[36m  shared → ${s.holo}\x1b[0m  (copied; resolves anywhere, re-derived — no server)\r\n`);
+        term.write(`\r\n\x1b[36m  shared → ${s.holo}\x1b[0m  (copied; resolves anywhere, re-derived no server)\r\n`);
         try { await (navigator.clipboard && navigator.clipboard.writeText(s.holo)); } catch {}
       }
       editor.addAction({ id: "holo.buildRun", label: "Holo: Build & Run (Holo-C → WebAssembly)",
@@ -1109,7 +1109,7 @@
 
       window.__ready = true;
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

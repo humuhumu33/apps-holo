@@ -25,7 +25,7 @@
   "6": 6720,
   "8": 17520
  },
- "holo:classRule": "R96(point) = (Σ_i byte(c_i)) mod 96 — verbatim per-byte R96 composed additively",
+ "holo:classRule": "R96(point) = (Σ_i byte(c_i)) mod 96 verbatim per-byte R96 composed additively",
  "holo:phiRule": "Φ(point) = canonical index (shell-major, lex-minor); shells ≤3 (9,121 points) live inside the 12,288-cell page space",
  "holo:navigation": "precompiled O(1): FNV-1a open-addressed membership (65,536 slots) · per-point shell/class tables · Gosset 240×56 adjacency",
  "holo:blocks": {

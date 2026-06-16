@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Holo Notepad</title>
-    <meta name="description" content="Holo Notepad — Roam Research, natively encoded for Hologram OS. A serverless, end-to-end-encrypted, content-addressed networked OUTLINER: infinitely nestable blocks; [[wiki-links]], #tags and ((block refs)); daily notes; live Linked References. The bidirectional link graph is a pure derivation of content (Law L5), so every peer re-derives the identical graph — backlinks cannot be forged or desynced. A saved graph IS its content address (holo://κ)." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Notepad Roam Research, natively encoded for Hologram OS. A serverless, end-to-end-encrypted, content-addressed networked OUTLINER: infinitely nestable blocks; [[wiki-links]], #tags and ((block refs)); daily notes; live Linked References. The bidirectional link graph is a pure derivation of content (Law L5), so every peer re-derives the identical graph backlinks cannot be forged or desynced. A saved graph IS its content address (holo://κ)." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark;
         --bg:var(--holo-bg); --panel:var(--holo-surface); --line:var(--holo-border); --dim:var(--holo-ink-dim); --ink:var(--holo-ink);
@@ -190,11 +190,11 @@
       <span class="sec" id="sec" title="serverless · end-to-end encrypted · the link graph is a pure derivation of content (Law L5)">🔒 serverless · E2E</span>
       <span class="sp"></span>
       <span class="peers" id="peers" title="collaborators in this graph"></span>
-      <button id="recBtn" class="rec" title="memory capture — recording your activity into your private graph (click to pause all capture)"><span class="dot"></span> REC</button>
+      <button id="recBtn" class="rec" title="memory capture recording your activity into your private graph (click to pause all capture)"><span class="dot"></span> REC</button>
       <button id="searchBtn" title="search your memory / command palette (Ctrl/Cmd-K)">🔎</button>
       <button id="newBtn" title="new page">＋ Page</button>
-      <button id="saveBtn" class="cta" title="checkpoint — mints the graph's content address (holo://κ)">💾 Save</button>
-      <button id="inviteBtn" title="copy the invite link (room secret in the URL fragment — never sent to any server)">⤴ Invite</button>
+      <button id="saveBtn" class="cta" title="checkpoint mints the graph's content address (holo://κ)">💾 Save</button>
+      <button id="inviteBtn" title="copy the invite link (room secret in the URL fragment never sent to any server)">⤴ Invite</button>
       <button id="settingsBtn" title="identity">⚙</button>
     </div>
 
@@ -234,7 +234,7 @@
     <div class="overlay hidden center" id="setup">
       <div class="card">
         <h2>Holo Notepad</h2>
-        <p class="subl">A networked outliner — <b>[[link]]</b> any thought to any other and watch the backlinks appear. Serverless, end-to-end encrypted, content-addressed. Modeled on <a href="https://roamresearch.com" target="_blank" rel="noopener">Roam Research</a>.</p>
+        <p class="subl">A networked outliner <b>[[link]]</b> any thought to any other and watch the backlinks appear. Serverless, end-to-end encrypted, content-addressed. Modeled on <a href="https://roamresearch.com" target="_blank" rel="noopener">Roam Research</a>.</p>
         <div class="row2">
           <div class="field"><label>Your name</label><input id="nameInput" type="text" maxlength="40" placeholder="Your name" /></div>
           <div class="field" style="flex:0 0 auto"><label for="colorInput">Color</label><input id="colorInput" type="color" value="#5b6ee1" /></div>
@@ -356,7 +356,7 @@
         renderApp(); renderPeers(session.roster());
         exposeWitness();
         try { parent !== window && parent.postMessage({ type: "holo-notepad-ready", room: secret }, "*"); } catch {}
-        if (sync instanceof OfflineSync) toast("offline — editing locally; saves are content-addressed (holo://κ)");
+        if (sync instanceof OfflineSync) toast("offline editing locally; saves are content-addressed (holo://κ)");
         if (params.get("quick")) setTimeout(quickCapture, 60);
       }
 
@@ -379,16 +379,16 @@
       }
       let memT; function scheduleMemRender() { clearTimeout(memT); memT = setTimeout(() => { if (editingUid) return; if (view.mode === "memory" || (view.mode === "page" && isDailyPage(view.pageUid))) renderApp(); }, 140); }
       function persistCaptureFlag() { try { localStorage.setItem(CAP_FLAG, mem && mem.capture.on ? "on" : "off"); } catch {} }
-      function refreshRec() { const on = mem ? mem.capture.on : true; const b = $("recBtn"); if (!b) return; b.classList.toggle("off", !on); b.innerHTML = `<span class="dot"></span> ${on ? "REC" : "paused"}`; b.title = on ? "Memory capture ON — your activity is recorded into your private graph. Click to pause." : "Capture paused — nothing is recorded. Click to resume."; }
+      function refreshRec() { const on = mem ? mem.capture.on : true; const b = $("recBtn"); if (!b) return; b.classList.toggle("off", !on); b.innerHTML = `<span class="dot"></span> ${on ? "REC" : "paused"}`; b.title = on ? "Memory capture ON your activity is recorded into your private graph. Click to pause." : "Capture paused nothing is recorded. Click to resume."; }
       function quickCapture() { const today = g.dailyPage(); commitEdit(); view.mode = "page"; view.pageUid = today; view.zoomUid = null; renderApp(); const u = g.createBlock(today, -1, ""); const out = $("outline"); if (out) { out.innerHTML = ""; for (const x of g.childUids(today)) out.appendChild(blockEl(x)); } enterEdit(u, "start"); }
 
       function seedWelcomeGraph() {
         const today = g.dailyPage();
-        const a = g.createBlock(today, -1, "Welcome to **Holo Notepad** — a networked outliner. Press **Enter** for a new bullet, **Tab** to indent.");
-        const b = g.createBlock(today, -1, "Link any idea with [[double brackets]] — try [[Ideas]], [[Reading]] or a #project tag.");
-        const c = g.createBlock(today, -1, "Every page shows its **Linked References** — open [[Ideas]] to see this very block listed there.");
-        g.createBlock(today, -1, "Reference a single block with ((" + a + ")) — it stays in sync everywhere.");
-        g.createBlock(today, -1, "{{[[TODO]]}} Capture a task — click the box to complete it.");
+        const a = g.createBlock(today, -1, "Welcome to **Holo Notepad** a networked outliner. Press **Enter** for a new bullet, **Tab** to indent.");
+        const b = g.createBlock(today, -1, "Link any idea with [[double brackets]] try [[Ideas]], [[Reading]] or a #project tag.");
+        const c = g.createBlock(today, -1, "Every page shows its **Linked References** open [[Ideas]] to see this very block listed there.");
+        g.createBlock(today, -1, "Reference a single block with ((" + a + ")) it stays in sync everywhere.");
+        g.createBlock(today, -1, "{{[[TODO]]}} Capture a task click the box to complete it.");
         const ideas = g.resolvePage("Ideas"); g.createBlock(ideas, -1, "Ideas collected from anywhere link back here automatically.");
         saveLast();
       }
@@ -427,14 +427,14 @@
         const srcRow = HoloMemory.SOURCES.map((s) => `<label class="srcchk"><input type="checkbox" data-src="${s}" ${mem && mem.capture.sources[s] !== false ? "checked" : ""}/> ${s}</label>`).join("");
         main.innerHTML = `<div class="allpages">
           <h1 class="title">🧠 Your Memory</h1>
-          <p class="mut" style="margin-top:-6px">${events.length} entries · ${g.allPages().length} pages · ${people.size} people — 100% local, content-addressed. <b>Nothing leaves without your explicit share.</b></p>
+          <p class="mut" style="margin-top:-6px">${events.length} entries · ${g.allPages().length} pages · ${people.size} people 100% local, content-addressed. <b>Nothing leaves without your explicit share.</b></p>
           <div class="memctl">
             <button class="btn ghost" id="capToggle" style="width:auto;margin:0">${mem && mem.capture.on ? "⏸ Pause capture" : "⏵ Resume capture"}</button>
             <button class="btn ghost" id="proveDay" style="width:auto;margin:0" title="commit today's memory to a signed Merkle root">🔐 Commit &amp; prove today</button>
             <span class="srcs">${srcRow}</span>
           </div>
           <div id="proveOut" class="mut" style="margin:8px 0;word-break:break-all"></div>
-          <div class="feed">${[...byDay.entries()].map(([d, evs]) => `<div class="fday"><div class="fdh">${esc(d)}</div>${evs.map(memRow).join("")}</div>`).join("") || `<p class="mut">No activity captured yet. Open any holospace — visits appear here automatically.</p>`}</div>
+          <div class="feed">${[...byDay.entries()].map(([d, evs]) => `<div class="fday"><div class="fdh">${esc(d)}</div>${evs.map(memRow).join("")}</div>`).join("") || `<p class="mut">No activity captured yet. Open any holospace visits appear here automatically.</p>`}</div>
         </div>`;
         $("capToggle").addEventListener("click", () => toggleCapture());
         $("proveDay").addEventListener("click", proveToday);
@@ -448,7 +448,7 @@
         const body = e.kind === "interaction" ? `met ${(e.entities || []).map((x) => `<b style="color:var(--link)">${esc(x)}</b>`).join(", ")}${e.app ? " in " + esc(e.app) : ""}` : `<b style="color:var(--pull)">${esc(e.app || "")}</b>${e.title ? " · " + esc(e.title) : ""}`;
         return `<div class="frow" data-ev="${esc(e.id)}"><span class="ft">${t}</span><span class="fi">${KIND_ICON[e.kind] || "•"}</span><span class="fb">${body}</span><span class="facts"><button class="tinybtn" data-act="prove" data-k="${esc(e.id)}" title="zero-knowledge inclusion proof">🔐</button><button class="tinybtn" data-act="share" data-k="${esc(e.id)}" title="share via Holo Privacy (minimal disclosure)">⤴</button></span></div>`;
       }
-      async function toggleCapture() { if (!mem) return; mem.setCapture(!mem.capture.on); persistCaptureFlag(); refreshRec(); renderMemory($("main")); toast(mem.capture.on ? "capture resumed" : "capture paused — nothing is recorded"); }
+      async function toggleCapture() { if (!mem) return; mem.setCapture(!mem.capture.on); persistCaptureFlag(); refreshRec(); renderMemory($("main")); toast(mem.capture.on ? "capture resumed" : "capture paused nothing is recorded"); }
       async function proveToday() {
         const com = await mem.commitDay(); $("proveOut").innerHTML = `<b>Today's memory root</b> (signed, Law-L5): <code>${esc(com.root.slice(0, 24))}…</code> over ${com.count} entries${com.did ? ` · signed by your ${com.persistent ? "persistent " : ""}identity <code>${esc(com.did.slice(0, 24))}…</code>` : com.pub ? ` · did:key ${esc(com.pub.slice(0, 12))}…` : ""}. Each entry can be proven a member without revealing the rest.`;
         toast("committed today's memory to a signed Merkle root");
@@ -461,7 +461,7 @@
       async function shareEntry(k) {
         try { const pres = await mem.share(k, { recipient: "did:holo:demo-recipient", purpose: "dpv:ServiceProvision", reveal: ["kind", "app", "when"] });
           const txt = JSON.stringify(pres); try { await navigator.clipboard.writeText(txt); } catch {}
-          toast(`shared a minimal disclosure (${pres.via}) — only kind·app·time revealed; copied`);
+          toast(`shared a minimal disclosure (${pres.via}) only kind·app·time revealed; copied`);
         } catch (e) { toast("share refused: " + (e.message || e)); }
       }
 
@@ -527,7 +527,7 @@
         html += `<h3 data-fold="lr"><span>Linked References</span><span class="cnt">${linked.length}</span></h3>`;
         html += `<div id="lrbody">` + (grouped.length ? grouped.map((grp) => `
             <div class="refgroup"><div class="src" data-page="${esc(grp.pageUid)}">${esc(g.pageTitle(grp.pageUid) || "(daily)")}</div>
-            ${grp.blocks.map((u) => refBlockHtml(u)).join("")}</div>`).join("") : `<div style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)">No references yet — mention <b>${esc(g.pageTitle(pageUid))}</b> in any block with [[${esc(g.pageTitle(pageUid))}]].</div>`) + `</div>`;
+            ${grp.blocks.map((u) => refBlockHtml(u)).join("")}</div>`).join("") : `<div style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)">No references yet mention <b>${esc(g.pageTitle(pageUid))}</b> in any block with [[${esc(g.pageTitle(pageUid))}]].</div>`) + `</div>`;
         const unlinked = g.unlinkedReferences(pageUid);
         if (unlinked.length) html += `<h3 data-fold="ur"><span>Unlinked References</span><span class="cnt">${unlinked.length}</span></h3><div id="urbody">${groupByPage(unlinked).map((grp) => `<div class="refgroup"><div class="src" data-page="${esc(grp.pageUid)}">${esc(g.pageTitle(grp.pageUid) || "(daily)")}</div>${grp.blocks.map((u) => refBlockHtml(u)).join("")}</div>`).join("")}</div>`;
         host.innerHTML = html;
@@ -767,8 +767,8 @@
       $("saveBtn").addEventListener("click", async () => { if (!session) return; const ca = await session.save(); $("caOut") && ($("caOut").textContent = "holo://" + ca); toast("checkpoint saved · holo://" + ca.slice(0, 22) + "…"); try { const u = readHash(); u.set("doc", ca); location.hash = u.toString(); } catch {} });
 
       async function invite() { if (session && !lastSaved) await session.save(); const url = location.href;
-        try { if (navigator.share) { await navigator.share({ title: "Holo Notepad — think with me", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-        try { await navigator.clipboard.writeText(url); toast("invite link copied — anyone who opens it co-edits this graph live"); } catch { prompt("Invite link:", url); } }
+        try { if (navigator.share) { await navigator.share({ title: "Holo Notepad think with me", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(url); toast("invite link copied anyone who opens it co-edits this graph live"); } catch { prompt("Invite link:", url); } }
 
       function openSettings() { $("nameEdit").value = user.name || ""; $("colorEdit").value = user.color; (async () => { $("caOut").textContent = "holo://" + (await session.contentAddress()); })(); $("settingsDlg").classList.remove("hidden"); }
       $("settingsClose").addEventListener("click", () => $("settingsDlg").classList.add("hidden"));
@@ -833,7 +833,7 @@
       addEventListener("message", (e) => { const m = e.data; if (!m || typeof m !== "object" || m.type !== "holo-notepad") return;
         const hh = new URLSearchParams(); hh.set("k", m.room || secret); if (m.relay) hh.set("r", m.relay); if (m.doc) hh.set("doc", m.doc); location.hash = hh.toString(); location.reload(); });
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

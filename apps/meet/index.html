@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Hologram Meet</title>
-    <meta name="description" content="Hologram Meet — completely serverless, end-to-end-encrypted, peer-to-peer video conferencing. A Jitsi-style meeting that runs in the tab, with no media server." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Hologram Meet completely serverless, end-to-end-encrypted, peer-to-peer video conferencing. A Jitsi-style meeting that runs in the tab, with no media server." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --line: var(--holo-border); --accent: var(--holo-accent); --pull: #d2a8ff; }
       * { box-sizing: border-box; }
@@ -161,7 +161,7 @@
       <span class="sp"></span>
       <span class="count" id="count" title="participants">👥 1</span>
       <span id="recDot" title="recording locally">● REC</span>
-      <button id="inviteBtn" title="copy the invite link (carries the room secret in the URL fragment — never sent to any server)">⤴ invite</button>
+      <button id="inviteBtn" title="copy the invite link (carries the room secret in the URL fragment never sent to any server)">⤴ invite</button>
       <button id="helpBtn" title="keyboard shortcuts (?)">?</button>
       <button id="fsBtn" title="fullscreen (f)">⛶</button>
     </div>
@@ -193,7 +193,7 @@
           <div class="compose">
             <button class="icon" id="attachBtn" title="share a file (end-to-end encrypted, content-addressed)">📎</button>
             <input id="fileInput" type="file" style="display:none" />
-            <input id="chatInput" type="text" placeholder="Message — end-to-end encrypted" autocomplete="off" />
+            <input id="chatInput" type="text" placeholder="Message end-to-end encrypted" autocomplete="off" />
             <button class="send" id="chatSend">Send</button>
           </div>
         </div>
@@ -201,7 +201,7 @@
         <div class="pane" id="pane-settings"><div id="settings">
           <div><label>Display name</label><input id="nameEdit" type="text" maxlength="40" /></div>
           <div><label>Video quality</label><select id="qualSel"></select><span id="qualHint" class="sys" style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)"></span></div>
-          <div><label style="display:flex;align-items:center;gap:8px;color:#c9d1d9"><input type="checkbox" id="enhanceChk" style="width:auto;min-height:0;margin:0" /> Holo Compositor — GPU super-resolution (toward your display, up to 4K)</label><span id="enhanceHint" class="sys" style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)"></span></div>
+          <div><label style="display:flex;align-items:center;gap:8px;color:#c9d1d9"><input type="checkbox" id="enhanceChk" style="width:auto;min-height:0;margin:0" /> Holo Compositor GPU super-resolution (toward your display, up to 4K)</label><span id="enhanceHint" class="sys" style="color:var(--dim);font-size: var(--holo-text-sm, 1rem)"></span></div>
           <div><label>Camera</label><select id="camSel"></select></div>
           <div><label>Microphone</label><select id="micSel"></select></div>
           <div><label>Speaker</label><select id="spkSel"></select></div>
@@ -214,8 +214,8 @@
       <div id="qualityMenu"></div>
       <button class="ctl on" id="micBtn"><span class="ic">🎤</span><span>Mic</span></button>
       <button class="ctl on" id="camBtn"><span class="ic">🎥</span><span>Camera</span></button>
-      <button class="ctl" id="qualityBtn" title="video quality — adapts to your device + network; click to set manually"><span class="ic">📶</span><span id="qualityLbl">Auto</span></button>
-      <button class="ctl" id="enhanceBtn" title="Holo Compositor — GPU super-resolution toward your display's native pixels (up to 4K)"><span class="ic">✦</span><span>HD</span></button>
+      <button class="ctl" id="qualityBtn" title="video quality adapts to your device + network; click to set manually"><span class="ic">📶</span><span id="qualityLbl">Auto</span></button>
+      <button class="ctl" id="enhanceBtn" title="Holo Compositor GPU super-resolution toward your display's native pixels (up to 4K)"><span class="ic">✦</span><span>HD</span></button>
       <button class="ctl" id="shareBtn"><span class="ic">🖥</span><span>Share</span></button>
       <button class="ctl" id="raiseBtn"><span class="ic">✋</span><span>Raise</span></button>
       <button class="ctl" id="reactBtn"><span class="ic">😀</span><span>React</span></button>
@@ -336,7 +336,7 @@
       async function join(name) {
         $("pstatus").textContent = "requesting camera / microphone…";
         const sync = relayUrl.startsWith("ws") ? new WsKappaSync(relayUrl) : new BrokerKappaSync(DEFAULT_BROKER);
-        try { await sync.ready; } catch { $("panel").classList.add("err"); $("pstatus").textContent = "the rendezvous relay is unreachable — check the link's #r= relay"; return; }
+        try { await sync.ready; } catch { $("panel").classList.add("err"); $("pstatus").textContent = "the rendezvous relay is unreachable check the link's #r= relay"; return; }
         mesh = await HoloRTC.join({
           secret, sync, name, iceServers, audio: preMicOn, video: preCamOn, quality: params.get("q") || "auto",
           onlocalstream: (stream) => { const t = tiles.get("local") || makeTile("local", name, true); t.video.srcObject = stream;
@@ -430,13 +430,13 @@
       $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
       $("attachBtn").addEventListener("click", () => $("fileInput").click());
       $("fileInput").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f || !mesh) return;
-        if (f.size > 240 * 1024 && relayUrl.includes("emqx")) return toast("public broker caps files at ~240 KB — use a local relay for larger");
+        if (f.size > 240 * 1024 && relayUrl.includes("emqx")) return toast("public broker caps files at ~240 KB use a local relay for larger");
         toast("sharing " + f.name + " …"); const meta = await mesh.sendFile(f); addFile({ from: mesh.myId, name: "You", file: { ...meta, get: () => mesh.fetchFile(meta.kappa) } }, true); e.target.value = ""; });
 
       // invite
       async function invite() { const url = location.href;
         try { if (navigator.share) { await navigator.share({ title: "Join my Hologram Meet", text: "End-to-end encrypted, serverless video call:", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-        try { await navigator.clipboard.writeText(url); toast("invite link copied — paste it anywhere"); } catch { window.prompt && window.prompt("Invite link:", url); } }
+        try { await navigator.clipboard.writeText(url); toast("invite link copied paste it anywhere"); } catch { window.prompt && window.prompt("Invite link:", url); } }
       $("inviteBtn").addEventListener("click", invite);
 
       // ── local recording (serverless; the .webm is itself content-addressable) ──
@@ -495,7 +495,7 @@
       // or all remote tiles when the call is small. Dispose off small/extra tiles.
       const gpuCtl = new Map(); let enhanceOn = false;
       const gpuAvail = !!(window.HoloGPU && HoloGPU.available());
-      if (!gpuAvail) { $("enhanceBtn").disabled = true; $("enhanceBtn").title = "WebGPU unavailable here — plain video (still works in any browser)"; }
+      if (!gpuAvail) { $("enhanceBtn").disabled = true; $("enhanceBtn").title = "WebGPU unavailable here plain video (still works in any browser)"; }
       $("enhanceHint").textContent = gpuAvail ? "" : "WebGPU unavailable on this browser";
       function eligible(id) { if (!enhanceOn || !gpuAvail || id === "local") return false; return pinnedId ? id === pinnedId : tiles.size <= 4; }
       async function refreshEnhance() {
@@ -554,7 +554,7 @@
       };
       if (bool(params.get("autojoin"), false)) $("joinBtn").click();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

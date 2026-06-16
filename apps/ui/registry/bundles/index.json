@@ -1,5 +1,5 @@
 {
-  "spec": "Composition objects — each references child component κ's; rendered from one κ by holo-render.js.",
+  "spec": "Composition objects each references child component κ's; rendered from one κ by holo-render.js.",
   "count": 3,
   "bundles": [
     {

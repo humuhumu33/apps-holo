@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloWallet",
   "name": "Holo Wallet",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A self-custodial, multi-chain wallet — one seed, every chain, for humans and AI agents.",
+  "summary": "A self-custodial, multi-chain wallet one seed, every chain, for humans and AI agents.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "FinanceApplication",
@@ -33,7 +33,7 @@
   "tools": [
     {
       "name": "wallet_list_chains",
-      "description": "List the blockchains Holo Wallet supports and your address on each (BIP-44 / SLIP-0010 derived; re-derivable by the agent — Law L5). Implemented by mcp/holo-wallet-mcp.mjs.",
+      "description": "List the blockchains Holo Wallet supports and your address on each (BIP-44 / SLIP-0010 derived; re-derivable by the agent Law L5). Implemented by mcp/holo-wallet-mcp.mjs.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -176,7 +176,7 @@
     },
     {
       "ul": [
-        "One seed, every chain — self-custodial",
+        "One seed, every chain self-custodial",
         "Standard derivation (BIP-39/44, SLIP-0010)",
         "A familiar, approachable wallet surface",
         "Content-addressed; usable by humans and AI agents"
@@ -219,12 +219,12 @@
     {
       "version": "1.1",
       "date": "2026-06-09",
-      "description": "MetaMask-familiar surface over the unchanged engine: the wallet now wears MetaMask's own design system — the vendored @metamask/design-tokens palette (light + dark), the Geist typeface and @metamask/jazzicon account avatars — across the full MetaMask screen set (onboarding with reveal + confirm recovery phrase, multi-account portfolio, Send, Receive, account / network switchers, settings) plus live Swap & Bridge routed through the keyless LI.FI aggregator and signed through the same default-deny gate. Engine, gate, MCP tools and the OS signing seam are untouched. Witnessed (live browser 19/19)."
+      "description": "MetaMask-familiar surface over the unchanged engine: the wallet now wears MetaMask's own design system the vendored @metamask/design-tokens palette (light + dark), the Geist typeface and @metamask/jazzicon account avatars across the full MetaMask screen set (onboarding with reveal + confirm recovery phrase, multi-account portfolio, Send, Receive, account / network switchers, settings) plus live Swap & Bridge routed through the keyless LI.FI aggregator and signed through the same default-deny gate. Engine, gate, MCP tools and the OS signing seam are untouched. Witnessed (live browser 19/19)."
     },
     {
       "version": "1.0",
       "date": "2026-06-09",
-      "description": "Tether WDK, hologram-native: one BIP-39 seed projects (BIP-44 / SLIP-0010) to Ethereum + every EVM network, Bitcoin and Solana — self-custodial, content-addressed, serverless. Vendored @tetherto/wdk orchestrator + wallet base classes + a byte-compatible secret-manager vault, over the audited @scure/@noble crypto WDK is built on. Real EIP-1559 / EIP-191 / Solana signing; the seed projects to the OS first-party did:key; the one signing seam gates every spend (human, holospace or AI agent over MCP) default-deny. Witnessed (node 31/31 + live browser)."
+      "description": "Tether WDK, hologram-native: one BIP-39 seed projects (BIP-44 / SLIP-0010) to Ethereum + every EVM network, Bitcoin and Solana self-custodial, content-addressed, serverless. Vendored @tetherto/wdk orchestrator + wallet base classes + a byte-compatible secret-manager vault, over the audited @scure/@noble crypto WDK is built on. Real EIP-1559 / EIP-191 / Solana signing; the seed projects to the OS first-party did:key; the one signing seam gates every spend (human, holospace or AI agent over MCP) default-deny. Witnessed (node 31/31 + live browser)."
     }
   ],
   "accent": "#26a17b"

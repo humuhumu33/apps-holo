@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>On Liberty — a self-verifying UOR edition</title>
+<title>On Liberty a self-verifying UOR edition</title>
 <!-- adopts the OS mobile/accessibility layer (holo-mobile.css) + the Holo UI runtime (a citizen) -->
-<link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css">
-<script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+<link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css">
+<script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 <style>
   /* the reading palette follows the OS tokens (Holo UI); --gold stays the book's own warm accent. */
   :root { --bg:var(--holo-bg,#0b071e); --panel:var(--holo-surface,#141026); --ink:var(--holo-ink,#e7e3f3);
@@ -62,8 +62,8 @@
     <div class="hud" id="hud" aria-live="polite">
       <div class="row"><span class="badge work" id="vbadge">verifying…</span>
         <span id="vsummary">re-deriving every node from its own content…</span></div>
-      <div class="row" style="margin-top:.4rem"><b>root</b><span class="did" id="rootdid">—</span></div>
-      <div class="row"><b>source</b><span class="did" id="srcdid">—</span>
+      <div class="row" style="margin-top:.4rem"><b>root</b><span class="did" id="rootdid"></span></div>
+      <div class="row"><b>source</b><span class="did" id="srcdid"></span>
         <span class="note">(the exact Project Gutenberg #34901 bytes, by κ)</span></div>
       <div class="controls">
         <button id="tamper">Tamper with a byte</button>
@@ -72,7 +72,7 @@
       <div class="note" id="explain" style="margin-top:.5rem">
         This page fetched <span class="mono">one static JSON file</span> and trusts no server: it re-derives
         every object's <span class="mono">did:holo:sha256</span> from the object's own bytes and compares (Law&nbsp;L5).
-        The root hash commits to every word below — change one byte anywhere and the whole book is refused.
+        The root hash commits to every word below change one byte anywhere and the whole book is refused.
       </div>
     </div>
 
@@ -82,10 +82,10 @@
   <main id="book"><p class="note">Loading the κ-DAG…</p></main>
 
   <footer>
-    <p><b>On Liberty</b> — published natively into the UOR content-addressable substrate as a self-verifying
+    <p><b>On Liberty</b> published natively into the UOR content-addressable substrate as a self-verifying
        linked-data Merkle-DAG. Source text: <a href="https://www.gutenberg.org/ebooks/34901">Project Gutenberg #34901</a>,
        public domain. No server is trusted; the book proves itself.</p>
-    <p class="note">An easter egg in Hologram OS — a substrate that needs no authority, carrying the canonical
+    <p class="note">An easter egg in Hologram OS a substrate that needs no authority, carrying the canonical
        argument that none deserves blind trust.</p>
   </footer>
 </div>
@@ -130,7 +130,7 @@ async function reverify() {
     const c = chapters[i];
     const good = (await verify(c)) && c.id === book.links[i].id;
     const el = $("#cv" + i);
-    el.textContent = good ? "✓ re-derived" : "✗ REFUSED — hash mismatch";
+    el.textContent = good ? "✓ re-derived" : "✗ REFUSED hash mismatch";
     el.className = "v" + (good ? "" : " bad");
     if (good) ok++; else if (!firstBad) firstBad = c["schema:name"];
   }
@@ -139,8 +139,8 @@ async function reverify() {
   $("#vbadge").className = "badge " + (allOk ? "ok" : "bad");
   $("#vbadge").textContent = allOk ? "✓ self-verified" : "✗ refused";
   $("#vsummary").innerHTML = allOk
-    ? `<b>${ok}/${total}</b> nodes re-derived from their own bytes — the whole book verified, <b>no server trusted</b>.`
-    : `<b>${ok}/${total}</b> verified — <b>${esc(firstBad)}</b> failed to re-derive. A single changed byte is <b>refused</b> (Law&nbsp;L5).`;
+    ? `<b>${ok}/${total}</b> nodes re-derived from their own bytes the whole book verified, <b>no server trusted</b>.`
+    : `<b>${ok}/${total}</b> verified <b>${esc(firstBad)}</b> failed to re-derive. A single changed byte is <b>refused</b> (Law&nbsp;L5).`;
   return allOk;
 }
 
@@ -156,7 +156,7 @@ $("#tamper").addEventListener("click", async () => {
   await reverify();
   $("#tamper").hidden = true; $("#restore").hidden = false;
   $("#explain").innerHTML = "One byte changed in <b>" + esc(target["schema:name"]) +
-    "</b>. Its content no longer hashes to its <span class='mono'>did:holo</span>, so it is <b>refused</b> — " +
+    "</b>. Its content no longer hashes to its <span class='mono'>did:holo</span>, so it is <b>refused</b> " +
     "and because the root commits to it, the whole book fails. <b>Nothing was asked of a server.</b>";
 });
 $("#restore").addEventListener("click", async () => {
@@ -164,19 +164,19 @@ $("#restore").addEventListener("click", async () => {
   if (original != null) target["schema:text"] = original;
   await reverify();
   $("#restore").hidden = true; $("#tamper").hidden = false;
-  $("#explain").textContent = "Restored. Every node re-derives again — verified, with no server.";
+  $("#explain").textContent = "Restored. Every node re-derives again verified, with no server.";
 });
 
 const verified = await reverify();
 
 // ── the easter-egg signature ──────────────────────────────────────────────────────────
-console.log("%c On Liberty — self-verifying in the UOR substrate ", "background:#f59e0b;color:#0b071e;font-weight:700;padding:2px 6px;border-radius:4px");
+console.log("%c On Liberty self-verifying in the UOR substrate ", "background:#f59e0b;color:#0b071e;font-weight:700;padding:2px 6px;border-radius:4px");
 console.log("%c" + (book["schema:abstract"] || ""), "color:#a39fc0;font-style:italic");
 console.log("root did:holo  →  " + book.id);
 console.log("source κ       →  " + doc.source + "   (Project Gutenberg #34901, re-derive it yourself)");
 console.log(verified
   ? "Re-derived every node from its own content. No server was trusted. Q.E.D."
-  : "Verification failed — refused (Law L5).");
+  : "Verification failed refused (Law L5).");
 </script>
 </body>
 </html>

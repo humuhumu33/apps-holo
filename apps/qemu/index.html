@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>QEMU — Hologram OS</title>
+    <title>QEMU Hologram OS</title>
     <!-- Cross-origin isolation: the CC-6 code module (real QEMU over the hologram
          host ABI) runs on a worker and needs SharedArrayBuffer. GitHub Pages can't
          send COOP/COEP, so this shim registers a service worker that adds them and
@@ -95,7 +95,7 @@
       </div>
       <div id="overlay">
         <div id="panel">
-          <div class="ttl">Hologram OS — <span id="ptitle">real QEMU (x86-64) as a CC-6 code module</span></div>
+          <div class="ttl">Hologram OS <span id="ptitle">real QEMU (x86-64) as a CC-6 code module</span></div>
           <div class="sub">qemu-system-x86_64 compiled to wasm over the hologram host ABI, booted by the engine (ADR-008/009 · CC-6).</div>
           <div class="status"><span class="spin"></span><span id="pstatus">loading module…</span></div>
           <div class="hint" id="phint"></div>
@@ -256,7 +256,7 @@
         setState("booting", "");
         $("mips").textContent = "";
         term.reset();
-        term.write("\x1b[1mHologram OS\x1b[0m \x1b[90m— booting an x86-64 guest under real QEMU (CC-6 code module)\x1b[0m\r\n\r\n");
+        term.write("\x1b[1mHologram OS\x1b[0m \x1b[90m booting an x86-64 guest under real QEMU (CC-6 code module)\x1b[0m\r\n\r\n");
         startAnim("loading module…");
         // Forward the whole query to the worker (it reads its own location.search):
         // ?module=, ?disk=, ?machine=, ?relay=, ?mem= — and ?cb= busts the worker
@@ -285,7 +285,7 @@
           case "halt":
             stopAnim(true);
             setState("powered off", "off");
-            term.write("\r\n\x1b[90m— " + (m.reason || "halted") + " · press ⟳ reboot —\x1b[0m\r\n");
+            term.write("\r\n\x1b[90m " + (m.reason || "halted") + " · press ⟳ reboot \x1b[0m\r\n");
             break;
           case "error":
             stopAnim(true);
@@ -317,7 +317,7 @@
       };
       startWorker();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

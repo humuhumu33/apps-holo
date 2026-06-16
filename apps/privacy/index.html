@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Privacy — Hologram OS</title>
-    <meta name="description" content="Holo Privacy — control what an AI agent may learn about you. You are the data subject; agents acting for you get only the minimum needed for a stated purpose, as a signed verifiable disclosure, and never enough to track you. W3C DPV / ODRL / Verifiable Credentials." />
+    <title>Holo Privacy Hologram OS</title>
+    <meta name="description" content="Holo Privacy control what an AI agent may learn about you. You are the data subject; agents acting for you get only the minimum needed for a stated purpose, as a signed verifiable disclosure, and never enough to track you. W3C DPV / ODRL / Verifiable Credentials." />
     <meta name="holo-app" content="Holo Privacy" />
     <meta name="holo-app-id" content="org.hologram.HoloPrivacy" />
     <script>window.__holoPrivacyBadge = false;</script>
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <style>
@@ -129,29 +129,29 @@
       <header class="bar">
         <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3.2v5.5c0 5-3.3 8.4-8 10-4.7-1.6-8-5-8-10V5.7z"/><circle cx="12" cy="10.8" r="2.6" stroke="#7ee7c7"/><path d="M12 13.4V16.4" stroke="#7ee7c7"/></svg> Holo&nbsp;Privacy</div>
         <div class="spacer"></div>
-        <button class="you" id="you" title="your identity — click to copy"><span class="dot"></span> you · <span id="meShort">…</span></button>
+        <button class="you" id="you" title="your identity click to copy"><span class="dot"></span> you · <span id="meShort">…</span></button>
       </header>
 
       <main class="stage">
         <section class="controls">
           <div class="lede">
             <div class="eyebrow">what an agent may learn about you</div>
-            <h1>Your data stays yours.<br />Agents get the minimum — with proof.</h1>
-            <p>You are the <b>data subject</b>. An agent acting for you never holds your data; it only ever receives a small, signed disclosure — enough for one purpose, never enough to track you.</p>
+            <h1>Your data stays yours.<br />Agents get the minimum with proof.</h1>
+            <p>You are the <b>data subject</b>. An agent acting for you never holds your data; it only ever receives a small, signed disclosure enough for one purpose, never enough to track you.</p>
           </div>
 
           <div class="choose">
-            <div class="eyebrow" style="margin-bottom:var(--s13)">Your stance — how agents may use your data</div>
+            <div class="eyebrow" style="margin-bottom:var(--s13)">Your stance how agents may use your data</div>
             <div class="chips" id="stanceChips"></div>
           </div>
 
           <div class="overlays">
-            <div class="eyebrow" style="margin-bottom:var(--s13)">Allow specific purposes — off until you turn them on</div>
+            <div class="eyebrow" style="margin-bottom:var(--s13)">Allow specific purposes off until you turn them on</div>
             <div class="ogrid" id="overlayCards"></div>
           </div>
 
           <div class="data">
-            <div class="eyebrow" style="margin-bottom:var(--s13)">Your personal data — kept by you, committed by content address</div>
+            <div class="eyebrow" style="margin-bottom:var(--s13)">Your personal data kept by you, committed by content address</div>
             <div class="fields">
               <label><div class="lbl">Name (dpv-pd:Name)</div><input id="f-name" placeholder="e.g. Ilya" autocomplete="off" /></label>
               <label><div class="lbl">Email (dpv-pd:EmailAddress)</div><input id="f-email" placeholder="e.g. ilya@example.org" autocomplete="off" /></label>
@@ -165,13 +165,13 @@
             <div class="kappa" style="margin-top:6px">🔒 Encrypted at rest on this device (AES-GCM); the values never leave in cleartext. Decrypted only in memory to make a disclosure.</div>
           </div>
 
-          <div class="discipline">An agent acting for you is a <b>different identity</b> from the one that holds your data, and only ever sees a minimal disclosure. Prove a fact — <b>“over 18”</b> — without revealing the value behind it.</div>
+          <div class="discipline">An agent acting for you is a <b>different identity</b> from the one that holds your data, and only ever sees a minimal disclosure. Prove a fact <b>“over 18”</b> without revealing the value behind it.</div>
         </section>
 
         <aside class="right">
           <div>
-            <div class="sec-h"><span class="eyebrow">See it work — an agent asks for your data</span></div>
-            <p style="color:var(--muted);font-size:0.84rem;margin:.5rem 0 .8rem">Pick a purpose. The agent gets only what your stance allows — and you’ll see exactly what stayed private.</p>
+            <div class="sec-h"><span class="eyebrow">See it work an agent asks for your data</span></div>
+            <p style="color:var(--muted);font-size:0.84rem;margin:.5rem 0 .8rem">Pick a purpose. The agent gets only what your stance allows and you’ll see exactly what stayed private.</p>
             <div class="demo-btns" id="demoBtns"></div>
             <div class="result" id="result" style="margin-top:var(--s13)"><span class="none">No request yet. Save some data, then let an agent ask.</span></div>
           </div>
@@ -185,11 +185,11 @@
 
       <footer class="foot">
         <span>You are the data subject. Agents get the minimum, for one purpose. The OS enforces it.</span>
-        <span><a href="https://w3id.org/dpv" target="_blank" rel="noopener">W3C DPV · ODRL · Verifiable Credentials</a> — signed &amp; re-derived (Law L5)</span>
+        <span><a href="https://w3id.org/dpv" target="_blank" rel="noopener">W3C DPV · ODRL · Verifiable Credentials</a> signed &amp; re-derived (Law L5)</span>
       </footer>
     </div>
 
-    <script src="/.holo/sha256/fba07f62a6926577f79d47b04f6be9abb9d40bf643c326a21b47280e978249b8.js" data-holo-shared="holo-privacy.js"></script>
+    <script src="/.holo/sha256/6488ca1185b5441f650d6413c0c9548cdcde351aaff40ce1a61cb2f04f0d412d.js" data-holo-shared="holo-privacy.js"></script>
     <script>
       (async () => {
         const HP = window.HoloPrivacy;
@@ -281,7 +281,7 @@
           if (!c) { box.innerHTML = '<span class="none">Save some personal data first, then an agent can ask.</span>'; return; }
           box.innerHTML = '<span class="none">Asking…</span>';
           const out = await HP.gate({ purpose: d.purpose, recipient: RECIPIENT, claims: d.claims });
-          if (!out) { box.innerHTML = `<div class="head"><b>Nothing shared.</b></div><div class="none">Your stance didn’t allow this — or you declined, or there’s no such detail to show. That’s default-deny working.</div>`; renderAgents(); return; }
+          if (!out) { box.innerHTML = `<div class="head"><b>Nothing shared.</b></div><div class="none">Your stance didn’t allow this or you declined, or there’s no such detail to show. That’s default-deny working.</div>`; renderAgents(); return; }
           const ok = await HP.verifyDisclosure(out.vp, c);
           const shown = out.vp.disclosures.map((x) => `<div class="g"><b>${esc(claimLabel(x.name))}</b>: ${esc(fmt(x.value))}</div>`).join("");
           const shownNames = new Set(out.vp.disclosures.map((x) => x.name));
@@ -318,7 +318,7 @@
         window.holoPrivacyUI = { render, ready: true };
       })().catch((e) => { const s = document.getElementById("meShort"); if (s) s.textContent = "error"; console.error("Holo Privacy UI", e); });
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

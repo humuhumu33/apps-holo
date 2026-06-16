@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloEVM",
   "name": "Holo EVM",
   "type": [
@@ -81,7 +81,7 @@
     {
       "version": "1.0",
       "date": "2026-06-08",
-      "description": "Real in-browser EVM (EthereumJS reference) — execute bytecode & signed txs with an opcode trace; content-addressed Merkle-Patricia κ-store; live mainnet view with RLP→keccak κ-verification of every block (Law L5)."
+      "description": "Real in-browser EVM (EthereumJS reference) execute bytecode & signed txs with an opcode trace; content-addressed Merkle-Patricia κ-store; live mainnet view with RLP→keccak κ-verification of every block (Law L5)."
     }
   ],
   "accent": "#627eea"

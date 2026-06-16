@@ -1,5 +1,5 @@
 {
-  "$comment": "Holo Terms — MyTerms (IEEE 7012-2025) natively encoded for Hologram OS: the user is the first party and proposes machine-readable personal terms; each app is the second party and is granted only what was agreed, enforced at the capability seam (holo-launch.mount). Hand-authored (like apps/liberty) — NOT generated from the hub catalog, so tools/gen-app-defs.mjs never touches it. Built by tools/build-app.mjs.",
+  "$comment": "Holo Terms MyTerms (IEEE 7012-2025) natively encoded for Hologram OS: the user is the first party and proposes machine-readable personal terms; each app is the second party and is granted only what was agreed, enforced at the capability seam (holo-launch.mount). Hand-authored (like apps/liberty) NOT generated from the hub catalog, so tools/gen-app-defs.mjs never touches it. Built by tools/build-app.mjs.",
   "id": "org.hologram.HoloTerms",
   "name": "Holo Terms",
   "type": [
@@ -37,7 +37,7 @@
   "engines": [],
   "description": [
     {
-      "p": "You should set the terms of your own data — and have the OS enforce them, not merely display them."
+      "p": "You should set the terms of your own data and have the OS enforce them, not merely display them."
     },
     {
       "p": "You pick a standing term from a standard roster; each app must agree before the OS grants it any capability, and you can see and revoke every grant."

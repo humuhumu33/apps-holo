@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Holo Atlas 96 — Φ-Atlas-12288 in the UOR substrate</title>
+<title>Holo Atlas 96 Φ-Atlas-12288 in the UOR substrate</title>
 <style>
   :root{ --bg:#0d1117; --panel:#11161e; --line:#1f2730; --ink:#e6edf3; --dim:#8b949e;
          --accent:#46d3c5; --violet:#7c83ff; --ok:#3fb950; --warn:#d29922; }
@@ -81,21 +81,21 @@
     </div>
 
     <div class="card full" style="border-color:rgba(232,169,60,.4)">
-      <h2 style="color:var(--warn)">The Resonator — play the boundary</h2>
+      <h2 style="color:var(--warn)">The Resonator play the boundary</h2>
       <p style="margin:4px 0 12px">The whole 12,288-cell torus as a physical, audible instrument: pull it,
         compress it, pluck it, morph it 1D → 2D → 3D → 4D (Clifford torus in S³), and hear the 96 resonance
-        classes as 96-EDO partials. Every irregular artifact of its fiber weave — each kink, each hole — is a
+        classes as 96-EDO partials. Every irregular artifact of its fiber weave each kink, each hole is a
         byte of <code>SHA-256(κ ‖ Φ(p,b))</code>, re-derived live against a sealed PROV-O receipt; tampering
         one byte of the atlas object is <b>refused</b>. 100% browser-native: the atlas engine is compiled in
         the tab by Holo Forge (receipt-verified), the structure rebinds O(1) by κ on every later visit, and
-        the physics lives on your GPU — a WebGPU compute tier with a WebGL2 fallback, adapting up to 8K.
-        Not parametric — provable.</p>
+        the physics lives on your GPU a WebGPU compute tier with a WebGL2 fallback, adapting up to 8K.
+        Not parametric provable.</p>
       <a href="resonator.html" style="display:inline-block;background:var(--warn);color:var(--bg);font-weight:600;
         padding:8px 16px;border-radius:var(--holo-radius, 8px)">Enter the Resonator →</a>
     </div>
 
     <div class="card full">
-      <h2>The discrete torus — 96 vertices on T² = ℤ₄₈ × ℤ₂₅₆</h2>
+      <h2>The discrete torus 96 vertices on T² = ℤ₄₈ × ℤ₂₅₆</h2>
       <canvas id="torus" width="1000" height="340"></canvas>
       <div class="legend">Cyclic page and byte axes (mathematics.md §Topology) make the 12,288-element boundary a
         discrete 2-torus; the 96 highlighted vertices are the R96 resonance classes, hue-coded. Placement is
@@ -103,15 +103,15 @@
     </div>
 
     <div class="card full engine">
-      <h2>Live engine — compiled in this tab by Holo Forge<span class="pill" id="engpill">compiling…</span></h2>
+      <h2>Live engine compiled in this tab by Holo Forge<span class="pill" id="engpill">compiling…</span></h2>
       <div class="ctl">
         <div class="box">
-          <label>R96 classify — byte → resonance class</label>
+          <label>R96 classify byte → resonance class</label>
           <input type="range" id="rByte" min="0" max="255" value="42">
           <div class="out" id="rOut">…</div>
         </div>
         <div class="box">
-          <label>Φ encode / decode — (page, byte) ↔ code</label>
+          <label>Φ encode / decode (page, byte) ↔ code</label>
           <input type="range" id="pPage" min="0" max="47" value="3">
           <input type="range" id="pByte" min="0" max="255" value="17">
           <div class="out" id="pOut">…</div>
@@ -138,13 +138,13 @@
     </div>
 
     <div class="card">
-      <h2>R96 — the 96 resonance classes</h2>
+      <h2>R96 the 96 resonance classes</h2>
       <div class="r96" id="r96"></div>
       <div class="legend">A SKOS concept scheme; each cell is one class, hover for its byte members.</div>
     </div>
 
     <div class="card full">
-      <h2>Vendored upstream — every byte pinned by content address</h2>
+      <h2>Vendored upstream every byte pinned by content address</h2>
       <table class="files"><tbody id="files"></tbody></table>
       <div class="note">Source: <a href="https://github.com/UOR-Foundation/atlas-12288" target="_blank" rel="noopener">UOR-Foundation/atlas-12288</a>
         @ <code>aef42a6</code> (MIT, © 2025 Alex Flom), vendored verbatim. No mathematics re-implemented.
@@ -154,7 +154,7 @@
     <div class="card full">
       <h2>Working hypothesis</h2>
       <p class="hyp"><b>Not a theorem.</b> That the 96-vertex / 12,288 torus is a coordinate system for the
-        topological space every LLM maps into. Recorded here as a claim to be tested — it asserts nothing about
+        topological space every LLM maps into. Recorded here as a claim to be tested it asserts nothing about
         the formally-verified upstream mathematics, which stands on its own.</p>
     </div>
   </div>
@@ -328,7 +328,7 @@ try {
 </script>
 <!-- Holo UI — upstream canonical UI engine + token contract (ADR-0030/0057): the holospace shell's
      canonical UI parameters (text-size floor, palette, density, accent) propagate to this instance. -->
-<link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
-<script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+<link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
+<script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>

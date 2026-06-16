@@ -5,7 +5,7 @@
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Build, run and share serverless on-device AI apps with the QVAC SDK — write QVAC code, run it instantly in your browser, share it as a link that arrives running. Every answer a re-derivable receipt.",
+  "summary": "Build, run and share serverless on-device AI apps with the QVAC SDK write QVAC code, run it instantly in your browser, share it as a link that arrives running. Every answer a re-derivable receipt.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "DeveloperApplication",
@@ -38,7 +38,7 @@
   "loader": "index.html",
   "description": [
     {
-      "p": "QVAC is Tether's local AI SDK — one interface over 13 AI capabilities that runs on a personal device with no cloud. Here it is encoded native to Hologram OS (ADR-0067): the contract, not the package."
+      "p": "QVAC is Tether's local AI SDK one interface over 13 AI capabilities that runs on a personal device with no cloud. Here it is encoded native to Hologram OS (ADR-0067): the contract, not the package."
     },
     {
       "p": "Every capability call passes the fail-closed conscience gate, runs over the browser-native engine, and seals a re-derivable PROV-O inference receipt. The default reference brain always runs with no download; bind Holo Q (QVAC WebGPU) for a real on-device model."
@@ -46,7 +46,7 @@
     {
       "ul": [
         "13 AI capabilities, one unified interface",
-        "On-device, private, serverless — no key, no cloud",
+        "On-device, private, serverless no key, no cloud",
         "An OpenAI-compatible server answered with no server",
         "Every answer is a re-derivable receipt (Law L5)"
       ]
@@ -90,7 +90,7 @@
     {
       "version": "1.0",
       "date": "2026-06-12",
-      "description": "The QVAC SDK (docs.qvac.tether.io) encoded native to Hologram OS (ADR-0067): one self-verifying contract over Tether's local AI SDK — its 13 AI capabilities, the model lifecycle, the runtime, P2P delegation and the OpenAI-compatible server — satisfied by the substrate. Every call is conscience-gated (ADR-033), runs over the browser-native engine (a deterministic reference brain now; Holo Q / QVAC WebGPU when a model is bound), and seals a re-derivable inference receipt (Law L5). Serverless, lean, anchored in the UOR substrate. Encoded, not vendored; honest where weights are absent."
+      "description": "The QVAC SDK (docs.qvac.tether.io) encoded native to Hologram OS (ADR-0067): one self-verifying contract over Tether's local AI SDK its 13 AI capabilities, the model lifecycle, the runtime, P2P delegation and the OpenAI-compatible server satisfied by the substrate. Every call is conscience-gated (ADR-033), runs over the browser-native engine (a deterministic reference brain now; Holo Q / QVAC WebGPU when a model is bound), and seals a re-derivable inference receipt (Law L5). Serverless, lean, anchored in the UOR substrate. Encoded, not vendored; honest where weights are absent."
     }
   ],
   "accent": "#8b7cff"

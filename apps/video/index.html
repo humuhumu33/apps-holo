@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Video — Hologram OS</title>
-    <meta name="description" content="Holo Video — the hologram-native video player: content-addressed, adaptive (HLS/DASH), low-latency, WebGPU present. Plays any holospace video in any browser." />
+    <title>Holo Video Hologram OS</title>
+    <meta name="description" content="Holo Video the hologram-native video player: content-addressed, adaptive (HLS/DASH), low-latency, WebGPU present. Plays any holospace video in any browser." />
     <!-- The native video engine: video.js 8 (HTML5 <video> + Media Source Extensions),
          pinned + sha256-verified in _shared/videojs/ (PROVENANCE.txt, Law L5). The
          HLS/DASH adaptive source handler (@videojs/http-streaming, "VHS") is bundled
@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/.holo/sha256/69933a9ee9f1c6c0152919103522e86222124964e2195d28eb2d0c043c26f59c.css" data-holo-shared="videojs/video-js.min.css" />
     <!-- The shared mobile conformance layer (WCAG 2.2 reflow / 48px targets / safe-area /
          no iOS auto-zoom) every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); }
       * { box-sizing: border-box; }
@@ -76,10 +76,10 @@
       <span class="sp"></span>
       <span class="stat" id="res"></span>
       <button id="qualBtn" title="quality: auto (ABR) ↔ max (forces the top rendition, e.g. 4K)">auto</button>
-      <button id="protoBtn" title="streaming standard — HLS ⇄ MPEG-DASH over the SAME content-addressed CMAF segments">HLS</button>
-      <button id="gpuBtn" title="Hologram WebGPU present — zero-copy, O(1) content-addressed LUT grade · click for holographic mode">✦ gpu</button>
-      <button id="srBtn" title="GPU super-resolution — real Lanczos reconstruction toward the display's native pixels (e.g. 1080p → 4K)">⊕ SR</button>
-      <button id="audioBtn" title="audio track — click to mute / unmute">🔊 audio</button>
+      <button id="protoBtn" title="streaming standard HLS ⇄ MPEG-DASH over the SAME content-addressed CMAF segments">HLS</button>
+      <button id="gpuBtn" title="Hologram WebGPU present zero-copy, O(1) content-addressed LUT grade · click for holographic mode">✦ gpu</button>
+      <button id="srBtn" title="GPU super-resolution real Lanczos reconstruction toward the display's native pixels (e.g. 1080p → 4K)">⊕ SR</button>
+      <button id="audioBtn" title="audio track click to mute / unmute">🔊 audio</button>
       <span class="dot" id="dot">●</span>
       <span class="tag" id="state">idle</span>
       <button id="fsBtn" title="fullscreen (f)">⛶ fullscreen</button>
@@ -203,7 +203,7 @@
           const want2 = String(want);
           const got = want2.startsWith("sha256:") ? await sha256(buf) : await (window.HoloTeleport ? HoloTeleport.kappaOf(buf) : sha256(buf));
           const ok = !!got && got.split(":").pop() === want2.split(":").pop();
-          $("ver").textContent = ok ? "✓ κ verified" : "✗ κ mismatch — refused";
+          $("ver").textContent = ok ? "✓ κ verified" : "✗ κ mismatch refused";
           $("ver").className = "ver " + (ok ? "ok" : "bad");
           if (!ok) { player.pause(); showOverlay("Refused", "content does not match its hash (Law L5)", true); setState("refused", "off"); }
         } catch { $("ver").textContent = "· unverified source"; }
@@ -248,7 +248,7 @@
       function updateProto() {
         const p = curProto(), bundled = isBundledCmaf();
         $("protoBtn").textContent = p; $("protoBtn").classList.toggle("on", bundled); $("protoBtn").disabled = !bundled;
-        $("protoBtn").title = bundled ? `${p} — click to play the SAME content-addressed CMAF segments via ${p === "HLS" ? "MPEG-DASH" : "HLS"}` : `${p} stream`;
+        $("protoBtn").title = bundled ? `${p} click to play the SAME content-addressed CMAF segments via ${p === "HLS" ? "MPEG-DASH" : "HLS"}` : `${p} stream`;
       }
       $("protoBtn").addEventListener("click", () => {
         if (!isBundledCmaf()) return;
@@ -368,7 +368,7 @@
         $("audioBtn").textContent = !present ? "🔇 no audio" : muted ? "🔈 muted" : (audioRate > 0 ? "🔊 audio" : "🔊 audio");
         $("audioBtn").classList.toggle("on", present && !muted);
         $("audioBtn").title = present
-          ? `AAC audio track decoding (${audioRate.toFixed(0)} KB/s) — click to ${muted ? "unmute" : "mute"}`
+          ? `AAC audio track decoding (${audioRate.toFixed(0)} KB/s) click to ${muted ? "unmute" : "mute"}`
           : "no audio track in this source";
       }
       $("audioBtn").addEventListener("click", () => {
@@ -381,7 +381,7 @@
       async function initGpu() {
         if (!bool(params.get("gpu"), true)) { $("gpuBtn").textContent = "✦ gpu off"; $("gpuBtn").disabled = true; $("srBtn").disabled = true; return; }
         if (!window.HoloGPU || !HoloGPU.available()) { $("gpuBtn").textContent = "✦ gpu n/a"; $("gpuBtn").disabled = true; $("srBtn").disabled = true;
-          $("gpuBtn").title = "WebGPU unavailable here — playing plain <video> (runs in any browser)"; return; }
+          $("gpuBtn").title = "WebGPU unavailable here playing plain <video> (runs in any browser)"; return; }
         try { gpu = await HoloGPU.attach(techVideo(), gpuCanvas, { fx: 0, grade: GRADE, sr: srOn, maxDpr: Math.max(1, Math.min(4, +params.get("maxdpr") || 3)) }); } catch { gpu = null; }
         if (!gpu) { $("gpuBtn").textContent = "✦ gpu n/a"; $("gpuBtn").disabled = true; $("srBtn").disabled = true; return; }
         setGpuMode(bootHolo ? "holo" : "native");      // GPU present is the default experience
@@ -402,7 +402,7 @@
         try { parent !== window && parent.postMessage({ type: "holo-video-ready" }, "*"); } catch {}
       });
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

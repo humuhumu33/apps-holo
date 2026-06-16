@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloWorkspace",
   "name": "Holo Workspace",
   "type": [
@@ -35,7 +35,7 @@
       "p": "A real editing environment shouldn't require an install or a server."
     },
     {
-      "p": "A fast code-editor engine, Language Server Protocol support and a persistent filesystem let you open a folder, edit and run — everything content-addressed underneath."
+      "p": "A fast code-editor engine, Language Server Protocol support and a persistent filesystem let you open a folder, edit and run everything content-addressed underneath."
     },
     {
       "ul": [

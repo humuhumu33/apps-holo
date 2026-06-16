@@ -1,5 +1,5 @@
 {
-  "spec": "Canonical shell objects — first-party Holo primitives every app composes for a consistent UX. Each is a κ-addressed component module themed by --holo-* tokens.",
+  "spec": "Canonical shell objects first-party Holo primitives every app composes for a consistent UX. Each is a κ-addressed component module themed by --holo-* tokens.",
   "count": 7,
   "objects": [
     {
@@ -17,7 +17,7 @@
         "Tile"
       ],
       "bytes": 2345,
-      "spec": "clickable tile — icon · title · subtitle · trailing"
+      "spec": "clickable tile icon · title · subtitle · trailing"
     },
     {
       "name": "holo-statusbar",
@@ -34,7 +34,7 @@
         "StatusBar"
       ],
       "bytes": 2267,
-      "spec": "app status bar — count · selection · spacer · content-addressed trust"
+      "spec": "app status bar count · selection · spacer · content-addressed trust"
     },
     {
       "name": "holo-commandbar",
@@ -51,7 +51,7 @@
         "CommandBar"
       ],
       "bytes": 2851,
-      "spec": "top action bar — left actions · center · right actions"
+      "spec": "top action bar left actions · center · right actions"
     },
     {
       "name": "holo-rail",
@@ -68,7 +68,7 @@
         "Rail"
       ],
       "bytes": 2721,
-      "spec": "sidebar nav rail — grouped, selectable items"
+      "spec": "sidebar nav rail grouped, selectable items"
     },
     {
       "name": "holo-listrow",
@@ -85,7 +85,7 @@
         "ListRow"
       ],
       "bytes": 2071,
-      "spec": "list row — icon · label · meta · trailing"
+      "spec": "list row icon · label · meta · trailing"
     },
     {
       "name": "holo-emptystate",
@@ -102,7 +102,7 @@
         "EmptyState"
       ],
       "bytes": 1940,
-      "spec": "centered empty state — icon · title · message · action"
+      "spec": "centered empty state icon · title · message · action"
     },
     {
       "name": "holo-dialog",
@@ -119,7 +119,7 @@
         "Dialog"
       ],
       "bytes": 3258,
-      "spec": "modal dialog — overlay · titled card · body · footer actions"
+      "spec": "modal dialog overlay · titled card · body · footer actions"
     }
   ]
 }

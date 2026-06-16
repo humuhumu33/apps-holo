@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Holo Render — display any object from its κ</title>
+<title>Holo Render display any object from its κ</title>
 <link rel="stylesheet" href="./vendor/holo-ui.css" />
 <!-- one shared React runtime; every component resolves "react" to this single instance -->
 <script type="importmap">
@@ -49,9 +49,9 @@
   <div class="k" id="k-2"></div><div class="stage" id="s-2"></div><div class="meta" id="m-2"></div></div>
 <div class="case" data-demo="nested"><h2>3 · a nested bundle (a Card embedding two bundles)</h2>
   <div class="k" id="k-3"></div><div class="stage" id="s-3"></div><div class="meta" id="m-3"></div></div>
-<div class="case" data-demo="speed"><h2>4 · speed — cold resolve vs warm rebind (no compiler, no fetch)</h2>
+<div class="case" data-demo="speed"><h2>4 · speed cold resolve vs warm rebind (no compiler, no fetch)</h2>
   <div class="stage" id="s-4" style="min-height:0"></div><div class="meta" id="m-4"></div></div>
-<div class="case" data-demo="l5"><h2>5 · L5 — a tampered κ is refused</h2>
+<div class="case" data-demo="l5"><h2>5 · L5 a tampered κ is refused</h2>
   <div class="meta" id="m-5"></div></div>
 
 <script type="module">
@@ -81,7 +81,7 @@ if (m) {
   try {
     if (mo) {                                                        // self-contained link: verify, then render
       const stored = await HR.stash(await unpack(decodeURIComponent(mo[1])));   // stash re-derives the κ
-      if (stored.split(":").pop() !== k.split(":").pop()) throw new Error("REFUSED — link bytes do not match its κ (Law L5)");
+      if (stored.split(":").pop() !== k.split(":").pop()) throw new Error("REFUSED link bytes do not match its κ (Law L5)");
     }
     const r = await HR.render($("solo-stage"), k);
     $("solo-meta").innerHTML = `<span class="ok">✓ ${mo ? "verified + rendered from the link" : "rendered"}</span> · ${r.kind} · ${r.ms}ms`;
@@ -115,7 +115,7 @@ if (m) {
     map.imports[liar] = "./vendor/components/button.js";          // honest button bytes, dishonest address
     await HR.configure({ importmap: map, base: "/ui/" });
     try { await HR.resolve(liar); $("m-5").innerHTML = `<span class="bad">✗ accepted a forged address (should not happen)</span>`; }
-    catch (e) { $("m-5").innerHTML = `<span class="ok">✓ refused</span> — ${e.message} · a forged address cannot wear honest bytes`; }
+    catch (e) { $("m-5").innerHTML = `<span class="ok">✓ refused</span> ${e.message} · a forged address cannot wear honest bytes`; }
   }
 }
 </script>

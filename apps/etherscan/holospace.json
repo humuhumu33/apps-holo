@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloEtherscan",
   "name": "Holo Scan",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "One universal block explorer for 27 networks — verifiable, in the browser.",
+  "summary": "One universal block explorer for 27 networks verifiable, in the browser.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "CommunicationApplication",
@@ -91,7 +91,7 @@
     {
       "version": "2.1",
       "date": "2026-06-08",
-      "description": "Renamed Holo Scan. Universal multi-chain explorer (27 networks: EVM + Solana + Hyperliquid HyperCore) with a Blockscout-style branded hero per chain — logo, accent, concise metadata and official/social links — over real data, in-browser κ / ed25519 verification (Law L5)."
+      "description": "Renamed Holo Scan. Universal multi-chain explorer (27 networks: EVM + Solana + Hyperliquid HyperCore) with a Blockscout-style branded hero per chain logo, accent, concise metadata and official/social links over real data, in-browser κ / ed25519 verification (Law L5)."
     },
     {
       "version": "2.0",

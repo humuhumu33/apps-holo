@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo EVM — Hologram OS</title>
+    <title>Holo EVM Hologram OS</title>
     <meta
       name="description"
-      content="Holo EVM — a real Ethereum Virtual Machine that lives in your browser. The EthereumJS reference engine executes genuine EVM bytecode and signed transactions, with full gas metering and an opcode-level trace. State is a content-addressed Merkle-Patricia κ-store (every node keyed by keccak256; the state root is a κ-label; code is addressed by codeHash). Plus a live view of Ethereum mainnet where every block's hash is re-derived (RLP→keccak) and κ-verified against the network. 100% UOR content-addressed, offline, no CDN."
+      content="Holo EVM a real Ethereum Virtual Machine that lives in your browser. The EthereumJS reference engine executes genuine EVM bytecode and signed transactions, with full gas metering and an opcode-level trace. State is a content-addressed Merkle-Patricia κ-store (every node keyed by keccak256; the state root is a κ-label; code is addressed by codeHash). Plus a live view of Ethereum mainnet where every block's hash is re-derived (RLP→keccak) and κ-verified against the network. 100% UOR content-addressed, offline, no CDN."
     />
     <script src="coi-serviceworker.min.js"></script>
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --dim: var(--holo-ink-dim); --ink: var(--holo-ink); --line: var(--holo-border);
         --acc: var(--holo-accent); --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink)); --good: var(--holo-ok); --bad: var(--holo-danger); --info: var(--holo-accent); --warn: var(--holo-warn); }
@@ -119,7 +119,7 @@
     <div id="bar">
       <span class="name">Holo <b>⟠</b> EVM</span>
       <span class="tag">· holospace</span>
-      <span class="k" id="kaddr" title="content address — the EVM state root (keccak of the Merkle-Patricia trie), or the live chain tip">holo://holo-evm</span>
+      <span class="k" id="kaddr" title="content address the EVM state root (keccak of the Merkle-Patricia trie), or the live chain tip">holo://holo-evm</span>
       <span class="ver" id="ver" title="Law L5: the engine reproduces keccak256 and a canonical opcode trace at the spec gas cost"></span>
       <span class="sp"></span>
       <span class="peers" id="peers" title="other Holo EVM tabs on this device (BroadcastChannel)">peers 0</span>
@@ -139,7 +139,7 @@
       <div class="wrap" id="tab-live">
         <div class="livehead">
           <span class="dotlive" id="live-dot"></span>
-          <b>Ethereum mainnet</b> · live · tip <span class="mono" id="live-tip">—</span>
+          <b>Ethereum mainnet</b> · live · tip <span class="mono" id="live-tip"></span>
           <span class="livesub">
             <label class="mut">RPC
               <select id="rpc">
@@ -153,10 +153,10 @@
           </span>
         </div>
         <div class="netgrid">
-          <div class="met"><div class="v" id="n-height">—</div><div class="l">block height</div></div>
-          <div class="met"><div class="v acc" id="n-base">—</div><div class="l">base fee · gwei</div></div>
-          <div class="met"><div class="v" id="n-gas">—</div><div class="l">gas used</div></div>
-          <div class="met"><div class="v" id="n-tx">—</div><div class="l">txs in block</div></div>
+          <div class="met"><div class="v" id="n-height"></div><div class="l">block height</div></div>
+          <div class="met"><div class="v acc" id="n-base"></div><div class="l">base fee · gwei</div></div>
+          <div class="met"><div class="v" id="n-gas"></div><div class="l">gas used</div></div>
+          <div class="met"><div class="v" id="n-tx"></div><div class="l">txs in block</div></div>
         </div>
         <div class="cols">
           <section class="card">
@@ -174,13 +174,13 @@
             </table>
           </section>
         </div>
-        <p class="honest">Real mainnet data via a public JSON-RPC node. Every block's 16-field header is RLP-re-encoded and keccak-hashed by the in-browser engine (<code>createBlockHeaderFromRPC → hash()</code>) and κ-checked against the network's block hash — byte-identical, no simulation.</p>
+        <p class="honest">Real mainnet data via a public JSON-RPC node. Every block's 16-field header is RLP-re-encoded and keccak-hashed by the in-browser engine (<code>createBlockHeaderFromRPC → hash()</code>) and κ-checked against the network's block hash byte-identical, no simulation.</p>
       </div>
 
       <!-- ── THE EVM: real bytecode + signed transactions, content-addressed state ── -->
       <div class="wrap" id="tab-machine" hidden>
         <h1 class="hero">A real <b>Ethereum Virtual Machine</b>, in your tab</h1>
-        <p class="lede">The EthereumJS reference engine executes genuine EVM bytecode &amp; signed transactions — full opcode set, gas metering, content-addressed state.</p>
+        <p class="lede">The EthereumJS reference engine executes genuine EVM bytecode &amp; signed transactions full opcode set, gas metering, content-addressed state.</p>
 
         <div class="row" style="margin-bottom:0.2rem">
           <div style="flex:2 1 16rem">
@@ -201,7 +201,7 @@
             </div>
             <div class="btns">
               <button class="act" id="runBtn" title="execute the bytecode statelessly (Ctrl/⌘+Enter)">▶ Run</button>
-              <button class="act ghost" id="deployBtn" title="deploy the bytecode as a contract (real signed tx) — persists into the κ-store">⬡ Deploy</button>
+              <button class="act ghost" id="deployBtn" title="deploy the bytecode as a contract (real signed tx) persists into the κ-store">⬡ Deploy</button>
             </div>
             <label class="fld">Call a deployed contract</label>
             <div class="row">
@@ -226,17 +226,17 @@
               <button data-pane="logs">Logs</button>
             </div>
             <div class="pane on" id="pane-trace"><div class="trace"><table id="trace-t"><thead><tr><th>#</th><th>pc</th><th>op</th><th>gas</th><th>stack (top→)</th></tr></thead><tbody><tr><td colspan="5" class="mut">run a program to see the opcode-level trace</td></tr></tbody></table></div></div>
-            <div class="pane" id="pane-stack"><pre class="out" id="out-stack">—</pre></div>
-            <div class="pane" id="pane-memory"><pre class="out" id="out-memory">—</pre></div>
-            <div class="pane" id="pane-storage"><pre class="out" id="out-storage">—</pre></div>
-            <div class="pane" id="pane-logs"><pre class="out" id="out-logs">—</pre></div>
+            <div class="pane" id="pane-stack"><pre class="out" id="out-stack"></pre></div>
+            <div class="pane" id="pane-memory"><pre class="out" id="out-memory"></pre></div>
+            <div class="pane" id="pane-storage"><pre class="out" id="out-storage"></pre></div>
+            <div class="pane" id="pane-logs"><pre class="out" id="out-logs"></pre></div>
           </div>
         </div>
 
         <div class="statebar">
           <div class="root">
             <span class="lab">state root · κ</span>
-            <span class="val" id="state-root">—</span>
+            <span class="val" id="state-root"></span>
             <span class="meta" id="state-meta"></span>
             <button class="act ghost" id="resetBtn" style="padding:0.35rem 0.8rem" title="wipe the κ-store and refund the dev account">Reset state</button>
           </div>
@@ -246,13 +246,13 @@
           </div>
         </div>
 
-        <p class="honest">100% UOR content-addressed: the <b>state</b> is a Merkle-Patricia trie whose every node is keyed by its keccak256 hash (the κ-store persists across reloads); the <b>state root</b> is a κ-label; contract <b>code</b> is addressed by codeHash. The engine is the EthereumJS reference (passes <code>ethereum/tests</code>), vendored — no CDN. Paste compiled bytecode from solc/Remix, or pick an example.</p>
+        <p class="honest">100% UOR content-addressed: the <b>state</b> is a Merkle-Patricia trie whose every node is keyed by its keccak256 hash (the κ-store persists across reloads); the <b>state root</b> is a κ-label; contract <b>code</b> is addressed by codeHash. The engine is the EthereumJS reference (passes <code>ethereum/tests</code>), vendored no CDN. Paste compiled bytecode from solc/Remix, or pick an example.</p>
       </div>
 
       <!-- ── κ-FORK: trustless mainnet fork — execute on PROVEN state, no server trusted ── -->
       <div class="wrap" id="tab-fork" hidden>
-        <h1 class="hero">Call <b>real mainnet contracts</b> — trusting no one</h1>
-        <p class="lede">Fork Ethereum at any block and run a real contract locally. Every byte of state the EVM touches is Merkle-proven against a block root we re-derive from raw bytes — a light-client-grade fork, in a tab.</p>
+        <h1 class="hero">Call <b>real mainnet contracts</b> trusting no one</h1>
+        <p class="lede">Fork Ethereum at any block and run a real contract locally. Every byte of state the EVM touches is Merkle-proven against a block root we re-derive from raw bytes a light-client-grade fork, in a tab.</p>
 
         <div class="row">
           <div style="flex:3 1 16rem"><label class="fld">Contract address</label><input id="f-to" placeholder="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 (WETH)" style="width:100%" /></div>
@@ -285,20 +285,20 @@
             <div class="rsub"><button class="on" data-fpane="proof">Proven state</button><button data-fpane="trace">Opcode trace</button></div>
             <div class="pane on" id="fpane-proof">
               <div class="root" id="f-rootbox" style="display:none; margin-bottom:0.5rem">
-                <span class="lab">forked @ block</span><span class="val" id="f-blocknum">—</span>
+                <span class="lab">forked @ block</span><span class="val" id="f-blocknum"></span>
                 <span class="meta" id="f-headerok"></span>
               </div>
               <div class="root" id="f-srootbox" style="display:none; margin-bottom:0.5rem">
-                <span class="lab">state root · κ</span><span class="val" id="f-stateroot">—</span>
+                <span class="lab">state root · κ</span><span class="val" id="f-stateroot"></span>
               </div>
               <pre class="out" id="f-proofs">fork a contract to see its state proven against the re-derived block root</pre>
             </div>
-            <div class="pane" id="fpane-trace"><div class="trace"><table id="f-trace-t"><thead><tr><th>#</th><th>pc</th><th>op</th><th>gas</th><th>stack (top→)</th></tr></thead><tbody><tr><td colspan="5" class="mut">—</td></tr></tbody></table></div></div>
+            <div class="pane" id="fpane-trace"><div class="trace"><table id="f-trace-t"><thead><tr><th>#</th><th>pc</th><th>op</th><th>gas</th><th>stack (top→)</th></tr></thead><tbody><tr><td colspan="5" class="mut"></td></tr></tbody></table></div></div>
           </div>
           <div>
             <div class="card">
               <h3>Why this was impossible before <span class="mut">· the UOR superpower</span></h3>
-              <p class="mut" style="font-size:0.86rem; line-height:1.6; margin:0.2rem 0 0">A normal fork (Hardhat/Anvil) <b style="color:#b9c4cf">trusts the RPC</b> — it believes whatever state the node returns. Holo EVM doesn't: it pulls an <code>eth_getProof</code> Merkle proof for every account &amp; storage slot the EVM reads, and re-derives that they hash up to the <b style="color:#b9c4cf">state root committed in the block header</b> — a header it independently re-derives from raw consensus bytes (RLP→keccak). If the RPC lies by one byte, a proof fails to root and the call is flagged. The result: <b style="color:#b9c4cf">execute real mainnet contracts in your browser, trusting no server</b> — replay history, or run counterfactual “what-if” calls, all over cryptographically-verified state.</p>
+              <p class="mut" style="font-size:0.86rem; line-height:1.6; margin:0.2rem 0 0">A normal fork (Hardhat/Anvil) <b style="color:#b9c4cf">trusts the RPC</b> it believes whatever state the node returns. Holo EVM doesn't: it pulls an <code>eth_getProof</code> Merkle proof for every account &amp; storage slot the EVM reads, and re-derives that they hash up to the <b style="color:#b9c4cf">state root committed in the block header</b> a header it independently re-derives from raw consensus bytes (RLP→keccak). If the RPC lies by one byte, a proof fails to root and the call is flagged. The result: <b style="color:#b9c4cf">execute real mainnet contracts in your browser, trusting no server</b> replay history, or run counterfactual “what-if” calls, all over cryptographically-verified state.</p>
             </div>
           </div>
         </div>
@@ -308,7 +308,7 @@
       <!-- ── κ-WITNESS: a portable, self-verifying slice of Ethereum (The Verge, in a tab) ── -->
       <div class="wrap" id="tab-witness" hidden>
         <h1 class="hero">Mint a <b>self-verifying slice of Ethereum</b></h1>
-        <p class="lede">Capture a mainnet computation as a tiny content-addressed <b>κ-witness</b>: the block header + exactly the Merkle proofs it needs + the code. Anyone can then re-execute the real EVM from it <b>offline — no node, no network, no trust.</b> This is statelessness (The Verge) made portable.</p>
+        <p class="lede">Capture a mainnet computation as a tiny content-addressed <b>κ-witness</b>: the block header + exactly the Merkle proofs it needs + the code. Anyone can then re-execute the real EVM from it <b>offline no node, no network, no trust.</b> This is statelessness (The Verge) made portable.</p>
 
         <div class="cols">
           <!-- MINT -->
@@ -332,7 +332,7 @@
             </div>
             <div class="btns"><button class="act" id="mintBtn">⬡ Mint κ-witness</button></div>
             <div class="root" id="w-mintbox" style="display:none; margin-top:0.7rem; flex-direction:column; align-items:stretch; gap:0.4rem">
-              <div><span class="lab">witness · κ</span> <span class="val" id="w-kappa" style="font-size: var(--holo-text-sm, 1rem)">—</span></div>
+              <div><span class="lab">witness · κ</span> <span class="val" id="w-kappa" style="font-size: var(--holo-text-sm, 1rem)"></span></div>
               <div class="mut" id="w-meta" style="font-size:0.8rem"></div>
               <div class="ret" id="w-result"></div>
               <div class="btns" style="margin-top:0.2rem">
@@ -354,13 +354,13 @@
             <div class="root" id="w-verdict" style="display:none; margin-top:0.5rem"><span class="val" id="w-verdict-txt" style="font-weight:700"></span></div>
           </section>
         </div>
-        <p class="honest">The witness is content-addressed: its <b>κ = keccak256</b> of its canonical bytes, so a single flipped byte changes the κ and the proofs stop rooting. Verification re-derives the block header, re-roots every proof, re-checks <code>keccak(code)==codeHash</code>, and <b>re-runs the EVM</b> — with the network physically disabled. Impossible with normal tooling: an explorer hands you data you must trust; a κ-witness hands you a proof your own device re-derives.</p>
+        <p class="honest">The witness is content-addressed: its <b>κ = keccak256</b> of its canonical bytes, so a single flipped byte changes the κ and the proofs stop rooting. Verification re-derives the block header, re-roots every proof, re-checks <code>keccak(code)==codeHash</code>, and <b>re-runs the EVM</b> with the network physically disabled. Impossible with normal tooling: an explorer hands you data you must trust; a κ-witness hands you a proof your own device re-derives.</p>
       </div>
 
       <!-- ── FULL-BLOCK: re-execute a whole block, reproduce the post-state root (The Verge) ── -->
       <div class="wrap" id="tab-block" hidden>
-        <h1 class="hero">Re-execute a <b>whole block</b> — reproduce its post-state root</h1>
-        <p class="lede">Load a self-contained Ethereum Foundation consensus vector (complete pre-state + the RLP block + the expected post root), re-execute every transaction in the real EVM, and recompute the <b>post-state root</b> — exactly how reference clients are conformance-tested, <b>offline, in your browser</b>.</p>
+        <h1 class="hero">Re-execute a <b>whole block</b> reproduce its post-state root</h1>
+        <p class="lede">Load a self-contained Ethereum Foundation consensus vector (complete pre-state + the RLP block + the expected post root), re-execute every transaction in the real EVM, and recompute the <b>post-state root</b> exactly how reference clients are conformance-tested, <b>offline, in your browser</b>.</p>
 
         <div class="row">
           <div style="flex:3 1 16rem"><label class="fld">EF consensus vector</label><select id="b-pick" style="width:100%"></select></div>
@@ -379,8 +379,8 @@
           <div>
             <div class="card">
               <h3>What this proves <span class="mut">· The Verge, fully realized</span></h3>
-              <p class="mut" style="font-size:0.86rem; line-height:1.6; margin:0.2rem 0 0">A κ-witness (previous tab) verifies one <b style="color:#b9c4cf">call</b>. This verifies an entire <b style="color:#b9c4cf">block's state transition</b>: given the complete pre-state, the engine re-executes every tx and recomputes the Merkle-Patricia <b style="color:#b9c4cf">post-state root</b>, which must equal the one committed in the block header — the exact check a validating node performs. The vectors are the official <a href="https://github.com/ethereum/tests" target="_blank" rel="noopener">ethereum/tests</a> suite (the EF ground truth every client is measured against), vendored and κ-pinned. No node, no network: a reference-client conformance check, in a tab.</p>
-              <p class="mut" style="font-size:0.82rem; margin-top:0.6rem">Live mainnet blocks need a producer-supplied witness (Glamsterdam block-level access lists, H2 2026) or an archive trace — this verifier is ready for those the moment they ship.</p>
+              <p class="mut" style="font-size:0.86rem; line-height:1.6; margin:0.2rem 0 0">A κ-witness (previous tab) verifies one <b style="color:#b9c4cf">call</b>. This verifies an entire <b style="color:#b9c4cf">block's state transition</b>: given the complete pre-state, the engine re-executes every tx and recomputes the Merkle-Patricia <b style="color:#b9c4cf">post-state root</b>, which must equal the one committed in the block header the exact check a validating node performs. The vectors are the official <a href="https://github.com/ethereum/tests" target="_blank" rel="noopener">ethereum/tests</a> suite (the EF ground truth every client is measured against), vendored and κ-pinned. No node, no network: a reference-client conformance check, in a tab.</p>
+              <p class="mut" style="font-size:0.82rem; margin-top:0.6rem">Live mainnet blocks need a producer-supplied witness (Glamsterdam block-level access lists, H2 2026) or an archive trace this verifier is ready for those the moment they ship.</p>
             </div>
           </div>
         </div>
@@ -433,7 +433,7 @@
 
       (async function boot() {
         const gate = await gateEngine();
-        if (gate.pinOk === false) { $("ver").textContent = "✗ engine mismatch — refused"; $("ver").className = "ver bad"; disableExec(true); return; }
+        if (gate.pinOk === false) { $("ver").textContent = "✗ engine mismatch refused"; $("ver").className = "ver bad"; disableExec(true); return; }
         const saved = loadSaved();
         contracts = (saved && saved.contracts) || [];
         const r = await call("init", { src: engineSrc, snapshot: saved && saved.snapshot, root: saved && saved.root, devKey: saved && saved.devKey });
@@ -443,7 +443,7 @@
         $("ver").className = "ver " + (genuine ? "ok" : "bad");
         $("ver").title = genuine
           ? `Law L5: keccak256('')=${short(r.selftest.keccakEmpty, 12)} ✓ · ADD(7,5)=${r.selftest.addResult.slice(-4)} @ ${r.selftest.addGas} gas ✓ · ${r.selftest.hardfork}` + (gate.pinOk ? " · sha256 pin ✓" : "")
-          : "self-test failed — engine refused";
+          : "self-test failed engine refused";
         if (!genuine) { disableExec(true); return; }
         persist({ devKey: r.devKey });
         renderDev(r.dev);
@@ -469,7 +469,7 @@
       ];
       (function () {
         const sel = $("example");
-        sel.add(new Option("— pick an example —", ""));
+        sel.add(new Option(" pick an example ", ""));
         EXAMPLES.forEach((ex, i) => sel.add(new Option(ex.name, String(i))));
         sel.onchange = () => {
           const ex = EXAMPLES[+sel.value]; if (!ex) return;
@@ -646,7 +646,7 @@
         if (window.HoloTeleport) HoloTeleport.stamp("keccak:" + String(d.stateRoot).slice(2));
         const lines = [`${d.provenAccounts} account(s) · ${d.provenSlots} storage slot(s) Merkle-proven against block #${d.blockNumber}`, ``];
         for (const p of (d.proofs || [])) {
-          const mark = p.ok === null ? "—" : p.ok ? "✓" : "✗";
+          const mark = p.ok === null ? "" : p.ok ? "✓" : "✗";
           lines.push(`${mark} ${p.address}  ·  ${p.slots} slot(s)${p.codeOk === true ? "  · code κ ✓" : p.codeOk === false ? "  · code ✗" : ""}${p.error ? "  (" + p.error + ")" : ""}`);
         }
         $("f-proofs").textContent = lines.join("\n");
@@ -700,7 +700,7 @@
         $("w-checks").innerHTML = '<span class="mut">disabling network &amp; re-deriving…</span>';
         try {
           const d = await call("verifyWitness", { witness });
-          const row = (ok, label, extra) => `<div><span class="${ok === null ? "kwait" : ok ? "kok" : "kbad"}">${ok === null ? "—" : ok ? "✓" : "✗"}</span> ${label}${extra ? ' <span class="mut">' + extra + "</span>" : ""}</div>`;
+          const row = (ok, label, extra) => `<div><span class="${ok === null ? "kwait" : ok ? "kok" : "kbad"}">${ok === null ? "" : ok ? "✓" : "✗"}</span> ${label}${extra ? ' <span class="mut">' + extra + "</span>" : ""}</div>`;
           let html = "";
           html += row(true, "content κ", "holo://keccak:" + (d.kappa || "").slice(2, 18) + "…");
           html += row(d.headerOk, "block header re-derived (RLP→keccak)", d.blockHash ? d.blockHash.slice(0, 14) + "…" : "");
@@ -711,7 +711,7 @@
           $("w-checks").innerHTML = html;
           $("w-net").textContent = d.usedNetwork === false ? "0 network requests" : "";
           $("w-verdict").style.display = ""; const v = $("w-verdict-txt");
-          v.textContent = d.allOk ? "✓ VERIFIED OFFLINE — genuine mainnet state, trusting no one" : "✗ verification failed" + (d.error ? " — " + d.error : "");
+          v.textContent = d.allOk ? "✓ VERIFIED OFFLINE genuine mainnet state, trusting no one" : "✗ verification failed" + (d.error ? " " + d.error : "");
           v.style.color = d.allOk ? "var(--good)" : "var(--bad)";
           $("w-verdict").style.borderColor = d.allOk ? "#1d5e30" : "#6e2020";
         } finally { $("verifyBtn").disabled = false; $("verifyBtn").textContent = "✈ Verify offline"; }
@@ -733,11 +733,11 @@
       async function gateVector(c) {                                   // Law L5: re-derive the vector's sha256 vs its pin
         const buf = new Uint8Array(await fetch("holo-evm/bctests/" + c.file).then((r) => r.arrayBuffer()));
         const actual = "sha256:" + await sha256Hex(buf);
-        if (c.kappa && actual !== c.kappa) throw new Error("κ mismatch — vector refused (Law L5)");
+        if (c.kappa && actual !== c.kappa) throw new Error("κ mismatch vector refused (Law L5)");
         return JSON.parse(new TextDecoder().decode(buf));
       }
       function renderBlockResult(d) {
-        const row = (ok, label, extra) => `<div><span class="${ok === null ? "kwait" : ok ? "kok" : "kbad"}">${ok === null ? "—" : ok ? "✓" : "✗"}</span> ${label}${extra ? ' <span class="mut">' + extra + "</span>" : ""}</div>`;
+        const row = (ok, label, extra) => `<div><span class="${ok === null ? "kwait" : ok ? "kok" : "kbad"}">${ok === null ? "" : ok ? "✓" : "✗"}</span> ${label}${extra ? ' <span class="mut">' + extra + "</span>" : ""}</div>`;
         let html = row(d.preOk, "pre-state alloc → genesis state root", d.genesisStateRoot ? d.genesisStateRoot.slice(0, 18) + "…" : "");
         for (const b of (d.blocks || [])) html += row(b.ok, b.error ? "block error" : `block #${b.number} (${b.txs} tx) → post-state root reproduced`, b.error || (b.postRoot ? b.postRoot.slice(0, 18) + "…" : ""));
         if (d.psChecked) html += row(d.postStateOk, `${d.psChecked} postState account(s) match EF expected`, "");
@@ -746,7 +746,7 @@
         $("b-net").textContent = d.network || ""; $("b-gas").textContent = d.totalGas ? "gas " + d.totalGas + " · " + d.nodes + " κ-nodes" : "";
         $("b-pill").className = "pill " + (d.allOk ? "ok" : "bad"); $("b-pill").textContent = d.allOk ? "✓ verified" : "✗ failed";
         $("b-verdict").style.display = ""; const v = $("b-verdict-txt");
-        v.textContent = d.allOk ? "✓ FULL-BLOCK STATE TRANSITION VERIFIED vs EF ground truth" : "✗ verification failed" + (d.error ? " — " + d.error : "");
+        v.textContent = d.allOk ? "✓ FULL-BLOCK STATE TRANSITION VERIFIED vs EF ground truth" : "✗ verification failed" + (d.error ? " " + d.error : "");
         v.style.color = d.allOk ? "var(--good)" : "var(--bad)"; $("b-verdict").style.borderColor = d.allOk ? "#1d5e30" : "#6e2020";
       }
       async function doVerifyBlock(testCase) {
@@ -780,7 +780,7 @@
         else if (name === "fork") { if (lastForkRoot) showK("keccak:" + lastForkRoot.slice(2)); }
         else if (name === "witness") { if (lastKappa) showK("keccak:" + lastKappa.slice(2)); }
         else if (name === "block") { loadBcIndex(); }
-        else { const r = $("state-root").textContent; if (r && r !== "—") showK("keccak:" + r.slice(2)); }
+        else { const r = $("state-root").textContent; if (r && r !== "") showK("keccak:" + r.slice(2)); }
       }
       for (const t of document.querySelectorAll(".tab")) t.onclick = () => showTab(t.dataset.tab);
 
@@ -805,8 +805,8 @@
           $("live-tip").textContent = "#" + hexN(head.number);
           $("live-status").textContent = "synced · " + new Date().toLocaleTimeString();
           $("n-height").textContent = hexN(head.number).toLocaleString();
-          $("n-base").textContent = head.baseFeePerGas ? (Number(BigInt(head.baseFeePerGas)) / 1e9).toFixed(2) : "—";
-          $("n-gas").textContent = head.gasUsed && head.gasLimit ? Math.round(hexN(head.gasUsed) / hexN(head.gasLimit) * 100) + "%" : "—";
+          $("n-base").textContent = head.baseFeePerGas ? (Number(BigInt(head.baseFeePerGas)) / 1e9).toFixed(2) : "";
+          $("n-gas").textContent = head.gasUsed && head.gasLimit ? Math.round(hexN(head.gasUsed) / hexN(head.gasLimit) * 100) + "%" : "";
           $("n-tx").textContent = (head.transactions || []).length.toLocaleString();
           if ($("tab-live") && !$("tab-live").hidden) showK("keccak:" + head.hash.slice(2));
           if (window.HoloTeleport && !$("tab-live").hidden) HoloTeleport.stamp("keccak:" + head.hash.slice(2));
@@ -834,7 +834,7 @@
           if (!booted) return;
           const v = await call("verifyBlock", { block: b });
           const cell = $("kv-" + i); if (!cell) return;
-          cell.textContent = v.ok === null ? "—" : v.ok ? "✓" : "✗";
+          cell.textContent = v.ok === null ? "" : v.ok ? "✓" : "✗";
           cell.className = v.ok === null ? "kwait" : v.ok ? "kok" : "kbad";
           cell.title = v.ok ? "engine re-derived this block's hash (RLP→keccak) → matches the network" : (v.error || "κ mismatch");
         });
@@ -879,7 +879,7 @@
 
       ensureLive(); // default view = the real network
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

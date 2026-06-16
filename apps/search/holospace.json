@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloSearch",
   "name": "Holo Search",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "One search bar over the whole OS and the open web — every result verifiable.",
+  "summary": "One search bar over the whole OS and the open web every result verifiable.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "UtilitiesApplication",
@@ -44,7 +44,7 @@
       "ul": [
         "Full-text search across the whole OS",
         "Conforms to the OpenSearch query DSL",
-        "Ranked by HoloRank — a verifiable content-graph rank",
+        "Ranked by HoloRank a verifiable content-graph rank",
         "Every result re-derivable; the open web, with no AI"
       ]
     }
@@ -80,7 +80,7 @@
     {
       "version": "1.0",
       "date": "2026-06-09",
-      "description": "Hologram-native, OpenSearch-faithful search over the whole OS: analyzers + Porter stemmer, inverted index + Lucene BM25, the full Query DSL + function_score, aggregations, highlighting, fuzzy/completion suggesters, cosine k-NN and a percolator — blended with HoloRank (a verifiable PageRank) and a deterministic semantic embedding. Every result re-derives to its did:holo (Law L5); an A9 OpenSearch description makes it a universal provider. Witnessed (node 44/44 + live browser 10/10)."
+      "description": "Hologram-native, OpenSearch-faithful search over the whole OS: analyzers + Porter stemmer, inverted index + Lucene BM25, the full Query DSL + function_score, aggregations, highlighting, fuzzy/completion suggesters, cosine k-NN and a percolator blended with HoloRank (a verifiable PageRank) and a deterministic semantic embedding. Every result re-derives to its did:holo (Law L5); an A9 OpenSearch description makes it a universal provider. Witnessed (node 44/44 + live browser 10/10)."
     }
   ],
   "accent": "#4f9cff"

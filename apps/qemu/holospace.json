@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.qemu.QEMU",
   "name": "QEMU",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A full machine emulator — boot other architectures in your browser.",
+  "summary": "A full machine emulator boot other architectures in your browser.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "UtilitiesApplication",

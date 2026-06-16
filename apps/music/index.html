@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Music — Hologram OS</title>
+    <title>Holo Music Hologram OS</title>
     <link rel="icon" href="/.holo/sha256/d6b1ebebae5132c2a1169af9c2094776a80d13e0169e2be8a0c1ad82e5acbd19.png" data-holo-shared="favicon.png" />
-    <meta name="description" content="Holo Music — a lean, content-addressed music library + player for Hologram OS. Navidrome-modeled (Subsonic API · OpenSubsonic): browse Albums · Artists · Songs · Genres · Playlists, a persistent queue player with star/rating/scrobble, κ-verified playback (Law L5). The κ-store is the library; also a real Navidrome/Subsonic client." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Music a lean, content-addressed music library + player for Hologram OS. Navidrome-modeled (Subsonic API · OpenSubsonic): browse Albums · Artists · Songs · Genres · Playlists, a persistent queue player with star/rating/scrobble, κ-verified playback (Law L5). The κ-store is the library; also a real Navidrome/Subsonic client." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: var(--holo-bg); --panel: var(--holo-surface); --panel2: var(--holo-surface-2); --line: var(--holo-border);
         --dim: var(--holo-ink-dim); --txt: var(--holo-ink); --acc: var(--holo-accent); --acc2: color-mix(in srgb, var(--holo-accent) 72%, var(--holo-ink)); --gold: #f1c40f; --bar-h: 84px; --nav-w: 196px; }
@@ -290,8 +290,8 @@
       <span class="sp"></span>
       <input id="search" type="search" placeholder="Search the entire internet…  (or paste any link)" spellcheck="false" autocomplete="off" aria-label="search music across the internet" />
       <span class="src native" id="srcChip" title="library source">κ-store</span>
-      <button class="chip" id="importBtn" title="own any link forever — import it into your κ-store" hidden>＋ Own</button>
-      <button class="chip" id="qualityBtn" title="Holo Audio — sound quality engine for κ-native tracks">✨ <span id="qChip">Hi-Fi</span></button>
+      <button class="chip" id="importBtn" title="own any link forever import it into your κ-store" hidden>＋ Own</button>
+      <button class="chip" id="qualityBtn" title="Holo Audio sound quality engine for κ-native tracks">✨ <span id="qChip">Hi-Fi</span></button>
       <button class="chip lbl" id="connectBtn" title="connect to a Navidrome / Subsonic server">Server</button>
       <button class="chip" id="themeBtn" title="light / dark theme">◐</button>
       <button class="chip" id="shareBtn" title="copy a teleport link">⤴</button>
@@ -341,7 +341,7 @@
     <div id="player" class="hidden">
       <div id="pNow">
         <div class="th" id="pTh"></div>
-        <div class="txt"><div class="t" id="pTitle">—</div><div class="s" id="pArtist"></div><div class="pk" id="pKappa"></div></div>
+        <div class="txt"><div class="t" id="pTitle"></div><div class="s" id="pArtist"></div><div class="pk" id="pKappa"></div></div>
       </div>
       <div id="pMid">
         <div id="pCtl">
@@ -372,9 +372,9 @@
       <div class="qrow2"><span>Preset</span><select id="qPreset"></select></div>
       <div class="qnote" id="qNote"></div>
       <div class="qeq" id="qEqBands"></div>
-      <label class="qsw"><input type="checkbox" id="qCross" /> <span>Crossfeed (headphones — natural width, less fatigue)</span></label>
+      <label class="qsw"><input type="checkbox" id="qCross" /> <span>Crossfeed (headphones natural width, less fatigue)</span></label>
       <div class="qmeter"><i id="qLevel"></i></div>
-      <div class="qfoot"><span id="qRate">—</span><span class="muted">Applies to <b>κ-native</b> tracks. Streams play direct — <b>Pin</b> to enhance. Honest DSP, no fake detail.</span></div>
+      <div class="qfoot"><span id="qRate"></span><span class="muted">Applies to <b>κ-native</b> tracks. Streams play direct <b>Pin</b> to enhance. Honest DSP, no fake detail.</span></div>
     </div>
     <!-- full-screen Now Playing (tap the bottom player) -->
     <div id="np" class="np hidden">
@@ -385,7 +385,7 @@
         <button class="icon" id="npQueueBtn2" title="queue">≡</button>
       </div>
       <div class="npart" id="npArt"></div>
-      <div class="npmeta"><div class="t" id="npTitle">—</div><div class="s" id="npArtist"></div><div class="npka" id="npKa"></div></div>
+      <div class="npmeta"><div class="t" id="npTitle"></div><div class="s" id="npArtist"></div><div class="npka" id="npKa"></div></div>
       <div class="npseek"><span class="t" id="npCur">0:00</span><input id="npSeek" class="sk" type="range" min="0" max="1000" value="0" aria-label="seek" /><span class="t" id="npTot">0:00</span></div>
       <div class="npctl">
         <button id="npShuffle" title="shuffle">🔀</button>
@@ -412,9 +412,9 @@
 
     <dialog id="impDialog">
       <h3>Own any link forever</h3>
-      <label>Paste a link — a track, an album, a YouTube/Bandcamp/SoundCloud URL, a direct audio file</label>
+      <label>Paste a link a track, an album, a YouTube/Bandcamp/SoundCloud URL, a direct audio file</label>
       <input id="impUrl" placeholder="https://…" />
-      <div class="muted" id="impHint" style="font-size: var(--holo-text-sm, 1rem);margin-top:.5rem">It's downloaded, content-addressed (κ), and added to your κ-store — yours offline, forever, κ-verified.</div>
+      <div class="muted" id="impHint" style="font-size: var(--holo-text-sm, 1rem);margin-top:.5rem">It's downloaded, content-addressed (κ), and added to your κ-store yours offline, forever, κ-verified.</div>
       <div class="row"><button class="btn" id="impCancel">Cancel</button><button class="btn primary" id="impGo">⬇ Own it</button></div>
     </dialog>
 
@@ -503,9 +503,9 @@
       async function renderImported() {
         const songs = (source._lib && source._lib.songs || []).filter((s) => s.albumId === "imported").map((s) => HoloSubsonicSong(s));
         $("v-imported").innerHTML = `<h1 class="title">Imported <span class="muted" style="font-size:0.9rem">owned · content-addressed</span></h1>
-          <div class="muted" style="margin:-0.2rem 0 1rem">Anything you imported from the web — yours offline, κ-verified on play (Law L5).</div>
+          <div class="muted" style="margin:-0.2rem 0 1rem">Anything you imported from the web yours offline, κ-verified on play (Law L5).</div>
           ${caps.ingestAudio ? `<div class="btns" style="margin-bottom:1rem"><button class="btn primary" id="impMore">＋ Own another link</button>${songs.length ? `<button class="btn" id="impPlay">▶ Play all</button>` : ""}</div>` : ""}
-          ${songs.length ? trackTable(songs, { showArtist: true, showAlbum: false }) : `<div class="empty">Nothing imported yet — hit <b>＋ Own</b> and paste any link.</div>`}`;
+          ${songs.length ? trackTable(songs, { showArtist: true, showAlbum: false }) : `<div class="empty">Nothing imported yet hit <b>＋ Own</b> and paste any link.</div>`}`;
         if (songs.length) { wireTrackTable($("v-imported"), songs, "imported"); const pp = $("impPlay"); if (pp) pp.onclick = () => playList(songs, 0, "imported"); }
         const im = $("impMore"); if (im) im.onclick = openImportDialog;
       }
@@ -595,7 +595,7 @@
         const pls = await source.getPlaylists();
         $("v-playlists").innerHTML = `<h1 class="title">Playlists <button class="btn" id="plNew" style="font-size:.78rem;vertical-align:middle;padding:.22rem .6rem">＋ New</button></h1>` + (pls.length ? `<div class="grid">${pls.map((p) => `
           <div class="card" tabindex="0" data-pl="${esc(p.id)}"><div class="cover" style="display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--acc2)">≡</div>
-          <div class="meta"><div class="t">${esc(p.name)}${p.editable ? ' <span class="muted" style="font-size:.7rem">·yours</span>' : ""}</div><div class="s">${p.songCount} songs · ${fmt(p.duration)}</div></div></div>`).join("")}</div>` : `<div class="empty">No playlists yet — press ＋ New, or add tracks via the ⋯ menu.</div>`);
+          <div class="meta"><div class="t">${esc(p.name)}${p.editable ? ' <span class="muted" style="font-size:.7rem">·yours</span>' : ""}</div><div class="s">${p.songCount} songs · ${fmt(p.duration)}</div></div></div>`).join("")}</div>` : `<div class="empty">No playlists yet press ＋ New, or add tracks via the ⋯ menu.</div>`);
         $("plNew").onclick = async () => { const id = await newPlaylist([]); if (id) renderPlaylists(); };
         for (const c of $("v-playlists").querySelectorAll(".card")) { c.onclick = () => openPlaylist(c.dataset.pl); c.onkeydown = (e) => { if (e.key === "Enter") openPlaylist(c.dataset.pl); }; }
       }
@@ -629,7 +629,7 @@
         if (item.kind === "radio" && item.codec) badges.push(`<span class="pill">${esc(item.codec)}${item.bitrate ? " " + item.bitrate + "k" : ""}</span>`);
         if (item.kind === "channel" && item.listeners) badges.push(`<span class="pill">${item.listeners} ♪</span>`);
         if (item.kind === "episode" && item.duration) badges.push(`<span class="pill">${fmt(item.duration)}</span>`);
-        const pin = item._ownable && caps.ingestAudio ? `<span class="stStar" data-pin="${i}" title="pin — own it forever (content-addressed κ)" style="color:var(--acc)">⬇</span>` : "";
+        const pin = item._ownable && caps.ingestAudio ? `<span class="stStar" data-pin="${i}" title="pin own it forever (content-addressed κ)" style="color:var(--acc)">⬇</span>` : "";
         if (item.kind === "sctrack") badges.unshift(`<span class="pill" style="color:#ff7700;border-color:#ff7700">☁</span>`);
         return `<div class="strow" data-i="${i}" data-id="${esc(item.id)}">
           <div class="ic">${streamArt(item)}</div>
@@ -673,14 +673,14 @@
         const recents = stats.recent.filter((x) => x.kind === "radio" || x.kind === "channel").slice(0, 8);
         if (recents.length) { $("rbRecent").innerHTML = `<h3 style="margin:.3rem 0 .7rem">Recently played</h3>` + stationList(recents); wireStations($("rbRecent"), recents, "recent"); }
         try { const top = await HoloStations.radio.top(48); $("rbTop").className = ""; $("rbTop").innerHTML = `<h3 style="margin:1rem 0 .7rem">Popular now</h3>` + stationList(top); wireStations($("rbTop"), top, "popular"); }
-        catch { $("rbTop").innerHTML = `<div class="empty">Couldn’t reach the radio directory — check your connection.</div>`; }
+        catch { $("rbTop").innerHTML = `<div class="empty">Couldn’t reach the radio directory check your connection.</div>`; }
       }
       async function radioShow(body, promise, heading) {
         body.innerHTML = `<div class="muted" style="padding:1rem 0">loading…</div>`;
         try { const list = await promise;
-          body.innerHTML = (heading ? `<h3 style="margin:.4rem 0 .8rem">${esc(heading)} <span class="muted" style="font-size:.85rem">${list.length}</span></h3>` : "") + (list.length ? stationList(list) : `<div class="empty">No stations found — try another search.</div>`);
+          body.innerHTML = (heading ? `<h3 style="margin:.4rem 0 .8rem">${esc(heading)} <span class="muted" style="font-size:.85rem">${list.length}</span></h3>` : "") + (list.length ? stationList(list) : `<div class="empty">No stations found try another search.</div>`);
           wireStations(body, list, heading || "radio");
-        } catch { body.innerHTML = `<div class="empty">Couldn’t reach the radio directory — check your connection.</div>`; }
+        } catch { body.innerHTML = `<div class="empty">Couldn’t reach the radio directory check your connection.</div>`; }
       }
       function gotoRadioSearch(q) { pendingRadioQuery = q; show("radio"); renderRadio(); }
 
@@ -703,7 +703,7 @@
       async function renderPodcasts() {
         const v = $("v-podcasts");
         v.innerHTML = `<h1 class="title">Podcasts</h1>
-          <div id="searchTools"><input id="podSearch" style="${NETINPUT}" placeholder="Search podcasts — try “science”, “history”, “design”…" spellcheck="false" autocomplete="off" /></div>
+          <div id="searchTools"><input id="podSearch" style="${NETINPUT}" placeholder="Search podcasts try “science”, “history”, “design”…" spellcheck="false" autocomplete="off" /></div>
           <div id="podBody"><div class="muted" style="padding:0.5rem 0">Search for a show to begin.</div></div>`;
         $("podSearch").oninput = (e) => { clearTimeout(podT); const q = e.target.value.trim(); podT = setTimeout(() => podSearch(q), 380); };
       }
@@ -741,7 +741,7 @@
       async function renderSoundcloud() {
         const v = $("v-soundcloud");
         v.innerHTML = `<h1 class="title">SoundCloud <span class="muted" style="font-size:0.9rem">discover · stream · pin</span></h1>
-          <div id="searchTools"><input id="scSearch" style="${NETINPUT}" placeholder="Search SoundCloud — artists, tracks, or paste any soundcloud.com link…" spellcheck="false" autocomplete="off" /></div>
+          <div id="searchTools"><input id="scSearch" style="${NETINPUT}" placeholder="Search SoundCloud artists, tracks, or paste any soundcloud.com link…" spellcheck="false" autocomplete="off" /></div>
           <div class="themes">${SC_TRENDS.map(([e, n, q]) => `<span class="theme" data-q="${esc(q)}"><span class="e">${e}</span>${n}</span>`).join("")}</div>
           <div class="muted" style="font-size: var(--holo-text-sm, 1rem);margin:-0.6rem 0 1rem">▶ streams instantly (best-effort) · ⬇ pins it into your κ-store, κ-verified · SoundCloud has no open API, so this rides the host's yt-dlp.</div>
           <div id="scBody"></div>`;
@@ -757,14 +757,14 @@
         try { const list = await promise;
           body.innerHTML = (heading ? `<div class="usec">${esc(heading)} <span class="muted" style="font-size:.85rem">${list.length}</span></div>` : "") + (list.length ? stationList(list) : `<div class="empty">No tracks found.</div>`);
           wireStations(body, list, "SoundCloud · " + heading);
-        } catch (e) { body.innerHTML = `<div class="empty">SoundCloud is unavailable right now${/rate|429|404/i.test(e.message || "") ? " (it’s rate-limiting — try again shortly)" : ""}.</div>`; }
+        } catch (e) { body.innerHTML = `<div class="empty">SoundCloud is unavailable right now${/rate|429|404/i.test(e.message || "") ? " (it’s rate-limiting try again shortly)" : ""}.</div>`; }
       }
       async function scResolveLink(url) {
         const body = $("scBody"); body.innerHTML = `<div class="ld">resolving SoundCloud link…</div>`;
         try { const r = await HoloStations.soundcloud.resolve(url);
           if (r.kind === "set") { openScSet(r); }
           else { body.innerHTML = `<div class="usec">Track</div>` + stationList([r.item]); wireStations(body, [r.item], r.item.title); }
-        } catch (e) { body.innerHTML = `<div class="empty">Couldn’t resolve that link${/rate|429|404/i.test(e.message || "") ? " (SoundCloud rate-limited — try again)" : ""}.</div>`; }
+        } catch (e) { body.innerHTML = `<div class="empty">Couldn’t resolve that link${/rate|429|404/i.test(e.message || "") ? " (SoundCloud rate-limited try again)" : ""}.</div>`; }
       }
       function openScSet(set) {
         show("scset");
@@ -796,17 +796,17 @@
         for (const t of $("favTabs").querySelectorAll(".subtab")) t.onclick = () => { favTab = t.dataset.t; renderFavorites(); };
         const body = $("favBody");
         if (favTab === "tracks") {
-          if (!tracks.length) body.innerHTML = `<div class="empty">No favorite tracks — tap ♥ on any song.</div>`;
+          if (!tracks.length) body.innerHTML = `<div class="empty">No favorite tracks tap ♥ on any song.</div>`;
           else { body.innerHTML = `<div class="btns" style="margin-bottom:1rem"><button class="btn primary" id="fPlay">▶ Play all</button></div>` + trackTable(tracks, { showArtist: true, showAlbum: true }); wireTrackTable(body, tracks, "favorites"); $("fPlay").onclick = () => playList(tracks, 0, "favorites"); }
         } else if (favTab === "albums") {
-          body.innerHTML = albums.length ? `<div class="grid">${albums.map((a) => `<div class="card" tabindex="0" data-ia="${esc(a.identifier || "")}"><div class="cover"><img loading="lazy" src="${esc(artUrl(a.coverArtId))}" alt="" onerror="this.remove()" /></div><div class="meta"><div class="t">${esc(a.name || a.title)}</div><div class="s">${esc(a.artist || "")}</div></div></div>`).join("")}</div>` : `<div class="empty">No saved albums — save with ♥ from a search result.</div>`;
+          body.innerHTML = albums.length ? `<div class="grid">${albums.map((a) => `<div class="card" tabindex="0" data-ia="${esc(a.identifier || "")}"><div class="cover"><img loading="lazy" src="${esc(artUrl(a.coverArtId))}" alt="" onerror="this.remove()" /></div><div class="meta"><div class="t">${esc(a.name || a.title)}</div><div class="s">${esc(a.artist || "")}</div></div></div>`).join("")}</div>` : `<div class="empty">No saved albums save with ♥ from a search result.</div>`;
           for (const c of body.querySelectorAll("[data-ia]")) { const id = c.dataset.ia; if (id) { c.onclick = () => openArchiveAlbum(id, "favorites"); c.onkeydown = (e) => { if (e.key === "Enter") openArchiveAlbum(id, "favorites"); }; } }
         } else if (favTab === "podcasts") {
-          body.innerHTML = pods.length ? `<div class="grid">${pods.map((p, i) => podCard(p, i)).join("")}</div>` : `<div class="empty">No saved podcasts — save with ♥ from Discover → Podcasts.</div>`;
+          body.innerHTML = pods.length ? `<div class="grid">${pods.map((p, i) => podCard(p, i)).join("")}</div>` : `<div class="empty">No saved podcasts save with ♥ from Discover → Podcasts.</div>`;
           for (const c of body.querySelectorAll("[data-pod]")) { const idx = +c.dataset.pod; c.onclick = () => openPodcast(pods[idx]); }
         } else {
           const list = favTab === "stations" ? stations : channels;
-          if (!list.length) body.innerHTML = `<div class="empty">No saved ${favTab} — save with ♥ from Discover.</div>`;
+          if (!list.length) body.innerHTML = `<div class="empty">No saved ${favTab} save with ♥ from Discover.</div>`;
           else { body.innerHTML = `<div class="btns" style="margin-bottom:1rem"><button class="btn primary" id="fPlayS">▶ Play all</button></div>` + stationList(list); wireStations(body, list, "favorites · " + favTab); $("fPlayS").onclick = () => playList(list, 0, "favorites"); }
         }
         updateCollectionKa();
@@ -841,7 +841,7 @@
                 <button class="btn" id="alShuf">🔀 Shuffle</button>
                 <span class="star ${starred ? "on" : ""}" id="alStar" title="favorite album" style="font-size:1.5rem">${starred ? "♥" : "♡"}</span>
               </div>
-              ${al.songs[0]?.kappa ? `<div class="ka" title="Law L5: the album's tracks re-derive to their κ">holo://${esc(al.songs[0].kappa)}</div>` : `<div class="ka muted">remote source — not content-addressed</div>`}
+              ${al.songs[0]?.kappa ? `<div class="ka" title="Law L5: the album's tracks re-derive to their κ">holo://${esc(al.songs[0].kappa)}</div>` : `<div class="ka muted">remote source not content-addressed</div>`}
             </div>
           </div>` + trackTable(al.songs, { numbered: true, showArtist: false, showAlbum: false });
         wireTrackTable($("v-album"), al.songs, "album · " + al.name);
@@ -992,7 +992,7 @@
       function renderNowPlaying() {
         $("pTh").innerHTML = coverImg(current.coverArtId);
         $("pTitle").textContent = current.title;
-        $("pArtist").textContent = (nowLine || current.artist || "") + (current.album && !nowLine ? " — " + current.album : "");
+        $("pArtist").textContent = (nowLine || current.artist || "") + (current.album && !nowLine ? " " + current.album : "");
         if (current.isStream) $("kaddr").textContent = (current.kind === "channel" ? "soma://" : "radio://") + (current.homepage || "").replace(/^https?:\/\//, "").replace(/\/$/, "").slice(0, 28);
         else $("kaddr").textContent = current.kappa ? "holo://" + current.kappa.slice(7, 25) + "…" : libKaddr;
         updateStarBtn();
@@ -1041,8 +1041,8 @@
         const objTag = objOk === true ? " · object ✓" : objOk === false ? " · object ✗" : "";
         el.textContent = ok ? (objOk === false ? "✓ κ · object ✗" : "✓ κ verified") : "✗ κ mismatch"; el.className = "ver " + (ok && objOk !== false ? "ok" : "bad");
         pk.textContent = ok ? "κ ✓ " + current.kappa.slice(7, 19) + "…" + objTag + " · " + qualityOf(current) : "κ ✗ refused"; pk.className = "pk" + (ok && objOk !== false ? "" : " bad");
-        if (ok === false) { audio.pause(); toast("κ mismatch — playback refused (Law L5)"); }
-        else if (objOk === false) toast("⚠ UOR object integrity mismatch (metadata) — Law L5");
+        if (ok === false) { audio.pause(); toast("κ mismatch playback refused (Law L5)"); }
+        else if (objOk === false) toast("⚠ UOR object integrity mismatch (metadata) Law L5");
       }
 
       function setMediaSession() {
@@ -1074,9 +1074,9 @@
         el.addEventListener("error", () => { if (el !== audio || !current) return;
           if (current.source === "archive" && current._altSrc && !current._useAlt) {   // lossless wouldn't stream → high-quality MP3
             current._useAlt = true; iaLosslessOk = false; audio.src = current._altSrc; audio.play().catch(() => {});
-            renderNowPlaying(); verifyCurrent(); toast("lossless won’t stream here — high-quality MP3 (Pin for the lossless copy)"); return; }
-          if (current.source === "soundcloud") toast("couldn’t stream that — tap ⬇ to pin (own) it instead");
-          else if (current.isStream) toast("stream unavailable — try another"); });
+            renderNowPlaying(); verifyCurrent(); toast("lossless won’t stream here high-quality MP3 (Pin for the lossless copy)"); return; }
+          if (current.source === "soundcloud") toast("couldn’t stream that tap ⬇ to pin (own) it instead");
+          else if (current.isStream) toast("stream unavailable try another"); });
         el.addEventListener("timeupdate", () => {
           if (el !== audio) return;
           const live = current && current._live;
@@ -1237,7 +1237,7 @@
             if (own) $("rvOwn").onclick = async () => { const d = await startIngest(url, { title: r.item.title }); if (d) { show("imported"); renderImported(); } };
           } else {
             const own = canImport(url);
-            box.innerHTML = `<div class="resolve"><div class="ic">${own ? "⬇" : "↗"}</div><div class="sm"><div class="t">${own ? "Own it forever" : "This link needs importing to play here"}</div><div class="s">${esc(hostname(url))} — ${own ? "download + content-address into your κ-store" : "open it, or paste a direct audio / archive.org link"}</div></div>${own ? `<button class="btn primary" id="rvImport">⬇ Own it</button>` : `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open ↗</a>`}</div>`;
+            box.innerHTML = `<div class="resolve"><div class="ic">${own ? "⬇" : "↗"}</div><div class="sm"><div class="t">${own ? "Own it forever" : "This link needs importing to play here"}</div><div class="s">${esc(hostname(url))} ${own ? "download + content-address into your κ-store" : "open it, or paste a direct audio / archive.org link"}</div></div>${own ? `<button class="btn primary" id="rvImport">⬇ Own it</button>` : `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open ↗</a>`}</div>`;
             if (own) $("rvImport").onclick = async () => { const d = await startIngest(url); if (d) { show("imported"); renderImported(); } };
           }
         } catch { box.innerHTML = `<div class="resolve"><div class="ic">⚠</div><div class="sm"><div class="t">Couldn’t resolve that link</div><div class="s">${esc(url.slice(0, 64))}</div></div></div>`; }
@@ -1280,7 +1280,7 @@
       $("navScrim").onclick = () => document.body.classList.remove("navopen");
       $("shareBtn").onclick = () => window.HoloTeleport && HoloTeleport.share();
       // ＋ Own — paste any link → own it forever (content-addressed κ-track)
-      function openImportDialog(prefill = "") { $("impUrl").value = prefill; $("impHint").textContent = caps.ytdlp ? "Direct files, YouTube, Bandcamp, SoundCloud and more — content-addressed (κ), yours offline forever, κ-verified." : "Direct audio links + HLS — content-addressed (κ), yours offline forever, κ-verified. (YouTube/Bandcamp need yt-dlp on the host.)"; $("impDialog").showModal(); setTimeout(() => $("impUrl").focus(), 50); }
+      function openImportDialog(prefill = "") { $("impUrl").value = prefill; $("impHint").textContent = caps.ytdlp ? "Direct files, YouTube, Bandcamp, SoundCloud and more content-addressed (κ), yours offline forever, κ-verified." : "Direct audio links + HLS content-addressed (κ), yours offline forever, κ-verified. (YouTube/Bandcamp need yt-dlp on the host.)"; $("impDialog").showModal(); setTimeout(() => $("impUrl").focus(), 50); }
       $("importBtn").onclick = () => openImportDialog();
       $("impCancel").onclick = () => $("impDialog").close();
       $("impUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("impGo").click(); } });
@@ -1357,7 +1357,7 @@
           const url = source.downloadUrl ? source.downloadUrl(song) : source.streamUrl(song);
           toast("downloading " + song.title + "…");
           const buf = new Uint8Array(await (await fetch(url, { cache: "no-store" })).arrayBuffer());
-          if (song.kappa) { const got = await sha256(buf); if (got !== song.kappa) return toast("κ mismatch — refused (Law L5)"); }
+          if (song.kappa) { const got = await sha256(buf); if (got !== song.kappa) return toast("κ mismatch refused (Law L5)"); }
           const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: song.contentType || "application/octet-stream" }));
           a.download = (song.title || "track") + (song.suffix ? "." + song.suffix : ""); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
           toast(song.kappa ? "✓ κ verified · saved" : "saved");
@@ -1396,7 +1396,7 @@
       function npLoop() {
         if (current) {
           $("npArt").innerHTML = coverImg(current.coverArtId);
-          $("npTitle").textContent = current.title || "—";
+          $("npTitle").textContent = current.title || "";
           $("npArtist").textContent = (nowLine || current.artist || "") + (current.album && !nowLine ? " · " + current.album : "");
           $("npKa").textContent = current.kappa ? "holo://" + current.kappa.slice(7, 27) + "…" : (current.isStream ? "● live stream" : "");
           $("npPlay").textContent = audio.paused ? "▶" : "❚❚";
@@ -1452,7 +1452,7 @@
         toast("Holo Music · " + source._lib.songs.length + " tracks · κ-verified");
       })();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

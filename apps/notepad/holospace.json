@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloNotepad",
   "name": "Holo Notepad",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Your second brain — a networked, private outliner and always-on memory bank.",
+  "summary": "Your second brain a networked, private outliner and always-on memory bank.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "BusinessApplication",
@@ -40,7 +40,7 @@
   "loader": "notepad.html",
   "description": [
     {
-      "p": "Notes are only as useful as the connections between them — and they should stay private."
+      "p": "Notes are only as useful as the connections between them and they should stay private."
     },
     {
       "p": "A serverless, end-to-end-encrypted, content-addressed graph links every thought; bidirectional links and block references re-derive identically on every peer (Law L5)."

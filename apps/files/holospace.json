@@ -5,7 +5,7 @@
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "The native file explorer for Hologram OS — one window onto the whole content-addressed object universe, plus your writable OPFS home. Feels native on every OS.",
+  "summary": "The native file explorer for Hologram OS one window onto the whole content-addressed object universe, plus your writable OPFS home. Feels native on every OS.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "UtilitiesApplication",
@@ -46,12 +46,12 @@
       "p": "A file explorer where every object is a self-verifying UOR object: its name IS its content address (Law L1), and a tampered byte re-derives to a different κ and is refused (Law L5)."
     },
     {
-      "p": "Serverless and fully private — browse the OS's content-addressed graph, every holospace's sealed closure, and the OS-wide runtime, with O(1) content-addressed lookup. Your Home is a real, writable OPFS namespace."
+      "p": "Serverless and fully private browse the OS's content-addressed graph, every holospace's sealed closure, and the OS-wide runtime, with O(1) content-addressed lookup. Your Home is a real, writable OPFS namespace."
     },
     {
       "ul": [
         "A faithful Files-community experience: sidebar locations, breadcrumb address bar, Details / List / Tiles / Grid / Columns views, a details pane and tabs",
-        "Auto-detects the host OS and wears its native chrome — Finder on macOS, File Explorer on Windows, Files on Android/iOS, Files/Nautilus on Linux",
+        "Auto-detects the host OS and wears its native chrome Finder on macOS, File Explorer on Windows, Files on Android/iOS, Files/Nautilus on Linux",
         "Every file carries its did:holo κ and re-derives on demand (verifiable, gateway-free)",
         "Read-only over the immutable substrate; full read/write in your OPFS Home"
       ]

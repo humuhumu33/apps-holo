@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Holo Player</title>
-    <meta name="description" content="Holo Player — a content-addressed media library for Hologram OS. Jellyfin-faithful discovery (hero · rails · detail), every title streamed natively through Holo Video and ranked by HoloRank, a transparent on-device recommender. Your media, your way — no server, no tracking, rooted in the UOR substrate." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Player a content-addressed media library for Hologram OS. Jellyfin-faithful discovery (hero · rails · detail), every title streamed natively through Holo Video and ranked by HoloRank, a transparent on-device recommender. Your media, your way no server, no tracking, rooted in the UOR substrate." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <!-- Warm the TLS handshakes to every stream + thumbnail host so Play is instant. -->
     <link rel="preconnect" href="https://test-streams.mux.dev" crossorigin />
     <link rel="preconnect" href="https://dash.akamaized.net" crossorigin />
@@ -214,7 +214,7 @@
       <span class="sp"></span>
       <label class="search">
         <svg class="icon" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l5.27 5.27-1.42 1.42-5.27-5.27A6.5 6.5 0 1 1 9.5 3m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>
-        <input id="q" type="search" placeholder="Search your library — or paste a URL" autocomplete="off" spellcheck="false" />
+        <input id="q" type="search" placeholder="Search your library or paste a URL" autocomplete="off" spellcheck="false" />
       </label>
       <button class="me" id="me" title="self-sovereign identity">H</button>
     </header>
@@ -284,10 +284,10 @@
       // Concise, self-explanatory synopses (clean detail pages).
       const BLURB = {
         "tos-hls": "A small band fights to save humankind from the machines in a ruined near-future.",
-        "ed-dash": "Two men wander a vast, shifting machine — the first Blender open movie.",
+        "ed-dash": "Two men wander a vast, shifting machine the first Blender open movie.",
         "sintel-dash": "A lone warrior crosses a harsh world to find the dragon she once raised.",
         "bbb-dash": "A gentle giant rabbit turns the tables on three bullying rodents.",
-        "bbb4k-webm": "The beloved Blender short in crisp 4K — a big bunny's sweet revenge.",
+        "bbb4k-webm": "The beloved Blender short in crisp 4K a big bunny's sweet revenge.",
         "spring-webm": "A shepherd girl and her dog guard the eternal turning of the seasons.",
         "charge-webm": "An action-packed clash over a vital power source. Rendered live in Eevee.",
         "angel-one-hls": "A short reference stream carrying multiple language audio tracks.",
@@ -503,7 +503,7 @@
       let watch = null, lastStatus = { time: 0, playing: false }, prevPlaying = false, prevTime = 0, camOn = false;
       const watchApply = (a) => { if (a.type === "seek") post({ type: "holo-video-control", action: "seek", time: a.time }); else post({ type: "holo-video-control", action: a.type }); };
       const inviteLink = (room) => { const u = new URL(location.href); u.search = `?room=${room}` + (current ? "&watch=" + encodeURIComponent(current.id) : ""); return u.toString(); };
-      async function copyInvite(room) { try { await navigator.clipboard.writeText(inviteLink(room)); toast("Invite link copied — share to watch together"); } catch { toast(inviteLink(room)); } }
+      async function copyInvite(room) { try { await navigator.clipboard.writeText(inviteLink(room)); toast("Invite link copied share to watch together"); } catch { toast(inviteLink(room)); } }
       function joinRoom(room) {
         if (!window.HoloWatch || watch) return;
         watch = HoloWatch.join(room, {
@@ -566,7 +566,7 @@
               else if (e.stage === "done") made = e; else if (e.stage === "error") throw new Error((e.msg || "develop failed").slice(0, 80)); } }
           await loadDeveloped(); const dev = developedItems.find((x) => made && x.id === made.id) || developedItems[0];
           if (dev) { toast("✓ Developed · you own a κ-object"); openDetail(dev); }
-        } catch (err) { toast(/fetch|NetworkError|Failed to fetch/i.test(err.message) ? "Develop backend offline — see develop-sr.mjs" : "Develop failed: " + err.message); }
+        } catch (err) { toast(/fetch|NetworkError|Failed to fetch/i.test(err.message) ? "Develop backend offline see develop-sr.mjs" : "Develop failed: " + err.message); }
       }
 
       // ── library ─────────────────────────────────────────────────────────────
@@ -607,7 +607,7 @@
       for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => { const n = b.dataset.nav; if (n === "library") { fillGenres(); renderLibrary(); } show(n); });
       $("brand").addEventListener("click", () => { renderHome(); show("home"); });
       for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", () => { renderHome(); show("home"); });
-      $("me").addEventListener("click", () => toast("Self-sovereign identity — holo-identity"));
+      $("me").addEventListener("click", () => toast("Self-sovereign identity holo-identity"));
       addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!views.player.hidden || !views.detail.hidden) { renderHome(); show("home"); } } else if (e.key === "/" && e.target.tagName !== "INPUT") { e.preventDefault(); $("q").focus(); } });
 
       // ── data ────────────────────────────────────────────────────────────────────
@@ -647,6 +647,6 @@
       })();
     </script>
     <script src="holo-watch.js"></script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
   </body>
 </html>

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Scan — Hologram OS</title>
+    <title>Holo Scan Hologram OS</title>
     <meta
       name="description"
-      content="Holo Scan — a hologram-native, multi-chain blockchain explorer modeled on the open-source Blockscout (and its API v2). Real on-chain data across 25+ EVM chains, Solana, and Hyperliquid HyperCore — blocks, transactions, addresses, tokens, NFTs, holders, verified contracts, gas, live mempool/firehose — with a UOR superpower: every object is content-addressed and verified in your browser (keccak256/RLP re-derivation on EVM; ed25519 on Solana). Per-chain branding, serverless, no API key."
+      content="Holo Scan a hologram-native, multi-chain blockchain explorer modeled on the open-source Blockscout (and its API v2). Real on-chain data across 25+ EVM chains, Solana, and Hyperliquid HyperCore blocks, transactions, addresses, tokens, NFTs, holders, verified contracts, gas, live mempool/firehose with a UOR superpower: every object is content-addressed and verified in your browser (keccak256/RLP re-derivation on EVM; ed25519 on Solana). Per-chain branding, serverless, no API key."
     />
     <script src="coi-serviceworker.min.js"></script>
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <script type="module" src="/.holo/sha256/f06225898cce8ded3bddebb5abf6a4f2478e40b7eac828905d38290cebb820de.js" data-holo-shared="holo-ux.js"></script>
     <style>
@@ -329,7 +329,7 @@
         <span class="brand"><svg class="dia" viewBox="0 0 24 24" fill="none" stroke="var(--brand,#627eea)" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2.6v2.6M18.8 12h2.6"/></svg>Holo <b>Scan</b></span>
         <span class="pricechip" id="pricechip"></span>
         <span class="gaschip" id="gaschip"></span>
-        <span class="ver" id="ver" title="Law L5 — engine self-test / in-browser verification">engine…</span>
+        <span class="ver" id="ver" title="Law L5 engine self-test / in-browser verification">engine…</span>
         <span class="sp"></span>
         <div class="searchbox"><input id="search" type="search" placeholder="Search by address / txn / block / token…" spellcheck="false" autocomplete="off" aria-label="Search" /><div class="sdrop" id="sdrop"></div></div>
         <select id="netsel" title="network" aria-label="Select network"></select>
@@ -464,7 +464,7 @@
       }
       const eth = (wei, dp = 8) => fromUnits(wei, 18, dp);
       const gwei = (wei, dp = 2) => { const v = Number(big(wei)) / 1e9; return v >= 0.01 || v === 0 ? v.toFixed(dp) : v.toPrecision(2); };
-      const usd = (n) => n == null || isNaN(n) ? "—" : "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: Number(n) < 1 ? 4 : 2 });
+      const usd = (n) => n == null || isNaN(n) ? "" : "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: Number(n) < 1 ? 4 : 2 });
       const usdc = (n) => n == null ? "" : "$" + Number(n).toLocaleString(undefined, { notation: Number(n) > 1e6 ? "compact" : "standard", maximumFractionDigits: 2 });
       const short = (h, a = 8, b = 6) => { h = String(h || ""); return h.length > a + b + 3 ? h.slice(0, a) + "…" + h.slice(-b) : h; };
       const agoISO = (iso) => { const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000); return s < 60 ? Math.floor(s) + " secs ago" : s < 3600 ? Math.floor(s / 60) + " mins ago" : s < 86400 ? Math.floor(s / 3600) + " hrs ago" : Math.floor(s / 86400) + " days ago"; };
@@ -473,7 +473,7 @@
 
       // ── chips / renderers ─────────────────────────────────────────────────────────────
       function addrChip(o, { len } = {}) {
-        if (!o) return "—";
+        if (!o) return "";
         if (typeof o === "string") o = { hash: o };
         const tag = o.public_tags?.[0]?.display_name || o.metadata?.tags?.find((t) => t.tagType === "name")?.name;
         const label = o.ens_domain_name || o.name || tag || short(checksum(o.hash), len || 8, 6);
@@ -482,7 +482,7 @@
         return `<a class="mono" href="#/address/${o.hash}" title="${esc(checksum(o.hash))}">${esc(label)}</a>${v}${scam}`;
       }
       function tokenChip(tk, { amount } = {}) {
-        if (!tk) return "—";
+        if (!tk) return "";
         const img = tk.icon_url ? `<img class="ticon" src="${esc(tk.icon_url)}" loading="lazy" onerror="this.style.display='none'">` : "";
         const nm = `${esc(tk.symbol || tk.name || "Token")}`;
         return `${amount != null ? esc(amount) + " " : ""}${img} <a href="#/token/${tk.address_hash || tk.address}">${nm}</a>`;
@@ -491,7 +491,7 @@
       function statusBadge(it) { const ok = it.status === "ok" || it.result === "success" || it.status === "1"; const failed = it.status === "error" || (it.result && it.result !== "success" && it.result !== "pending") || it.status === "0"; return ok ? `<span class="tag2 ok">✓ Success</span>` : failed ? `<span class="tag2 fail">✗ Failed</span>` : `<span class="tag2">⏳ Pending</span>`; }
       const blkLink = (n) => `<a class="mono" href="#/block/${num(n)}">${commas(num(n))}</a>`;
       const txLink = (h) => `<a class="mono" href="#/tx/${h}">${short(h)}</a>`;
-      const kappaBadge = (st) => st === true ? `<span class="kv" title="raw header/tx re-derived via JSON-RPC (keccak256/RLP) → matches the indexer's hash (Law L5)">✓ κ</span>` : st === false ? `<span class="kv bad" title="κ mismatch — refused">✗ κ</span>` : st === "na" ? `<span class="kv na" title="κ re-derivation is exact on Ethereum/PoW headers; this chain's header format differs">κ —</span>` : `<span class="kv wait">…</span>`;
+      const kappaBadge = (st) => st === true ? `<span class="kv" title="raw header/tx re-derived via JSON-RPC (keccak256/RLP) → matches the indexer's hash (Law L5)">✓ κ</span>` : st === false ? `<span class="kv bad" title="κ mismatch refused">✗ κ</span>` : st === "na" ? `<span class="kv na" title="κ re-derivation is exact on Ethereum/PoW headers; this chain's header format differs">κ </span>` : `<span class="kv wait">…</span>`;
       const inout = (a, b) => { a = (a || "").toLowerCase(); b = (b || "").toLowerCase(); return a === b ? `<span class="inout self">SELF</span>` : `<span class="inout out">OUT</span>`; };
 
       // ── chrome ────────────────────────────────────────────────────────────────────────
@@ -499,7 +499,7 @@
       function setK(kappa, ok) {
         curK = kappa || "";
         { const ka = $("kaddr"); if (ka) ka.textContent = kappa ? "holo://" + short(kappa, 12, 8) : "holo://" + chain().name.toLowerCase(); }
-        if (ok !== undefined) { $("ver").textContent = ok === true ? "✓ κ-verified" : ok === false ? "✗ κ mismatch" : "κ —"; $("ver").className = "ver " + (ok === true ? "ok" : ok === false ? "bad" : ""); }
+        if (ok !== undefined) { $("ver").textContent = ok === true ? "✓ κ-verified" : ok === false ? "✗ κ mismatch" : "κ "; $("ver").className = "ver " + (ok === true ? "ok" : ok === false ? "bad" : ""); }
         if (kappa && window.HoloTeleport) HoloTeleport.stamp(kappa);
       }
       { const ka = $("kaddr"); if (ka) ka.onclick = () => { if (curK) { navigator.clipboard?.writeText(curK); toast("copied " + short(curK)); } }; }
@@ -548,7 +548,7 @@
         let next = first.next_page_params;
         tbody.innerHTML = (first.items || []).map(rowFn).join("") || `<tr><td colspan="20" class="empty">${esc(empty || "Nothing here.")}</td></tr>`;
         const draw = () => {
-          foot.innerHTML = next ? `<button>Load more</button>` : (first.items || []).length ? `<span class="mut">— end of indexed results —</span>` : "";
+          foot.innerHTML = next ? `<button>Load more</button>` : (first.items || []).length ? `<span class="mut"> end of indexed results </span>` : "";
           const b = foot.querySelector("button");
           if (b) b.onclick = async () => { b.disabled = true; b.textContent = "Loading…"; try { const r = await fetchNext(next); tbody.insertAdjacentHTML("beforeend", (r.items || []).map(rowFn).join("")); next = r.next_page_params; draw(); } catch (e) { b.disabled = false; b.textContent = "Retry"; toast("load failed: " + (e.message || e)); } };
         };
@@ -583,7 +583,7 @@
             <div class="flow" id="mpflow"></div>
             <a href="#/mempool">Watch live mempool →</a>
           </div>
-          <div class="note">Live blocks & the mempool stream from the chain over a WebSocket to an open public node — each new block is κ-verified the instant it arrives. Indexed data is served by the open-source <b>Blockscout</b> API v2 — all real, no simulation; the UOR superpower re-derives every block & tx hash from raw bytes (<span class="kv">✓ κ</span>, Law L5).</div>
+          <div class="note">Live blocks & the mempool stream from the chain over a WebSocket to an open public node each new block is κ-verified the instant it arrives. Indexed data is served by the open-source <b>Blockscout</b> API v2 all real, no simulation; the UOR superpower re-derives every block & tx hash from raw bytes (<span class="kv">✓ κ</span>, Law L5).</div>
         </div>`;
         paintHero();
         const [stats, chart, blocks, txs] = await Promise.all([
@@ -597,10 +597,10 @@
         // Total Transactions · Total Addresses · Gas Tracker · native price)
         if (stats) {
           const gp = stats.gas_prices || {}; const chg = parseFloat(stats.coin_price_change_percentage);
-          const gasv = (x) => (x == null ? "—" : (x.price ?? x));
+          const gasv = (x) => (x == null ? "" : (x.price ?? x));
           $("stats").innerHTML = [
             statCard("Total Blocks", `<span id="lbcount">${commas(stats.total_blocks || (blocks[0] && blocks[0].height) || 0)}</span>`, stats.network_utilization_percentage != null ? (+stats.network_utilization_percentage).toFixed(1) + "% network util" : ""),
-            statCard("Average Block Time", stats.average_block_time ? (stats.average_block_time / 1000).toFixed(1) + "s" : "—", ""),
+            statCard("Average Block Time", stats.average_block_time ? (stats.average_block_time / 1000).toFixed(1) + "s" : "", ""),
             statCard("Total Transactions", commas(stats.total_transactions || 0), stats.transactions_today ? commas(stats.transactions_today) + " today" : ""),
             statCard("Total Addresses", commas(stats.total_addresses || 0), ""),
             statCard("Gas Tracker", gasv(gp.average) + " Gwei", `slow ${gasv(gp.slow)} · fast ${gasv(gp.fast)} Gwei`),
@@ -698,7 +698,7 @@
         const rowFn = (b) => { const pct = b.gas_used_percentage ?? (num(b.gas_limit) ? num(b.gas_used) / num(b.gas_limit) * 100 : 0); return `<tr>
           <td>${blkLink(b.height)}</td><td class="mut">${agoISO(b.timestamp)}</td><td>${commas(b.transactions_count ?? b.transaction_count ?? 0)}</td>
           <td>${addrChip(b.miner)}</td><td>${commas(num(b.gas_used))} <span class="gasbar"><i style="width:${Math.min(100, pct).toFixed(0)}%"></i></span> <span class="mut">${(+pct).toFixed(1)}%</span></td>
-          <td class="mut">${b.base_fee_per_gas != null ? gwei(b.base_fee_per_gas) + " Gwei" : "—"}</td><td class="mut">🔥 ${b.burnt_fees ? eth(b.burnt_fees, 4) : "—"}</td></tr>`; };
+          <td class="mut">${b.base_fee_per_gas != null ? gwei(b.base_fee_per_gas) + " Gwei" : ""}</td><td class="mut">🔥 ${b.burnt_fees ? eth(b.burnt_fees, 4) : ""}</td></tr>`; };
         attachPager(view.querySelector(".tablecard"), first, (p) => bs.blocks(p), rowFn, "No blocks.");
       });
 
@@ -721,7 +721,7 @@
             ${row("Timestamp", `${agoISO(b.timestamp)} (${esc(absISO(b.timestamp))})`)}
             ${row("Transactions", `<a href="javascript:void 0" onclick="return false">${commas(b.transactions_count || 0)} transactions</a>${b.withdrawals_count ? ` and ${commas(b.withdrawals_count)} withdrawals` : ""} in this block`)}
             ${row("Fee Recipient", addrChip(b.miner) + (reward ? ` <span class="mut">(reward ${eth(String(reward), 6)} ${esc(chain().sym)})</span>` : ""))}
-            ${row("Block Hash (κ)", `<span class="mono">${esc(b.hash)}</span>`, "keccak256(RLP(header)) — this IS the content address; re-derived from raw RPC bytes")}
+            ${row("Block Hash (κ)", `<span class="mono">${esc(b.hash)}</span>`, "keccak256(RLP(header)) this IS the content address; re-derived from raw RPC bytes")}
             ${row("Parent Hash", `<a class="mono" href="#/block/${esc(b.parent_hash)}">${esc(b.parent_hash)}</a>`)}
             ${row("Gas Used", `${commas(num(b.gas_used))} (${(+(b.gas_used_percentage || 0)).toFixed(2)}%) <span class="gasbar"><i style="width:${Math.min(100, +(b.gas_used_percentage || 0)).toFixed(0)}%"></i></span>`)}
             ${row("Gas Limit", commas(num(b.gas_limit)))}
@@ -743,7 +743,7 @@
         <td>${txMethod(t)}</td><td>${blkLink(t.block_number ?? t.block)}</td><td class="mut">${t.timestamp ? agoISO(t.timestamp) : ""}</td>
         <td>${addrChip(t.from, { len: 7 })}</td><td>${inout(t.from?.hash, t.to?.hash)}</td>
         <td>${t.to ? addrChip(t.to, { len: 7 }) : '<span class="pill">Contract Creation</span>'}</td>
-        <td>${eth(t.value, 6)} ${esc(chain().sym)}</td><td class="mut">${t.fee?.value ? eth(t.fee.value, 6) : "—"}</td></tr>`;
+        <td>${eth(t.value, 6)} ${esc(chain().sym)}</td><td class="mut">${t.fee?.value ? eth(t.fee.value, 6) : ""}</td></tr>`;
 
       // ════════════════════════════ TRANSACTIONS LIST ════════════════════════════
       route(/^\/txs$/, async (tok) => {
@@ -766,7 +766,7 @@
         const summaryHtml = renderSummary(sum);
         const tabsDom = tabs([
           { label: "Token Transfers", count: t.token_transfers?.length || (t.token_transfers_overflow ? "many" : 0), load: async (pane) => { const f = t.token_transfers?.length ? { items: t.token_transfers } : await bs.txTokenTransfers(h); pane.innerHTML = ttTableHtml(); attachPager(pane.querySelector(".tablecard"), f, (p) => bs.txTokenTransfers(h, p), ttRow, "No token transfers."); } },
-          { label: "Internal Txns", load: async (pane) => { const f = await bs.txInternal(h); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Type</th><th>From</th><th></th><th>To</th><th>Value</th><th>Gas Limit</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.txInternal(h, p), (i) => `<tr><td><span class="pill">${esc(i.type || i.call_type || "call")}</span></td><td>${addrChip(i.from)}</td><td>${inout(i.from?.hash, i.to?.hash)}</td><td>${i.to ? addrChip(i.to) : (i.created_contract ? addrChip(i.created_contract) + ' <span class="pill">created</span>' : "—")}</td><td>${eth(i.value, 8)} ${esc(chain().sym)}</td><td class="mut">${commas(num(i.gas_limit))}</td></tr>`, "No internal transactions."); } },
+          { label: "Internal Txns", load: async (pane) => { const f = await bs.txInternal(h); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Type</th><th>From</th><th></th><th>To</th><th>Value</th><th>Gas Limit</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.txInternal(h, p), (i) => `<tr><td><span class="pill">${esc(i.type || i.call_type || "call")}</span></td><td>${addrChip(i.from)}</td><td>${inout(i.from?.hash, i.to?.hash)}</td><td>${i.to ? addrChip(i.to) : (i.created_contract ? addrChip(i.created_contract) + ' <span class="pill">created</span>' : "")}</td><td>${eth(i.value, 8)} ${esc(chain().sym)}</td><td class="mut">${commas(num(i.gas_limit))}</td></tr>`, "No internal transactions."); } },
           { label: "Logs", load: async (pane) => { const f = await bs.txLogs(h); pane.innerHTML = (f.items || []).map(logHtml).join("") || `<div class="empty">No logs.</div>`; } },
           { label: "State", load: async (pane) => { const f = await bs.txStateChanges(h); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Address</th><th>Type</th><th>Before</th><th>After</th></tr></thead><tbody>${(f.items || []).map((s) => `<tr><td>${addrChip(s.address)}</td><td><span class="pill">${esc(s.type || s.change_type || "")}</span></td><td class="mut mono">${esc(fmtStateVal(s.balance_before ?? s.value_before ?? s.before, s))}</td><td class="mono">${esc(fmtStateVal(s.balance_after ?? s.value_after ?? s.after, s))}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">No state changes.</td></tr>`}</tbody></table></div>`; } },
           { label: "Raw Trace", load: async (pane) => { const f = await bs.txRawTrace(h).catch(() => null); pane.innerHTML = `<pre class="data">${esc(JSON.stringify(f, null, 2))}</pre>`; } },
@@ -777,8 +777,8 @@
           <div class="crumbs"><a href="#/txs">Transactions</a> › ${short(t.hash)} · ${kappaBadge(kap)}</div>
           ${summaryHtml}
           <div class="detail"><dl class="kv2">
-            ${row("Transaction Hash (κ)", `<span class="mono">${esc(t.hash)}</span>`, "keccak256(typeByte ‖ RLP(fields)) — re-derived from raw RPC bytes (Law L5)")}
-            ${row("Status", statusBadge(t) + (t.revert_reason ? ` <span class="mut">— ${esc(typeof t.revert_reason === "string" ? t.revert_reason : t.revert_reason.raw || JSON.stringify(t.revert_reason))}</span>` : ""))}
+            ${row("Transaction Hash (κ)", `<span class="mono">${esc(t.hash)}</span>`, "keccak256(typeByte ‖ RLP(fields)) re-derived from raw RPC bytes (Law L5)")}
+            ${row("Status", statusBadge(t) + (t.revert_reason ? ` <span class="mut"> ${esc(typeof t.revert_reason === "string" ? t.revert_reason : t.revert_reason.raw || JSON.stringify(t.revert_reason))}</span>` : ""))}
             ${row("Block", `${blkLink(t.block_number)} ${t.confirmations != null ? `<span class="tag2 ok">${commas(t.confirmations)} Block Confirmations</span>` : ""}`)}
             ${t.timestamp ? row("Timestamp", `${agoISO(t.timestamp)} (${esc(absISO(t.timestamp))})`) : ""}
             ${t.transaction_types?.length ? row("Transaction Action", t.transaction_types.map((x) => `<span class="tag2 type">${esc(x.replace(/_/g, " "))}</span>`).join(" ")) : ""}
@@ -786,16 +786,16 @@
             ${row("From", addrChip(t.from))}
             ${row(t.created_contract ? "To (Contract Created)" : "To", t.created_contract ? addrChip(t.created_contract) + ' <span class="pill">created</span>' : addrChip(t.to))}
             ${row("Value", `<b>${eth(t.value, 18)} ${esc(chain().sym)}</b>${valUsd}`)}
-            ${row("Transaction Fee", `${t.fee?.value ? eth(t.fee.value, 18) : "—"} ${esc(chain().sym)}${feeUsd}`, "gas used × effective gas price")}
+            ${row("Transaction Fee", `${t.fee?.value ? eth(t.fee.value, 18) : ""} ${esc(chain().sym)}${feeUsd}`, "gas used × effective gas price")}
             ${row("Gas Price", `${gwei(t.gas_price, 6)} Gwei`)}
             ${row("Gas Limit & Usage", `${commas(num(t.gas_limit))} | ${commas(num(t.gas_used))}${num(t.gas_limit) ? ` (${(num(t.gas_used) / num(t.gas_limit) * 100).toFixed(2)}%)` : ""}`)}
             ${typ >= 2 ? row("Gas Fees (Gwei)", `Base: ${gwei(t.base_fee_per_gas, 2)} | Max: ${gwei(t.max_fee_per_gas, 2)} | Max Priority: ${gwei(t.max_priority_fee_per_gas, 2)}`, "EIP-1559") : ""}
             ${t.transaction_burnt_fee ? row("Burnt Fee", `🔥 ${eth(t.transaction_burnt_fee, 12)} ${esc(chain().sym)}`) : ""}
-            ${row("Other", `<span class="tag2 type">${esc(typeLabel)}</span> <span class="mut">Nonce ${commas(num(t.nonce))} · Position ${t.position ?? "—"}</span>`)}
+            ${row("Other", `<span class="tag2 type">${esc(typeLabel)}</span> <span class="mut">Nonce ${commas(num(t.nonce))} · Position ${t.position ?? ""}</span>`)}
             ${t.raw_input && t.raw_input !== "0x" ? row("Input Data", inputHtml(t)) : ""}
           </dl></div>
           <div id="txtabs"></div>
-          <div class="note">The <span class="kv">✓ κ</span> proves <b>data integrity</b> — the indexer's tx hash equals keccak256(RLP) of the raw envelope fetched from a node. It does not prove consensus finality; an in-browser light client is a documented future target.</div></div>`;
+          <div class="note">The <span class="kv">✓ κ</span> proves <b>data integrity</b> the indexer's tx hash equals keccak256(RLP) of the raw envelope fetched from a node. It does not prove consensus finality; an in-browser light client is a documented future target.</div></div>`;
         $("txtabs").append(tabsDom[0], tabsDom[1]);
       });
       function renderSummary(sum) {
@@ -816,7 +816,7 @@
           ${dec ? `<div style="margin:.3rem 0"><span class="meth">${esc(dec.method_call || dec.method_id)}</span> ${(dec.parameters || []).map((p) => `<span class="mut">${esc(p.name)}=</span><span class="mono">${esc(typeof p.value === "object" ? JSON.stringify(p.value) : short(String(p.value), 14, 8))}</span>`).join(" ")}</div>` : ""}
           <pre class="data">${(lg.topics || []).filter(Boolean).map((t, i) => `[topic${i}] ${esc(t)}`).join("\n")}${lg.data && lg.data !== "0x" ? "\n[data] " + esc(lg.data) : ""}</pre></div></div>`;
       }
-      const fmtStateVal = (v, s) => v == null ? "—" : (s.token || s.type === "token") ? String(v) : eth(v, 8) + " " + chain().sym;
+      const fmtStateVal = (v, s) => v == null ? "" : (s.token || s.type === "token") ? String(v) : eth(v, 8) + " " + chain().sym;
       function inputHtml(t) {
         const dec = t.decoded_input;
         return `<div class="seg" style="margin-bottom:.4rem"><button class="on" data-id="raw">Raw</button>${dec ? '<button data-id="dec">Decoded</button>' : ""}</div>
@@ -843,11 +843,11 @@
         view.innerHTML = `<div class="wrap"><div class="nwhero" style="--brand:var(--holo-accent)">
             <div><div class="nwlabel">Omnichain Account</div>
               <div class="nwval" style="font-size:1.7rem">One address. Every chain. One verifiable view.</div>
-              <div class="nwsub">Type an address (or ENS) and Holo Scan fans out to all ${evmChains.length} EVM chains + Hyperliquid at once — a single net worth, unified activity, and a re-derivable <span class="mono">holo://</span> content address for the whole snapshot. No backend aggregator; each chain drills into its own κ-verified view.</div>
+              <div class="nwsub">Type an address (or ENS) and Holo Scan fans out to all ${evmChains.length} EVM chains + Hyperliquid at once a single net worth, unified activity, and a re-derivable <span class="mono">holo://</span> content address for the whole snapshot. No backend aggregator; each chain drills into its own κ-verified view.</div>
               <form class="sb" id="omniform" style="margin-top:.9rem;max-width:46rem"><input id="omniaddr" placeholder="0x address or ENS name (e.g. vitalik.eth)…" spellcheck="false" autocomplete="off" aria-label="Address or ENS" /><button>Scan all chains</button></form>
               <div class="chipscan">${rec.map((r) => `<a class="cscan" href="#/omni/${esc(r.addr)}">${esc(r.ens || short(r.addr))}</a>`).join("")}<a class="cscan" href="#/omni/0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Try: vitalik.eth</a></div>
             </div></div>
-          <div class="note">Same EVM account exists on every EVM chain (one private key → one 0x address), and Hyperliquid HyperCore shares that keyspace — so a single address spans them all. USD figures are estimates from each chain's index price feed; the snapshot's <b>holo://</b> address proves the manifest's integrity (re-derive it and you get the same κ), and every chain row links to its full per-chain view where block/tx hashes re-derive (the deeper κ, Law L5).</div></div>`;
+          <div class="note">Same EVM account exists on every EVM chain (one private key → one 0x address), and Hyperliquid HyperCore shares that keyspace so a single address spans them all. USD figures are estimates from each chain's index price feed; the snapshot's <b>holo://</b> address proves the manifest's integrity (re-derive it and you get the same κ), and every chain row links to its full per-chain view where block/tx hashes re-derive (the deeper κ, Law L5).</div></div>`;
         $("omniform").onsubmit = async (e) => { e.preventDefault(); const q = $("omniaddr").value.trim(); if (!q) return; if (E.isAddress(q)) return void (location.hash = "#/omni/" + checksum(q)); toast("resolving " + q + "…"); const eb = new Blockscout(params.get("bs") || CHAINS[1].api); const r = await eb.search(q).catch(() => null); const hit = r?.items?.find((x) => x.address_hash); if (hit) location.hash = "#/omni/" + checksum(hit.address_hash); else toast("could not resolve “" + q + "”"); };
       });
 
@@ -866,10 +866,10 @@
           </div>
           <div class="cols" style="align-items:start">
             <div class="card"><h3>Holdings by chain <span class="mut" id="omnichainsn"></span></h3><div id="omnichains"><div class="empty"><span class="spin"></span> scanning every chain in parallel…</div></div></div>
-            <div class="card"><h3>Top holdings (all chains)</h3><div class="toklist" id="omnitokens"><div class="empty">—</div></div>
+            <div class="card"><h3>Top holdings (all chains)</h3><div class="toklist" id="omnitokens"><div class="empty"></div></div>
               <h3 style="margin-top:1rem">Snapshot address <span class="kbadge on">✓ κ</span></h3>
-              <div class="casnap"><span class="mono" id="omnica" title="content address of this whole omnichain snapshot — re-derivable by anyone">computing…</span></div>
-              <p class="mut" style="font-size:.74rem;margin:.4rem 0 0">A sha256 of the canonical manifest of every balance above. Scan the same account at the same block and you get the identical κ — a portfolio you can pin and verify.</p>
+              <div class="casnap"><span class="mono" id="omnica" title="content address of this whole omnichain snapshot re-derivable by anyone">computing…</span></div>
+              <p class="mut" style="font-size:.74rem;margin:.4rem 0 0">A sha256 of the canonical manifest of every balance above. Scan the same account at the same block and you get the identical κ a portfolio you can pin and verify.</p>
             </div>
           </div>
           <div class="card" style="margin-top:1rem"><h3>Unified activity <span class="mut">· newest across all chains</span></h3>
@@ -900,7 +900,7 @@
         $("omnichainsn").textContent = rows.length ? "· " + rows.length + " networks" : "";
         $("omnichains").innerHTML = rows.length ? rows.map((r) => {
           const b = brandOf(r.chainId); const share = (r.totalUsd || 0) / max * 100;
-          const kc = r.hyperRow ? "" : `<span class="kbadge ${r.kappa ? "on" : r.kappaTx ? "on" : ""}">${r.kappa ? "✓ κ block" : r.kappaTx ? "✓ κ tx" : "κ —"}</span>`;
+          const kc = r.hyperRow ? "" : `<span class="kbadge ${r.kappa ? "on" : r.kappaTx ? "on" : ""}">${r.kappa ? "✓ κ block" : r.kappaTx ? "✓ κ tx" : "κ "}</span>`;
           const meta = r.hyperRow ? `${r.positions || 0} open position${r.positions === 1 ? "" : "s"} · perps account` : `${fmtAmt(r.nativeBalance)} ${esc(r.sym)}${r.nativeUsd ? " · " + usd(r.nativeUsd) : ""}${r.tokens && r.tokens.length ? " · " + r.tokens.length + " token" + (r.tokens.length === 1 ? "" : "s") : ""}`;
           const hash = r.hyperRow ? "#/address/" + addr : "#/address/" + addr;
           return `<div class="crow" data-gochain="${r.chainId}" data-hash="${esc(hash)}" title="Open ${esc(r.name)} view">
@@ -927,7 +927,7 @@
         tl.innerHTML = result.timeline.length ? result.timeline.slice(0, 40).map((t) => `<tr>
           <td><a class="mono" href="#" data-gochain="${t.chainId}" data-hash="#/tx/${esc(t.hash)}">${esc(short(t.hash, 8, 6))}</a></td>
           <td><span class="cscan" style="padding:.05rem .4rem">${clogo(t.chainId)}${esc(t.name)}</span></td>
-          <td class="mut">${t.timestamp ? agoISO(t.timestamp) : "—"}</td>
+          <td class="mut">${t.timestamp ? agoISO(t.timestamp) : ""}</td>
           <td>${addrChip(t.from, { len: 6 })}</td><td>${t.from && t.from.toLowerCase() === addr.toLowerCase() ? '<span class="inout out">OUT</span>' : '<span class="inout in">IN</span>'}</td>
           <td>${t.to ? addrChip(t.to, { len: 6 }) : '<span class="pill">Creation</span>'}</td>
           <td>${fmtAmt(t.value)} ${esc(t.sym)}</td></tr>`).join("") : `<tr><td colspan="7" class="empty">No recent activity indexed.</td></tr>`;
@@ -941,11 +941,11 @@
       // tools. Every answer carries a re-derivable κ — the agent verifies, doesn't trust.
       function renderEnvelope(env) {
         const v = env.verification || {};
-        const ver = v.verified === true ? `<span class="vbadge ok">✓ κ re-derived</span>` : v.verified === false ? `<span class="vbadge no">✗ κ mismatch</span>` : env.content_address ? `<span class="vbadge na">κ —</span>` : "";
+        const ver = v.verified === true ? `<span class="vbadge ok">✓ κ re-derived</span>` : v.verified === false ? `<span class="vbadge no">✗ κ mismatch</span>` : env.content_address ? `<span class="vbadge na">κ </span>` : "";
         const ca = env.content_address ? `<span class="eca" data-full="${esc(env.content_address)}" title="click to copy">${esc(env.content_address)}</span>` : "";
         const disp = {};
-        if (env.data !== undefined) { disp.data = { ...env.data }; if (disp.data.raw) disp.data.raw = "‹raw consensus bytes — the agent re-derives κ from these›"; }
-        if (v.scheme) { disp.verification = { scheme: v.scheme, verified: v.verified, derived: v.derived, claimed: v.claimed }; if (v.manifest) disp.verification.manifest = "‹canonical manifest — recompute sha256 to check κ›"; }
+        if (env.data !== undefined) { disp.data = { ...env.data }; if (disp.data.raw) disp.data.raw = "‹raw consensus bytes the agent re-derives κ from these›"; }
+        if (v.scheme) { disp.verification = { scheme: v.scheme, verified: v.verified, derived: v.derived, claimed: v.claimed }; if (v.manifest) disp.verification.manifest = "‹canonical manifest recompute sha256 to check κ›"; }
         return `<div class="envbox"><div class="envhead"><span class="esum">${esc(env.summary || (env.ok ? "ok" : "error: " + (env.error || "")))}</span>${ver}${ca}</div>
           <pre class="envbody">${esc(JSON.stringify(disp.data !== undefined || disp.verification !== undefined ? disp : env, null, 2)).slice(0, 7000)}</pre>
           ${env.honest ? `<div class="ehonest">⚖ ${esc(env.honest)}</div>` : ""}</div>`;
@@ -970,22 +970,22 @@
         view.innerHTML = `<div class="wrap">
           <div class="hero" style="--brand:var(--holo-accent)"><div class="herobrand"><div>
             <h2>AI Agent access · MCP</h2>
-            <p class="hdesc">Any AI agent (Claude Desktop, an Agent-SDK app, any MCP client) gets seamless, <b>verified</b> access to all ${Object.keys(CHAINS).length} networks. Every answer carries a re-derivable <span class="mono">holo://</span> content address — the agent <b>verifies</b> instead of trusting an API. The web2 / web3 / AI interoperability thesis, as a running tool surface.</p>
+            <p class="hdesc">Any AI agent (Claude Desktop, an Agent-SDK app, any MCP client) gets seamless, <b>verified</b> access to all ${Object.keys(CHAINS).length} networks. Every answer carries a re-derivable <span class="mono">holo://</span> content address the agent <b>verifies</b> instead of trusting an API. The web2 / web3 / AI interoperability thesis, as a running tool surface.</p>
           </div></div></div>
           <div class="cols" style="align-items:start">
             <div class="card"><h3>Live tool console <span class="mut">· the exact envelope an agent receives</span></h3>
               <div class="runbar"><select id="agtool" aria-label="tool"></select><input id="agargs" aria-label="arguments (JSON)" value='{"chain":1,"block":"latest"}' /><button id="agrun" type="button">Call</button></div>
               <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">${presets.map((p, i) => `<button class="preset" type="button" data-preset="${i}">▶ ${esc(p.label)}</button>`).join("")}</div>
-              <div id="agout"><div class="empty">Pick a preset or call a tool — you get real on-chain data plus a κ you can re-derive.</div></div>
+              <div id="agout"><div class="empty">Pick a preset or call a tool you get real on-chain data plus a κ you can re-derive.</div></div>
             </div>
             <div class="card"><h3>Connect an agent</h3>
-              <p class="mut" style="font-size:.8rem;margin:.2rem 0 .6rem">Add Holo Scan to Claude Desktop (<span class="mono">claude_desktop_config.json</span>) or any MCP client. Zero dependencies — the server reuses the same in-browser κ-engine.</p>
+              <p class="mut" style="font-size:.8rem;margin:.2rem 0 .6rem">Add Holo Scan to Claude Desktop (<span class="mono">claude_desktop_config.json</span>) or any MCP client. Zero dependencies the server reuses the same in-browser κ-engine.</p>
               <div class="codeblock">${esc(cfg)}</div>
               <h3 style="margin-top:1.1rem">Tool surface <span class="mut">· ${T.length} tools</span></h3>
               <div class="toolgrid">${T.map((t) => { const kappa = /get_block|get_transaction|verify_hash|omni_account|engine_selftest/.test(t.name); return `<div class="toolcard"><div class="tn">${esc(t.name)}</div><div class="td">${esc(t.description)}</div><div class="tk ${kappa ? "kappa" : "state"}">${kappa ? "✓ returns a re-derivable κ" : "indexer / registry"}</div></div>`; }).join("")}</div>
             </div>
           </div>
-          <div class="note">κ = re-derivable content address (Law L5). Hashed objects — blocks, transactions, the omnichain snapshot — are verifiable by re-derivation from raw bytes; mutable state (a balance) is not, and its envelope says so. This is integrity / authenticity, not consensus finality — an in-browser light client is the roadmap. The console runs the <b>same</b> isomorphic tool layer (<span class="mono">_shared/holo-scan-tools.js</span>) the MCP server exposes.</div></div>`;
+          <div class="note">κ = re-derivable content address (Law L5). Hashed objects blocks, transactions, the omnichain snapshot are verifiable by re-derivation from raw bytes; mutable state (a balance) is not, and its envelope says so. This is integrity / authenticity, not consensus finality an in-browser light client is the roadmap. The console runs the <b>same</b> isomorphic tool layer (<span class="mono">_shared/holo-scan-tools.js</span>) the MCP server exposes.</div></div>`;
         const sel = $("agtool"); sel.innerHTML = T.map((t) => `<option value="${t.name}">${t.name}</option>`).join("");
         const argsEl = $("agargs"), out = $("agout");
         const run = async (name, args) => {
@@ -1017,7 +1017,7 @@
           <div class="cols" style="margin-bottom:1rem">
             <div class="card"><h3>Overview</h3><dl class="kv2" style="grid-template-columns:10rem 1fr">
               <dt>Balance</dt><dd><b>${eth(info.coin_balance, 18)} ${esc(chain().sym)}</b></dd>
-              <dt>Value</dt><dd>${balUsd || "—"}</dd>
+              <dt>Value</dt><dd>${balUsd || ""}</dd>
               ${info.token ? `<dt>Token</dt><dd>${tokenChip(info.token)} <span class="pill">${esc(info.token.type)}</span></dd>` : ""}
             </dl></div>
             <div class="card"><h3>More Info</h3><dl class="kv2" style="grid-template-columns:10rem 1fr">
@@ -1030,7 +1030,7 @@
         const defs = [
           { label: "Transactions", count: counters?.transactions_count, load: async (pane) => { const f = await bs.addressTxns(a); pane.innerHTML = addrTxTableHtml(); attachPager(pane.querySelector(".tablecard"), f, (p) => bs.addressTxns(a, p), (t) => addrTxRow(t, a), "No transactions."); } },
           { label: "Token Transfers", count: counters?.token_transfers_count, load: async (pane) => { const f = await bs.addressTokenTransfers(a); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Txn</th><th>Age</th><th>From</th><th></th><th>To</th><th>Amount</th><th>Token</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.addressTokenTransfers(a, p), (x) => addrTtRow(x, a), "No token transfers."); } },
-          { label: "Internal", load: async (pane) => { const f = await bs.addressInternal(a); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Txn</th><th>Block</th><th>From</th><th></th><th>To</th><th>Value</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.addressInternal(a, p), (i) => `<tr><td>${txLink(i.transaction_hash)}</td><td>${blkLink(i.block_number ?? i.block)}</td><td>${addrChip(i.from, { len: 7 })}</td><td>${inout(i.from?.hash, i.to?.hash)}</td><td>${i.to ? addrChip(i.to, { len: 7 }) : "—"}</td><td>${eth(i.value, 8)} ${esc(chain().sym)}</td></tr>`, "No internal transactions."); } },
+          { label: "Internal", load: async (pane) => { const f = await bs.addressInternal(a); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Txn</th><th>Block</th><th>From</th><th></th><th>To</th><th>Value</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.addressInternal(a, p), (i) => `<tr><td>${txLink(i.transaction_hash)}</td><td>${blkLink(i.block_number ?? i.block)}</td><td>${addrChip(i.from, { len: 7 })}</td><td>${inout(i.from?.hash, i.to?.hash)}</td><td>${i.to ? addrChip(i.to, { len: 7 }) : ""}</td><td>${eth(i.value, 8)} ${esc(chain().sym)}</td></tr>`, "No internal transactions."); } },
           { label: "Tokens", load: async (pane) => { const f = await bs.addressTokens(a); const items = f.items || []; pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Token</th><th>Type</th><th>Balance</th><th>Value</th></tr></thead><tbody>${items.map((x) => { const t = x.token; const bal = x.token_id != null ? "#" + x.token_id : fromUnits(x.value, +t.decimals || 0, 6); const val = t.exchange_rate && t.decimals ? usd(Number(fromUnits(x.value, +t.decimals, 8).replace(/,/g, "")) * +t.exchange_rate) : ""; return `<tr><td>${tokenChip(t)} <span class="mut">${esc(t.name || "")}</span></td><td><span class="pill">${esc(t.type)}</span></td><td>${esc(bal)}</td><td class="mut">${val}</td></tr>`; }).join("") || `<tr><td colspan="4" class="empty">No tokens.</td></tr>`}</tbody></table></div>`; } },
           { label: "NFTs", load: async (pane) => { const f = await bs.addressNfts(a); const items = f.items || []; pane.innerHTML = items.length ? `<div class="nftgrid">${items.map(nftCard).join("")}</div>` : `<div class="empty">No NFTs.</div>`; } },
         ];
@@ -1041,7 +1041,7 @@
       const addrTxRow = (t, self) => { const out = t.from?.hash?.toLowerCase() === self.toLowerCase(); return `<tr>
         <td>${txLink(t.hash)} ${t.status === "error" ? '<span class="kv bad">✗</span>' : ""}</td><td>${txMethod(t)}</td><td>${blkLink(t.block_number)}</td><td class="mut">${agoISO(t.timestamp)}</td>
         <td>${addrChip(t.from, { len: 7 })}</td><td>${t.from?.hash?.toLowerCase() === t.to?.hash?.toLowerCase() ? '<span class="inout self">SELF</span>' : out ? '<span class="inout out">OUT</span>' : '<span class="inout in">IN</span>'}</td>
-        <td>${t.to ? addrChip(t.to, { len: 7 }) : '<span class="pill">Creation</span>'}</td><td>${eth(t.value, 6)} ${esc(chain().sym)}</td><td class="mut">${t.fee?.value ? eth(t.fee.value, 6) : "—"}</td></tr>`; };
+        <td>${t.to ? addrChip(t.to, { len: 7 }) : '<span class="pill">Creation</span>'}</td><td>${eth(t.value, 6)} ${esc(chain().sym)}</td><td class="mut">${t.fee?.value ? eth(t.fee.value, 6) : ""}</td></tr>`; };
       const addrTtRow = (x, self) => { const out = x.from?.hash?.toLowerCase() === self.toLowerCase(); const isNft = x.token_type && x.token_type !== "ERC-20"; const amt = isNft ? (x.total?.token_id != null ? "#" + x.total.token_id : "1") : (x.total ? fromUnits(x.total.value, +x.total.decimals || 0, 6) : ""); return `<tr>
         <td>${txLink(x.transaction_hash)}</td><td class="mut">${agoISO(x.timestamp)}</td><td>${addrChip(x.from, { len: 6 })}</td><td>${out ? '<span class="inout out">OUT</span>' : '<span class="inout in">IN</span>'}</td><td>${addrChip(x.to, { len: 6 })}</td><td>${esc(amt)}</td><td>${tokenChip(x.token)}</td></tr>`; };
       function nftCard(n) {
@@ -1056,11 +1056,11 @@
         const readW = sc.abi ? sc.abi.filter((x) => x.type === "function" && /view|pure/.test(x.stateMutability || "")).length : 0;
         const writeW = sc.abi ? sc.abi.filter((x) => x.type === "function" && !/view|pure/.test(x.stateMutability || "")).length : 0;
         pane.innerHTML = `<dl class="kv2" style="grid-template-columns:12rem 1fr;border:1px solid var(--line);border-radius: var(--holo-radius, 12px);margin-bottom:.8rem">
-          <dt>Contract Name</dt><dd><b>${esc(sc.name || "—")}</b></dd>
-          <dt>Compiler</dt><dd>${esc(sc.compiler_version || "—")} · ${esc(sc.language || "solidity")}${sc.evm_version ? " · EVM " + esc(sc.evm_version) : ""}</dd>
+          <dt>Contract Name</dt><dd><b>${esc(sc.name || "")}</b></dd>
+          <dt>Compiler</dt><dd>${esc(sc.compiler_version || "")} · ${esc(sc.language || "solidity")}${sc.evm_version ? " · EVM " + esc(sc.evm_version) : ""}</dd>
           <dt>Optimization</dt><dd>${sc.optimization_enabled ? "Yes" + (sc.optimization_runs ? ` (${sc.optimization_runs} runs)` : "") : "No"}</dd>
           <dt>Verified</dt><dd><span class="tag2 ok">◆ ${sc.is_fully_verified ? "Fully verified" : "Verified"}</span>${sc.license_type ? ` · ${esc(sc.license_type)}` : ""}${sc.verified_at ? ` · ${agoISO(sc.verified_at)}` : ""}</dd>
-          <dt>ABI</dt><dd>${sc.abi ? `${sc.abi.length} entries · ${readW} read / ${writeW} write methods` : "—"}</dd>
+          <dt>ABI</dt><dd>${sc.abi ? `${sc.abi.length} entries · ${readW} read / ${writeW} write methods` : ""}</dd>
         </dl>
         ${sources.map((s) => `<div class="codebox" style="margin-bottom:.7rem"><div class="hd"><span>📄 ${esc(s.file_path || "source")}</span><span>${(s.source_code || "").split("\n").length} lines</span></div><pre>${esc(s.source_code || "")}</pre></div>`).join("")}
         ${sc.abi ? `<div class="codebox"><div class="hd"><span>Contract ABI</span></div><pre>${esc(JSON.stringify(sc.abi, null, 2))}</pre></div>` : ""}`;
@@ -1076,7 +1076,7 @@
         const row = (k, v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
         const defs = [
           { label: "Transfers", count: counters?.transfers_count, load: async (pane) => { const f = await bs.tokenTransfers(a); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Txn</th><th>Age</th><th>From</th><th></th><th>To</th><th>Amount</th></tr></thead><tbody></tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.tokenTransfers(a, p), (x) => { const amt = isNft ? (x.total?.token_id != null ? "#" + x.total.token_id : "1") : (x.total ? fromUnits(x.total.value, +x.total.decimals || 0, 6) : ""); return `<tr><td>${txLink(x.transaction_hash)}</td><td class="mut">${agoISO(x.timestamp)}</td><td>${addrChip(x.from, { len: 7 })}</td><td>${inout(x.from?.hash, x.to?.hash)}</td><td>${addrChip(x.to, { len: 7 })}</td><td>${esc(amt)}</td></tr>`; }, "No transfers."); } },
-          { label: "Holders", count: t.holders_count, load: async (pane) => { const f = await bs.tokenHolders(a); const items = f.items || []; const supply = big(t.total_supply); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>#</th><th>Holder</th><th>Quantity</th><th>Percentage</th></tr></thead><tbody>${items.map((hd, i) => { const q = isNft ? hd.value : fromUnits(hd.value, +t.decimals || 0, 4); const pc = supply > 0n ? (Number(big(hd.value) * 10000n / supply) / 100).toFixed(4) + "%" : "—"; return `<tr><td>${i + 1}</td><td>${addrChip(hd.address)}</td><td>${esc(q)}</td><td class="mut">${pc}</td></tr>`; }).join("") || `<tr><td colspan="4" class="empty">No holders.</td></tr>`}</tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.tokenHolders(a, p), (hd) => { const q = isNft ? hd.value : fromUnits(hd.value, +t.decimals || 0, 4); return `<tr><td>·</td><td>${addrChip(hd.address)}</td><td>${esc(q)}</td><td class="mut">—</td></tr>`; }, ""); } },
+          { label: "Holders", count: t.holders_count, load: async (pane) => { const f = await bs.tokenHolders(a); const items = f.items || []; const supply = big(t.total_supply); pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>#</th><th>Holder</th><th>Quantity</th><th>Percentage</th></tr></thead><tbody>${items.map((hd, i) => { const q = isNft ? hd.value : fromUnits(hd.value, +t.decimals || 0, 4); const pc = supply > 0n ? (Number(big(hd.value) * 10000n / supply) / 100).toFixed(4) + "%" : ""; return `<tr><td>${i + 1}</td><td>${addrChip(hd.address)}</td><td>${esc(q)}</td><td class="mut">${pc}</td></tr>`; }).join("") || `<tr><td colspan="4" class="empty">No holders.</td></tr>`}</tbody></table><div class="pager"></div></div>`; attachPager(pane.querySelector(".tablecard"), f, (p) => bs.tokenHolders(a, p), (hd) => { const q = isNft ? hd.value : fromUnits(hd.value, +t.decimals || 0, 4); return `<tr><td>·</td><td>${addrChip(hd.address)}</td><td>${esc(q)}</td><td class="mut"></td></tr>`; }, ""); } },
         ];
         if (isNft) defs.push({ label: "Inventory", load: async (pane) => { const f = await bs.tokenInstances(a); const items = f.items || []; pane.innerHTML = items.length ? `<div class="nftgrid">${items.map((n) => nftCard({ ...n, token: t })).join("")}</div>` : `<div class="empty">No inventory.</div>`; } });
         defs.push({ label: "Contract", count: null, load: (pane) => contractPane(pane, a) });
@@ -1085,7 +1085,7 @@
           <div class="crumbs">Token · <span class="mono">${esc(a)}</span> · <a href="#/address/${a}">view as address</a></div>
           <div class="detail" style="margin-bottom:1rem"><dl class="kv2">
             ${t.exchange_rate ? row("Price", `${usd(t.exchange_rate)}${t.circulating_market_cap ? ` · Market Cap ${usdc(t.circulating_market_cap)}` : ""}`) : ""}
-            ${row("Total Supply", `${t.total_supply ? fromUnits(t.total_supply, +t.decimals || 0, 4) : "—"} ${esc(t.symbol || "")}`)}
+            ${row("Total Supply", `${t.total_supply ? fromUnits(t.total_supply, +t.decimals || 0, 4) : ""} ${esc(t.symbol || "")}`)}
             ${row("Holders", commas(t.holders_count || 0))}
             ${t.decimals != null ? row("Decimals", commas(t.decimals)) : ""}
             ${counters?.transfers_count ? row("Transfers", commas(counters.transfers_count)) : ""}
@@ -1100,7 +1100,7 @@
       route(/^\/gas$/, async (tok) => {
         setNav("gas"); loading("reading gas market…");
         const stats = await bs.stats(); if (!live(tok)) return; setK("gas:" + chain().name, undefined);
-        const gp = stats.gas_prices || {}; const g = (x) => (x?.price ?? x ?? "—");
+        const gp = stats.gas_prices || {}; const g = (x) => (x?.price ?? x ?? "");
         const fiat = (x) => x?.fiat_price ? ` <span class="mut">≈ $${(+x.fiat_price).toFixed(2)}/tx</span>` : "";
         view.innerHTML = `<div class="wrap"><h1 class="page">Gas Tracker</h1>
           <div class="crumbs">Live gas oracle on ${esc(chain().name)} · via Blockscout stats${stats.gas_prices_update_in ? ` · refresh ${(stats.gas_prices_update_in / 1000).toFixed(0)}s` : ""}</div>
@@ -1110,10 +1110,10 @@
             <div class="g high"><div class="lab">Fast</div><div class="gw">${g(gp.fast)}</div><div class="lab">Gwei</div>${fiat(gp.fast)}</div>
           </div>
           <div class="detail"><dl class="kv2">
-            <dt>Network Utilization</dt><dd>${stats.network_utilization_percentage != null ? (+stats.network_utilization_percentage).toFixed(1) + "%" : "—"}</dd>
-            <dt>Gas Used Today</dt><dd>${stats.gas_used_today ? commas(stats.gas_used_today) : "—"}</dd>
-            <dt>Total Gas Used</dt><dd>${stats.total_gas_used ? commas(stats.total_gas_used) : "—"}</dd>
-            <dt>Average Block Time</dt><dd>${stats.average_block_time ? (stats.average_block_time / 1000).toFixed(2) + "s" : "—"}</dd>
+            <dt>Network Utilization</dt><dd>${stats.network_utilization_percentage != null ? (+stats.network_utilization_percentage).toFixed(1) + "%" : ""}</dd>
+            <dt>Gas Used Today</dt><dd>${stats.gas_used_today ? commas(stats.gas_used_today) : ""}</dd>
+            <dt>Total Gas Used</dt><dd>${stats.total_gas_used ? commas(stats.total_gas_used) : ""}</dd>
+            <dt>Average Block Time</dt><dd>${stats.average_block_time ? (stats.average_block_time / 1000).toFixed(2) + "s" : ""}</dd>
           </dl></div></div>`;
       });
 
@@ -1124,18 +1124,18 @@
         view.innerHTML = `<div class="wrap">
           <div class="mphead"><h1 class="page" style="margin:0">Mempool</h1>
             <span class="liveind" id="mpdind"><span class="d"></span> connecting…</span>
-            <span class="mut" style="margin-left:auto">Streaming live from the chain over WebSocket (newHeads + full pending transactions) — lowest-latency push, no polling.</span></div>
+            <span class="mut" style="margin-left:auto">Streaming live from the chain over WebSocket (newHeads + full pending transactions) lowest-latency push, no polling.</span></div>
           <div class="mpstats">
             <div class="s"><div class="l">Pending seen (session)</div><div class="v acc" id="mp-seen">0</div></div>
             <div class="s"><div class="l">Throughput</div><div class="v good" id="mp-rate">0 <span style="font-size:.8rem">tx/s</span></div><div class="ratebar"><i id="mp-ratebar" style="width:0%"></i></div></div>
-            <div class="s"><div class="l">Latency · node RTT</div><div class="v warn" id="mp-lat">—</div><div class="l" id="mp-lat2" style="margin-top:.15rem">measuring…</div></div>
-            <div class="s"><div class="l">Latest block · <span id="mp-src">0</span> src racing</div><div class="v" id="mp-block">—</div></div>
+            <div class="s"><div class="l">Latency · node RTT</div><div class="v warn" id="mp-lat"></div><div class="l" id="mp-lat2" style="margin-top:.15rem">measuring…</div></div>
+            <div class="s"><div class="l">Latest block · <span id="mp-src">0</span> src racing</div><div class="v" id="mp-block"></div></div>
           </div>
           <div class="mpcols">
             <div class="card"><h3>Live Blocks <span class="liveind" id="mpbind"><span class="d"></span></span></h3><div id="mp-blocks"></div></div>
             <div class="card"><h3>Pending Transactions <span class="mut" style="font-weight:400;text-transform:none;letter-spacing:0">· the live mempool firehose</span></h3><div class="feed" id="mp-feed"></div></div>
           </div>
-          <div class="note">The mempool is the set of transactions broadcast to the network but <b>not yet mined</b> — watch them arrive, then drain into the next block. Each new block header is re-derived (keccak256/RLP) and κ-verified the instant it streams in (<span class="kv">✓ κ</span>). Volume is sampled by the public node, so the rate shown is the live feed rate.</div>
+          <div class="note">The mempool is the set of transactions broadcast to the network but <b>not yet mined</b> watch them arrive, then drain into the next block. Each new block header is re-derived (keccak256/RLP) and κ-verified the instant it streams in (<span class="kv">✓ κ</span>). Volume is sampled by the public node, so the rate shown is the live feed rate.</div>
         </div>`;
         const feed = $("mp-feed"), blocksEl = $("mp-blocks"), ind = $("mpdind"), bind = $("mpbind");
         const methodOf = (input) => (!input || input === "0x" || input.length < 10) ? "" : `<span class="meth" style="max-width:7rem">${input.slice(0, 10)}</span>`;
@@ -1187,7 +1187,7 @@
         const iv = setInterval(() => { if (!live(tok)) return;
           $("mp-seen").textContent = commas(s.pendingCount);
           const r = s.rate(); $("mp-rate").innerHTML = r.toFixed(0) + ` <span style="font-size:.8rem">tx/s</span>`; $("mp-ratebar").style.width = Math.min(100, r * 4) + "%";
-          $("mp-lat").textContent = s.rttMs != null ? Math.round(s.rttMs) + " ms" : "—";
+          $("mp-lat").textContent = s.rttMs != null ? Math.round(s.rttMs) + " ms" : "";
           $("mp-lat2").textContent = s.lastBlockLatencyMs != null ? "last block +" + (s.lastBlockLatencyMs / 1000).toFixed(1) + "s" : "measuring…";
           $("mp-src").textContent = s.sources;
         }, 1000);
@@ -1199,16 +1199,16 @@
         setNav("about"); setK("", undefined);
         view.innerHTML = `<div class="wrap narrow"><h1 class="page">About Holo Scan</h1>
           <div class="detail" style="padding:1rem 1.1rem;line-height:1.75">
-            <p><b>Holo Scan</b> delivers an Etherscan-identical experience as a hologram-native holospace — serverless, multi-chain, running entirely in your browser, over <b>real on-chain data with no simulation</b>. One universal explorer for 27 networks (25 EVM chains plus Solana and Hyperliquid HyperCore); each chain feels native, with its own logo, accent, concise metadata and official links.</p>
-            <p><b>Dual-source architecture.</b> The complete explorer surface (full paginated history, token holdings, NFTs, holders, verified contract source + ABI, internal txns, stats, charts, instant search, human-readable transaction actions) is served by the open-source <a href="https://github.com/blockscout/blockscout" target="_blank" rel="noopener">Blockscout</a> explorer's REST API v2 — the indexer that makes this depth possible in a browser, no API key.</p>
-            <p><b>Real-time, straight from the chain.</b> A WebSocket to an open, key-less public node (<a href="https://www.publicnode.com" target="_blank" rel="noopener">publicnode</a>, a public good) pushes <code>newHeads</code> and the full <code>newPendingTransactions</code> mempool — the lowest-latency way to read Ethereum (push, not polling). New blocks and pending transactions stream in live; the <b>Mempool</b> view is the firehose. Beautifully, a <code>newHeads</code> header carries everything needed to re-derive its own hash, so each block is κ-verified the <i>instant</i> it arrives — no extra round trip.</p>
-            <p><b>The UOR superpower (what no other explorer has).</b> Every block and transaction hash is independently <b>re-derived from raw consensus bytes</b> in your browser (keccak256 + RLP, <code>_shared/holo-eth.js</code>) and content-verified — the <span class="kv">✓ κ</span> badge (holospaces Law L5). The object's hash <i>is</i> its <code>holo://</code> content address; the κ-store caches by content.</p>
+            <p><b>Holo Scan</b> delivers an Etherscan-identical experience as a hologram-native holospace serverless, multi-chain, running entirely in your browser, over <b>real on-chain data with no simulation</b>. One universal explorer for 27 networks (25 EVM chains plus Solana and Hyperliquid HyperCore); each chain feels native, with its own logo, accent, concise metadata and official links.</p>
+            <p><b>Dual-source architecture.</b> The complete explorer surface (full paginated history, token holdings, NFTs, holders, verified contract source + ABI, internal txns, stats, charts, instant search, human-readable transaction actions) is served by the open-source <a href="https://github.com/blockscout/blockscout" target="_blank" rel="noopener">Blockscout</a> explorer's REST API v2 the indexer that makes this depth possible in a browser, no API key.</p>
+            <p><b>Real-time, straight from the chain.</b> A WebSocket to an open, key-less public node (<a href="https://www.publicnode.com" target="_blank" rel="noopener">publicnode</a>, a public good) pushes <code>newHeads</code> and the full <code>newPendingTransactions</code> mempool the lowest-latency way to read Ethereum (push, not polling). New blocks and pending transactions stream in live; the <b>Mempool</b> view is the firehose. Beautifully, a <code>newHeads</code> header carries everything needed to re-derive its own hash, so each block is κ-verified the <i>instant</i> it arrives no extra round trip.</p>
+            <p><b>The UOR superpower (what no other explorer has).</b> Every block and transaction hash is independently <b>re-derived from raw consensus bytes</b> in your browser (keccak256 + RLP, <code>_shared/holo-eth.js</code>) and content-verified the <span class="kv">✓ κ</span> badge (holospaces Law L5). The object's hash <i>is</i> its <code>holo://</code> content address; the κ-store caches by content.</p>
             <ul>
-              <li><b>Storage</b> — content-addressed κ-store keyed by block/tx hash.</li>
-              <li><b>Compute</b> — in-browser keccak256/RLP re-derivation (Law L5), off the UI thread.</li>
-              <li><b>Networking</b> — WebSocket stream (newHeads + mempool, lowest latency) + Blockscout API v2 (index) + JSON-RPC (re-derivation).</li>
+              <li><b>Storage</b> content-addressed κ-store keyed by block/tx hash.</li>
+              <li><b>Compute</b> in-browser keccak256/RLP re-derivation (Law L5), off the UI thread.</li>
+              <li><b>Networking</b> WebSocket stream (newHeads + mempool, lowest latency) + Blockscout API v2 (index) + JSON-RPC (re-derivation).</li>
             </ul>
-            <p class="mut">Networks: ${Object.values(CHAINS).map((c) => esc(c.name)).join(" · ")} — each a real Blockscout instance. Conforms to: Blockscout API v2 · JSON-RPC eth_subscribe · Ethereum Yellow Paper (RLP) · Keccak-256 · EIP-55/137/1559/2718/4844. Honesty: κ proves data integrity, not consensus finality (a future light-client target); strict header re-derivation is exact on Ethereum/PoW-style headers; mempool volume is sampled by the public node.</p>
+            <p class="mut">Networks: ${Object.values(CHAINS).map((c) => esc(c.name)).join(" · ")} each a real Blockscout instance. Conforms to: Blockscout API v2 · JSON-RPC eth_subscribe · Ethereum Yellow Paper (RLP) · Keccak-256 · EIP-55/137/1559/2718/4844. Honesty: κ proves data integrity, not consensus finality (a future light-client target); strict header re-derivation is exact on Ethereum/PoW-style headers; mempool volume is sampled by the public node.</p>
             <p class="mut">Modeled on <a href="https://etherscan.io" target="_blank" rel="noopener">etherscan.io</a>, powered by <a href="https://www.blockscout.com" target="_blank" rel="noopener">Blockscout</a>. Indexer: <span class="mono">${esc(bs.api)}</span> · Node: <span class="mono">${esc(rpc.url)}</span></p>
           </div></div>`;
       });
@@ -1280,12 +1280,12 @@
       // Solana's own renderers — base58 identities, slots, the live tx firehose, and κ =
       // ed25519 signature verification (proves authenticity, not a hash match). holo://
       // address = base58(SHA-256(message)).
-      const solAddr = (pk, len) => pk ? `<a class="mono" href="#/address/${pk}">${esc(short(pk, len || 6, 6))}</a>` : "—";
+      const solAddr = (pk, len) => pk ? `<a class="mono" href="#/address/${pk}">${esc(short(pk, len || 6, 6))}</a>` : "";
       const solSig = (s) => `<a class="mono" href="#/tx/${s}">${esc(short(s, 8, 6))}</a>`;
       const solSlot = (n) => `<a class="mono" href="#/block/${n}">${commas(n)}</a>`;
-      const solK = (k) => k == null ? `<span class="kv wait">…</span>` : k.ok ? `<span class="kv" title="ed25519 signature verified over the re-serialized message — cryptographically authentic">✓ ed25519</span>` : `<span class="kv bad" title="signature failed to verify">✗</span>`;
+      const solK = (k) => k == null ? `<span class="kv wait">…</span>` : k.ok ? `<span class="kv" title="ed25519 signature verified over the re-serialized message cryptographically authentic">✓ ed25519</span>` : `<span class="kv bad" title="signature failed to verify">✗</span>`;
       const agoUnix = (s) => { if (!s) return ""; const d = Math.max(0, Date.now() / 1000 - s); return d < 60 ? Math.floor(d) + "s ago" : d < 3600 ? Math.floor(d / 60) + "m ago" : d < 86400 ? Math.floor(d / 3600) + "h ago" : Math.floor(d / 86400) + "d ago"; };
-      function progsFromLogs(logs) { const set = new Set(); for (const l of (logs || [])) { const m = l.match(/^Program (\w{32,44}) invoke \[1\]/); if (m) set.add(progName(m[1])); } return [...set].slice(0, 3).map((p) => `<span class="meth">${esc(p)}</span>`).join(" ") || `<span class="mut">—</span>`; }
+      function progsFromLogs(logs) { const set = new Set(); for (const l of (logs || [])) { const m = l.match(/^Program (\w{32,44}) invoke \[1\]/); if (m) set.add(progName(m[1])); } return [...set].slice(0, 3).map((p) => `<span class="meth">${esc(p)}</span>`).join(" ") || `<span class="mut"></span>`; }
       const solTxRow = (t, anim) => el(`<div class="lrow ${anim ? "streamin" : ""}"><div class="badge">Tx</div><div class="mid"><div>${solSig(t.sig)} ${t.err ? '<span class="kv bad">✗ fail</span>' : '<span class="kv" style="color:var(--good)">ok</span>'}</div><div class="s">${progsFromLogs(t.logs)} · slot ${commas(t.slot)}</div></div></div>`);
 
       sroute(/^\/$/, async (tok) => {
@@ -1298,14 +1298,14 @@
             <div class="card"><h3>Latest Slots <span class="liveind" id="lbind"><span class="d"></span> live</span></h3><div class="rows" id="lblocks"><div class="empty"><span class="spin"></span></div></div><div class="foot"><a href="#/blocks">View all slots →</a></div></div>
             <div class="card"><h3>Live Transactions <span class="liveind" id="ltind"><span class="d"></span></span></h3><div class="rows" id="ltxs"><div class="empty"><span class="spin"></span> waiting for the firehose…</div></div><div class="foot"><a href="#/mempool">Watch the firehose →</a></div></div>
           </div>
-          <div class="note">Solana has <b>no mempool</b> — transactions go straight to the leader. The live feed is the <b>confirmed-transaction firehose</b> (logsSubscribe) at ~3000+ TPS. Each transaction is content-addressed (base58) and its <b>ed25519 signature is verified</b> in your browser on open (<span class="kv">✓ ed25519</span>). History &amp; balances are native to the RPC.</div>
+          <div class="note">Solana has <b>no mempool</b> transactions go straight to the leader. The live feed is the <b>confirmed-transaction firehose</b> (logsSubscribe) at ~3000+ TPS. Each transaction is content-addressed (base58) and its <b>ed25519 signature is verified</b> in your browser on open (<span class="kv">✓ ed25519</span>). History &amp; balances are native to the RPC.</div>
         </div>`;
         paintHero();
         const [slot, perf, price] = await Promise.all([s.getSlot(), s.perf(), s.price()]);
         if (!live(tok)) return;
         $("stats").innerHTML = [
-          statCard("SOL Price", price ? usd(price.usd) : "—", price && price.usd_24h_change != null ? `<span class="${price.usd_24h_change >= 0 ? "up" : "dn"}">${price.usd_24h_change >= 0 ? "▲" : "▼"} ${Math.abs(price.usd_24h_change).toFixed(2)}%</span>${price.usd_market_cap ? " · MCap " + usdc(price.usd_market_cap) : ""}` : ""),
-          statCard("TPS · live", perf ? commas(Math.round(perf.tps)) : "—", "transactions / second"),
+          statCard("SOL Price", price ? usd(price.usd) : "", price && price.usd_24h_change != null ? `<span class="${price.usd_24h_change >= 0 ? "up" : "dn"}">${price.usd_24h_change >= 0 ? "▲" : "▼"} ${Math.abs(price.usd_24h_change).toFixed(2)}%</span>${price.usd_market_cap ? " · MCap " + usdc(price.usd_market_cap) : ""}` : ""),
+          statCard("TPS · live", perf ? commas(Math.round(perf.tps)) : "", "transactions / second"),
           statCard("Slot", commas(slot), "current"),
           statCard("Network", "● live", "confirmed-tx firehose"),
         ].join("");
@@ -1325,12 +1325,12 @@
         view.innerHTML = `<div class="wrap">
           <div class="mphead"><h1 class="page" style="margin:0">Transaction Firehose</h1>
             <span class="liveind" id="mpdind"><span class="d"></span> connecting…</span>
-            <span class="mut" style="margin-left:auto">Solana has no mempool — this is the live CONFIRMED-transaction stream (logsSubscribe), straight from the chain.</span></div>
+            <span class="mut" style="margin-left:auto">Solana has no mempool this is the live CONFIRMED-transaction stream (logsSubscribe), straight from the chain.</span></div>
           <div class="mpstats">
             <div class="s"><div class="l">Seen (session)</div><div class="v acc" id="mp-seen">0</div></div>
             <div class="s"><div class="l">Stream rate</div><div class="v good" id="mp-rate">0 <span style="font-size:.8rem">tx/s</span></div><div class="ratebar"><i id="mp-ratebar" style="width:0%"></i></div></div>
-            <div class="s"><div class="l">Network TPS</div><div class="v warn" id="mp-tps">—</div></div>
-            <div class="s"><div class="l">Slot</div><div class="v" id="mp-slot">—</div></div>
+            <div class="s"><div class="l">Network TPS</div><div class="v warn" id="mp-tps"></div></div>
+            <div class="s"><div class="l">Slot</div><div class="v" id="mp-slot"></div></div>
           </div>
           <div class="card"><h3>Live Transactions <span class="mut" style="font-weight:400;text-transform:none">· each ed25519-verifiable on open</span></h3><div class="feed" id="mp-feed"></div></div>
         </div>`;
@@ -1368,18 +1368,18 @@
           <div class="detail"><dl class="kv2">
             ${row("Signature (κ)", `<span class="mono">${esc(sig)}</span>`, "the transaction id is its first ed25519 signature")}
             ${row("Result", failed ? `<span class="tag2 fail">✗ Failed</span> <span class="mut">${esc(JSON.stringify(t.meta.err).slice(0, 80))}</span>` : '<span class="tag2 ok">✓ Success</span>')}
-            ${row("κ — ed25519", k ? (k.ok ? `<span class="tag2 ok">✓ signature verified</span> <span class="mut">signer ${solAddr(k.signer)} · ${k.sigCount} sig${k.sigCount === 1 ? "" : "s"}</span>` : '<span class="tag2 fail">✗ invalid</span>') : "—", "we re-serialize the message and verify the ed25519 signature in your browser")}
-            ${row("Content address", k ? `<span class="mono">holo://${esc(k.contentHash)}</span> <span class="mut">(base58 SHA-256 of the message)</span>` : "—")}
+            ${row("κ ed25519", k ? (k.ok ? `<span class="tag2 ok">✓ signature verified</span> <span class="mut">signer ${solAddr(k.signer)} · ${k.sigCount} sig${k.sigCount === 1 ? "" : "s"}</span>` : '<span class="tag2 fail">✗ invalid</span>') : "", "we re-serialize the message and verify the ed25519 signature in your browser")}
+            ${row("Content address", k ? `<span class="mono">holo://${esc(k.contentHash)}</span> <span class="mut">(base58 SHA-256 of the message)</span>` : "")}
             ${row("Slot", solSlot(t.slot))}
             ${t.blockTime ? row("Timestamp", `${agoUnix(t.blockTime)} (${esc(new Date(t.blockTime * 1000).toUTCString())})`) : ""}
             ${row("Fee", `${fmtSol(fee)} SOL`)}
-            ${row("Signers", keys.filter((a) => a.signer).map((a) => solAddr(a.pubkey, 8) + (a.pubkey === keys[0]?.pubkey ? ' <span class="pill">fee payer</span>' : "")).join("&nbsp; ") || "—")}
+            ${row("Signers", keys.filter((a) => a.signer).map((a) => solAddr(a.pubkey, 8) + (a.pubkey === keys[0]?.pubkey ? ' <span class="pill">fee payer</span>' : "")).join("&nbsp; ") || "")}
             ${solDeltas.length ? row("SOL Balance Changes", `<div style="display:flex;flex-direction:column;gap:.2rem">${solDeltas.slice(0, 12).map((x) => `<div>${solAddr(x.a, 8)} <span style="color:${x.d > 0 ? "var(--good)" : "var(--burn)"}">${x.d > 0 ? "+" : ""}${fmtSol(x.d, 9)} SOL</span></div>`).join("")}</div>`) : ""}
             ${tokDeltas.length ? row("Token Balance Changes", `<div style="display:flex;flex-direction:column;gap:.2rem">${tokDeltas.slice(0, 12).map((x) => `<div>${solAddr(x.owner, 8)} <span style="color:${x.d > 0 ? "var(--good)" : "var(--burn)"}">${x.d > 0 ? "+" : ""}${x.d}</span> <a href="#/token/${x.mint}">${tlabel(x.mint)}</a></div>`).join("")}</div>`) : ""}
             ${row("Instructions (" + ixs.length + ")", `<div style="display:flex;flex-direction:column;gap:.3rem">${ixs.map((ix, i) => `<div><span class="pill">${i}</span> <span class="meth">${esc(ix.program || progName(ix.programId))}</span>${ix.parsed?.type ? ` <span class="mut">${esc(ix.parsed.type)}</span>` : ""}</div>`).join("")}</div>`)}
-            ${row("Program Logs", `<pre class="data">${esc((t.meta?.logMessages || []).join("\n") || "—")}</pre>`)}
+            ${row("Program Logs", `<pre class="data">${esc((t.meta?.logMessages || []).join("\n") || "")}</pre>`)}
           </dl></div>
-          <div class="note">κ here is <b>ed25519 signature verification</b> — we re-serialize the transaction message and verify the signer's signature over it in your browser. That proves the transaction is cryptographically <b>authentic</b> (a stronger guarantee than a hash match).</div></div>`;
+          <div class="note">κ here is <b>ed25519 signature verification</b> we re-serialize the transaction message and verify the signer's signature over it in your browser. That proves the transaction is cryptographically <b>authentic</b> (a stronger guarantee than a hash match).</div></div>`;
       });
 
       // ── Solana account / address ──
@@ -1394,10 +1394,10 @@
           <div class="cols" style="margin-bottom:1rem">
             <div class="card"><h3>Overview</h3><dl class="kv2" style="grid-template-columns:10rem 1fr">
               <dt>SOL Balance</dt><dd><b>${fmtSol(bal)} SOL</b></dd>
-              <dt>Value</dt><dd>${price ? usd(bal / LAMPORTS * price.usd) : "—"}</dd>
+              <dt>Value</dt><dd>${price ? usd(bal / LAMPORTS * price.usd) : ""}</dd>
             </dl></div>
             <div class="card"><h3>More Info</h3><dl class="kv2" style="grid-template-columns:10rem 1fr">
-              <dt>Owner Program</dt><dd>${owner ? solAddr(owner) + ` <span class="meth">${esc(progName(owner))}</span>` : "—"}</dd>
+              <dt>Owner Program</dt><dd>${owner ? solAddr(owner) + ` <span class="meth">${esc(progName(owner))}</span>` : ""}</dd>
               <dt>Executable</dt><dd>${exec ? "Yes (a program)" : "No"}</dd>
             </dl></div>
           </div>
@@ -1408,9 +1408,9 @@
           pane.innerHTML = `<div class="empty"><span class="spin"></span></div>`;
           const sigs = await s.accountTxns(addr); if (!live(tok)) return;
           const rowsHtml = (arr) => arr.map((g) => `<tr><td>${solSig(g.signature)} ${g.err ? '<span class="kv bad">✗</span>' : '<span class="kv" style="color:var(--good)">ok</span>'}</td><td>${solSlot(g.slot)}</td><td class="mut">${agoUnix(g.blockTime)}</td><td class="mut">${esc((g.memo || "").slice(0, 40))}</td></tr>`).join("");
-          pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Signature</th><th>Slot</th><th>Age</th><th>Memo</th></tr></thead><tbody>${rowsHtml(sigs) || '<tr><td colspan="4" class="empty">No transactions.</td></tr>'}</tbody></table><div class="pager">${sigs.length >= 25 ? '<button id="solmore">Load more</button>' : '<span class="mut">— end —</span>'}</div></div>`;
+          pane.innerHTML = `<div class="tablecard"><table class="t"><thead><tr><th>Signature</th><th>Slot</th><th>Age</th><th>Memo</th></tr></thead><tbody>${rowsHtml(sigs) || '<tr><td colspan="4" class="empty">No transactions.</td></tr>'}</tbody></table><div class="pager">${sigs.length >= 25 ? '<button id="solmore">Load more</button>' : '<span class="mut"> end </span>'}</div></div>`;
           let last = sigs[sigs.length - 1]?.signature;
-          $("solmore") && ($("solmore").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Loading…"; const more = await s.accountTxns(addr, last); pane.querySelector("tbody").insertAdjacentHTML("beforeend", rowsHtml(more)); last = more[more.length - 1]?.signature; if (more.length < 25) e.target.outerHTML = '<span class="mut">— end —</span>'; else { e.target.disabled = false; e.target.textContent = "Load more"; } });
+          $("solmore") && ($("solmore").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Loading…"; const more = await s.accountTxns(addr, last); pane.querySelector("tbody").insertAdjacentHTML("beforeend", rowsHtml(more)); last = more[more.length - 1]?.signature; if (more.length < 25) e.target.outerHTML = '<span class="mut"> end </span>'; else { e.target.disabled = false; e.target.textContent = "Load more"; } });
         };
         const loadTokens = async () => {
           pane.innerHTML = `<div class="empty"><span class="spin"></span></div>`;
@@ -1435,7 +1435,7 @@
             <dt>Slot</dt><dd><b>${commas(+slot)}</b></dd>
             <dt>Blockhash (κ)</dt><dd><span class="mono">${esc(b.blockhash)}</span></dd>
             <dt>Parent Slot</dt><dd>${solSlot(b.parentSlot)}</dd>
-            <dt>Timestamp</dt><dd>${b.blockTime ? agoUnix(b.blockTime) + " (" + new Date(b.blockTime * 1000).toUTCString() + ")" : "—"}</dd>
+            <dt>Timestamp</dt><dd>${b.blockTime ? agoUnix(b.blockTime) + " (" + new Date(b.blockTime * 1000).toUTCString() + ")" : ""}</dd>
             <dt>Transactions</dt><dd>${commas(sigs.length)}</dd>
           </dl></div>
           <div class="tablecard"><table class="t"><thead><tr><th>#</th><th>Signature</th></tr></thead><tbody>${sigs.slice(0, 100).map((sg, i) => `<tr><td>${i}</td><td>${solSig(sg)}</td></tr>`).join("") || '<tr><td colspan="2" class="empty">No transactions.</td></tr>'}</tbody></table></div>
@@ -1484,26 +1484,26 @@
         view.innerHTML = `<div class="wrap"><h1 class="page">Network</h1><div class="crumbs">Solana mainnet-beta · fixed fees (no gas auction)</div>
           <div class="gaslane">
             <div class="g low"><div class="lab">Base Fee</div><div class="gw">5000</div><div class="lab">lamports / sig</div><div class="usd">${price ? "≈ $" + (5000 / LAMPORTS * price.usd).toFixed(5) : "0.000005 SOL"}</div></div>
-            <div class="g avg"><div class="lab">TPS</div><div class="gw">${perf ? commas(Math.round(perf.tps)) : "—"}</div><div class="lab">live</div></div>
+            <div class="g avg"><div class="lab">TPS</div><div class="gw">${perf ? commas(Math.round(perf.tps)) : ""}</div><div class="lab">live</div></div>
             <div class="g high"><div class="lab">Slot</div><div class="gw" style="font-size:1.2rem">${commas(slot)}</div><div class="lab">current</div></div>
           </div>
           <div class="detail"><dl class="kv2">
-            <dt>Epoch</dt><dd>${epoch ? commas(epoch.epoch) : "—"}</dd>
-            <dt>Slot in Epoch</dt><dd>${epoch ? commas(epoch.slotIndex) + " / " + commas(epoch.slotsInEpoch) + " (" + (epoch.slotIndex / epoch.slotsInEpoch * 100).toFixed(1) + "%)" : "—"}</dd>
-            <dt>Transactions (epoch)</dt><dd>${epoch?.transactionCount ? commas(epoch.transactionCount) : "—"}</dd>
-            <dt>Priority Fees</dt><dd>Optional compute-unit price (set per transaction) — Solana has no gas auction; the base fee is a flat 5000 lamports per signature.</dd>
+            <dt>Epoch</dt><dd>${epoch ? commas(epoch.epoch) : ""}</dd>
+            <dt>Slot in Epoch</dt><dd>${epoch ? commas(epoch.slotIndex) + " / " + commas(epoch.slotsInEpoch) + " (" + (epoch.slotIndex / epoch.slotsInEpoch * 100).toFixed(1) + "%)" : ""}</dd>
+            <dt>Transactions (epoch)</dt><dd>${epoch?.transactionCount ? commas(epoch.transactionCount) : ""}</dd>
+            <dt>Priority Fees</dt><dd>Optional compute-unit price (set per transaction) Solana has no gas auction; the base fee is a flat 5000 lamports per signature.</dd>
           </dl></div></div>`;
       });
       sroute(/^\/about$/, async () => {
         setNav("about"); setK("", undefined);
-        view.innerHTML = `<div class="wrap narrow"><h1 class="page">About — Solana mode</h1>
+        view.innerHTML = `<div class="wrap narrow"><h1 class="page">About Solana mode</h1>
           <div class="detail" style="padding:1rem 1.1rem;line-height:1.75">
-            <p><b>Holo Scan</b> unifies EVM and non-EVM chains in one content-addressed holospace. <b>Solana mode</b> is non-EVM: identities are <b>base58</b> ed25519 keys, blocks are <b>slots</b>, and there is no mempool — the live feed is the <b>confirmed-transaction firehose</b> (logsSubscribe), straight from the chain at ~3000+ TPS.</p>
-            <p><b>κ on Solana = ed25519 verification.</b> A Solana transaction's id is its first ed25519 signature, not a content hash. So instead of re-deriving a hash, we re-serialize the transaction <b>message</b> and <b>verify the signer's ed25519 signature</b> over it in your browser (WebCrypto) — proving the transaction is cryptographically <b>authentic</b>. Its <code>holo://</code> address is the base58 of SHA-256(message).</p>
+            <p><b>Holo Scan</b> unifies EVM and non-EVM chains in one content-addressed holospace. <b>Solana mode</b> is non-EVM: identities are <b>base58</b> ed25519 keys, blocks are <b>slots</b>, and there is no mempool the live feed is the <b>confirmed-transaction firehose</b> (logsSubscribe), straight from the chain at ~3000+ TPS.</p>
+            <p><b>κ on Solana = ed25519 verification.</b> A Solana transaction's id is its first ed25519 signature, not a content hash. So instead of re-deriving a hash, we re-serialize the transaction <b>message</b> and <b>verify the signer's ed25519 signature</b> over it in your browser (WebCrypto) proving the transaction is cryptographically <b>authentic</b>. Its <code>holo://</code> address is the base58 of SHA-256(message).</p>
             <ul>
-              <li><b>Storage</b> — content-addressed by base58 signatures, blockhashes and pubkeys.</li>
-              <li><b>Compute</b> — in-browser ed25519 signature verification (WebCrypto).</li>
-              <li><b>Networking</b> — Solana JSON-RPC (native history + holdings) + the logsSubscribe firehose, over an open key-less node.</li>
+              <li><b>Storage</b> content-addressed by base58 signatures, blockhashes and pubkeys.</li>
+              <li><b>Compute</b> in-browser ed25519 signature verification (WebCrypto).</li>
+              <li><b>Networking</b> Solana JSON-RPC (native history + holdings) + the logsSubscribe firehose, over an open key-less node.</li>
             </ul>
             <p class="mut">Node: <span class="mono">${esc(solSrc().url)}</span> · history via getSignaturesForAddress · holdings via getTokenAccountsByOwner. Modeled on the explorer experience; honest: ed25519 verification proves authenticity, not finality; block (slot) hashes are PoH-derived and content-addressed but not re-derived client-side.</p>
           </div></div>`;
@@ -1512,7 +1512,7 @@
       // ════════════════════════════ HYPERLIQUID HYPERCORE (perps L1) ════════════════════════════
       // A markets terminal, not a block explorer: live order books + the trade firehose +
       // funding/OI + per-account positions. Addresses are 0x (content-addressed).
-      const fmtPx = (p) => { p = +p; if (!isFinite(p)) return "—"; return p >= 1000 ? p.toLocaleString(undefined, { maximumFractionDigits: 1 }) : p >= 1 ? p.toFixed(4) : p.toPrecision(4); };
+      const fmtPx = (p) => { p = +p; if (!isFinite(p)) return ""; return p >= 1000 ? p.toLocaleString(undefined, { maximumFractionDigits: 1 }) : p >= 1 ? p.toFixed(4) : p.toPrecision(4); };
       const fmtSz = (s) => (+s).toLocaleString(undefined, { maximumFractionDigits: 4 });
       const hcMarketsView = async (tok) => {
         setNav("home"); setK("hyperliquid", undefined);
@@ -1522,11 +1522,11 @@
           <div class="stats" id="stats">${Array(4).fill('<div class="stat"><div class="l skel" style="height:.7rem;width:50%"></div><div class="v skel" style="height:1rem;margin-top:.4rem;width:70%"></div></div>').join("")}</div>
           <h1 class="page" style="font-size:1rem;margin-bottom:.5rem">Perpetual Markets <span class="liveind" id="lbind"><span class="d"></span> live</span></h1>
           <div class="tablecard"><table class="t"><thead><tr><th>Market</th><th>Mark Price</th><th>24h</th><th>Funding (1h)</th><th>Open Interest</th><th>24h Volume</th></tr></thead><tbody id="mkts"><tr><td colspan="6" class="empty"><span class="spin"></span></td></tr></tbody></table></div>
-          <div class="note">HyperCore is the Hyperliquid <b>perps L1</b> — a fully on-chain order-book exchange. Prices stream live (allMids); each market has a live order book + trade firehose. Accounts are Ethereum-style (0x), content-addressed. <b>HyperEVM</b> (Hyperliquid's EVM chain) is a separate network in the selector.</div></div>`;
+          <div class="note">HyperCore is the Hyperliquid <b>perps L1</b> a fully on-chain order-book exchange. Prices stream live (allMids); each market has a live order book + trade firehose. Accounts are Ethereum-style (0x), content-addressed. <b>HyperEVM</b> (Hyperliquid's EVM chain) is a separate network in the selector.</div></div>`;
         paintHero();
         const ms = await h.markets(); if (!live(tok)) return;
         const totVol = ms.reduce((a, m) => a + m.dayNtlVlm, 0), totOi = ms.reduce((a, m) => a + m.openInterest * m.markPx, 0);
-        $("stats").innerHTML = [statCard("24h Volume", usdc(totVol), ms.length + " perp markets"), statCard("Open Interest", usdc(totOi), "across all markets"), statCard("Top Market", (ms[0]?.coin || "—") + " · $" + fmtPx(ms[0]?.markPx), usdc(ms[0]?.dayNtlVlm) + " 24h"), statCard("Network", "● live", "on-chain order book")].join("");
+        $("stats").innerHTML = [statCard("24h Volume", usdc(totVol), ms.length + " perp markets"), statCard("Open Interest", usdc(totOi), "across all markets"), statCard("Top Market", (ms[0]?.coin || "") + " · $" + fmtPx(ms[0]?.markPx), usdc(ms[0]?.dayNtlVlm) + " 24h"), statCard("Network", "● live", "on-chain order book")].join("");
         const tb = $("mkts");
         tb.innerHTML = ms.slice(0, 80).map((m) => `<tr><td><a href="#/market/${esc(m.coin)}"><b>${esc(m.coin)}</b></a> <span class="mut">${m.maxLeverage}×</span></td><td class="mono" data-px="${esc(m.coin)}">$${fmtPx(m.markPx)}</td><td class="${m.change24h >= 0 ? "up" : "dn"}">${m.change24h >= 0 ? "+" : ""}${m.change24h.toFixed(2)}%</td><td class="mut ${m.funding >= 0 ? "up" : "dn"}">${(m.funding * 100).toFixed(4)}%</td><td class="mut">${usdc(m.openInterest * m.markPx)}</td><td>${usdc(m.dayNtlVlm)}</td></tr>`).join("");
         st.subscribe({ type: "allMids" }); onLeave(() => st.unsubscribe({ type: "allMids" }));
@@ -1541,13 +1541,13 @@
         const [book, trades, ctx] = await Promise.all([h.l2Book(coin), h.recentTrades(coin).catch(() => []), h.marketCtx(coin).catch(() => null)]); if (!live(tok)) return;
         if (!ctx && !(book && book.levels)) { view.innerHTML = `<div class="wrap"><div class="note">Market ${esc(coin)} not found.</div></div>`; return; }
         setK("hl:" + coin, undefined);
-        view.innerHTML = `<div class="wrap"><h1 class="page">${esc(coin)}-PERP <span class="mono" id="hc-mark">$${ctx ? fmtPx(ctx.markPx) : "—"}</span> <span class="${ctx && ctx.change24h >= 0 ? "up" : "dn"}" style="font-size:1rem">${ctx ? (ctx.change24h >= 0 ? "+" : "") + ctx.change24h.toFixed(2) + "%" : ""}</span></h1>
-          <div class="crumbs">Oracle $${ctx ? fmtPx(ctx.oraclePx) : "—"} · Funding ${ctx ? (ctx.funding * 100).toFixed(4) + "%/h" : "—"} · OI ${ctx ? usdc(ctx.openInterest * ctx.markPx) : "—"} · 24h Vol ${ctx ? usdc(ctx.dayNtlVlm) : "—"} · ${ctx?.maxLeverage || ""}× max</div>
+        view.innerHTML = `<div class="wrap"><h1 class="page">${esc(coin)}-PERP <span class="mono" id="hc-mark">$${ctx ? fmtPx(ctx.markPx) : ""}</span> <span class="${ctx && ctx.change24h >= 0 ? "up" : "dn"}" style="font-size:1rem">${ctx ? (ctx.change24h >= 0 ? "+" : "") + ctx.change24h.toFixed(2) + "%" : ""}</span></h1>
+          <div class="crumbs">Oracle $${ctx ? fmtPx(ctx.oraclePx) : ""} · Funding ${ctx ? (ctx.funding * 100).toFixed(4) + "%/h" : ""} · OI ${ctx ? usdc(ctx.openInterest * ctx.markPx) : ""} · 24h Vol ${ctx ? usdc(ctx.dayNtlVlm) : ""} · ${ctx?.maxLeverage || ""}× max</div>
           <div class="mpcols">
             <div class="card"><h3>Order Book <span class="liveind" id="bkind"><span class="d"></span></span></h3><div id="hc-book"><div class="empty"><span class="spin"></span></div></div></div>
             <div class="card"><h3>Live Trades <span class="mut" style="font-weight:400;text-transform:none">· firehose</span></h3><div class="feed" id="hc-trades"></div></div>
           </div></div>`;
-        const renderBook = (levels) => { const bids = levels[0] || [], asks = levels[1] || []; const mx = Math.max(1, ...[...bids, ...asks].map((l) => +l.sz)); const side = (arr, cls) => arr.slice(0, 13).map((l) => `<div class="hcrow"><span class="bar ${cls}" style="width:${(+l.sz / mx * 100).toFixed(0)}%"></span><span class="px ${cls}">${fmtPx(l.px)}</span><span class="sz">${fmtSz(l.sz)}</span></div>`).join(""); $("hc-book").innerHTML = `<div class="hcbook">${side(asks.slice().reverse(), "ask")}<div class="hcmid">spread ${asks[0] && bids[0] ? fmtPx(+asks[0].px - +bids[0].px) : "—"}</div>${side(bids, "bid")}</div>`; };
+        const renderBook = (levels) => { const bids = levels[0] || [], asks = levels[1] || []; const mx = Math.max(1, ...[...bids, ...asks].map((l) => +l.sz)); const side = (arr, cls) => arr.slice(0, 13).map((l) => `<div class="hcrow"><span class="bar ${cls}" style="width:${(+l.sz / mx * 100).toFixed(0)}%"></span><span class="px ${cls}">${fmtPx(l.px)}</span><span class="sz">${fmtSz(l.sz)}</span></div>`).join(""); $("hc-book").innerHTML = `<div class="hcbook">${side(asks.slice().reverse(), "ask")}<div class="hcmid">spread ${asks[0] && bids[0] ? fmtPx(+asks[0].px - +bids[0].px) : ""}</div>${side(bids, "bid")}</div>`; };
         renderBook((book && book.levels) || [[], []]);
         const tf = $("hc-trades"); const trow = (t) => `<div class="frow"><span class="dot" style="background:${t.side === "B" ? "var(--good)" : "var(--bad)"};box-shadow:0 0 6px ${t.side === "B" ? "var(--good)" : "var(--bad)"}"></span><div class="mid"><b style="color:${t.side === "B" ? "var(--good)" : "var(--bad)"}">$${fmtPx(t.px)}</b> <span class="mut">${fmtSz(t.sz)}</span></div><div class="r mut">${new Date(t.time).toLocaleTimeString()}</div></div>`;
         tf.innerHTML = (trades || []).slice(0, 40).map(trow).join("");
@@ -1568,9 +1568,9 @@
         view.innerHTML = `<div class="wrap"><h1 class="page">HyperCore Account <span class="mono" style="font-size:.9rem">${esc(addr)}</span></h1><div class="crumbs">Hyperliquid perps account</div>
           <div class="stats">${statCard("Account Value", usd(+ms.accountValue || 0), "")}${statCard("Margin Used", usd(+ms.totalMarginUsed || 0), "")}${statCard("Withdrawable", usd(+state?.withdrawable || 0), "")}${statCard("Open Positions", String(positions.length), "")}</div>
           <h1 class="page" style="font-size:1rem;margin-top:1rem">Positions</h1>
-          <div class="tablecard"><table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Value</th><th>Unrealized PnL</th><th>Lev.</th><th>Liq. Price</th></tr></thead><tbody>${positions.map((p) => `<tr><td><a href="#/market/${esc(p.coin)}"><b>${esc(p.coin)}</b></a></td><td class="${+p.szi >= 0 ? "up" : "dn"}">${fmtSz(p.szi)}</td><td class="mono">$${fmtPx(p.entryPx)}</td><td>${usd(Math.abs(+p.positionValue || 0))}</td><td class="${+p.unrealizedPnl >= 0 ? "up" : "dn"}">${+p.unrealizedPnl >= 0 ? "+" : ""}${usd(+p.unrealizedPnl || 0)}</td><td class="mut">${p.leverage?.value || p.leverage?.type || ""}×</td><td class="mut mono">${p.liquidationPx ? "$" + fmtPx(p.liquidationPx) : "—"}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">No open positions.</td></tr>'}</tbody></table></div>
+          <div class="tablecard"><table class="t"><thead><tr><th>Market</th><th>Size</th><th>Entry</th><th>Value</th><th>Unrealized PnL</th><th>Lev.</th><th>Liq. Price</th></tr></thead><tbody>${positions.map((p) => `<tr><td><a href="#/market/${esc(p.coin)}"><b>${esc(p.coin)}</b></a></td><td class="${+p.szi >= 0 ? "up" : "dn"}">${fmtSz(p.szi)}</td><td class="mono">$${fmtPx(p.entryPx)}</td><td>${usd(Math.abs(+p.positionValue || 0))}</td><td class="${+p.unrealizedPnl >= 0 ? "up" : "dn"}">${+p.unrealizedPnl >= 0 ? "+" : ""}${usd(+p.unrealizedPnl || 0)}</td><td class="mut">${p.leverage?.value || p.leverage?.type || ""}×</td><td class="mut mono">${p.liquidationPx ? "$" + fmtPx(p.liquidationPx) : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">No open positions.</td></tr>'}</tbody></table></div>
           <h1 class="page" style="font-size:1rem;margin-top:1rem">Recent Fills</h1>
-          <div class="tablecard"><table class="t"><thead><tr><th>Time</th><th>Market</th><th>Side</th><th>Price</th><th>Size</th><th>Closed PnL</th><th>Hash</th></tr></thead><tbody>${(fills || []).slice(0, 40).map((f) => `<tr><td class="mut">${new Date(f.time).toLocaleString()}</td><td><a href="#/market/${esc(f.coin)}">${esc(f.coin)}</a></td><td>${f.side === "B" ? '<span style="color:var(--good)">BUY</span>' : '<span style="color:var(--bad)">SELL</span>'}</td><td class="mono">$${fmtPx(f.px)}</td><td>${fmtSz(f.sz)}</td><td class="${+f.closedPnl >= 0 ? "up" : "dn"}">${f.closedPnl != null ? (+f.closedPnl >= 0 ? "+" : "") + usd(+f.closedPnl) : "—"}</td><td class="mono mut">${f.hash ? short(f.hash, 8, 4) : "—"}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">No recent fills.</td></tr>'}</tbody></table></div></div>`;
+          <div class="tablecard"><table class="t"><thead><tr><th>Time</th><th>Market</th><th>Side</th><th>Price</th><th>Size</th><th>Closed PnL</th><th>Hash</th></tr></thead><tbody>${(fills || []).slice(0, 40).map((f) => `<tr><td class="mut">${new Date(f.time).toLocaleString()}</td><td><a href="#/market/${esc(f.coin)}">${esc(f.coin)}</a></td><td>${f.side === "B" ? '<span style="color:var(--good)">BUY</span>' : '<span style="color:var(--bad)">SELL</span>'}</td><td class="mono">$${fmtPx(f.px)}</td><td>${fmtSz(f.sz)}</td><td class="${+f.closedPnl >= 0 ? "up" : "dn"}">${f.closedPnl != null ? (+f.closedPnl >= 0 ? "+" : "") + usd(+f.closedPnl) : ""}</td><td class="mono mut">${f.hash ? short(f.hash, 8, 4) : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="empty">No recent fills.</td></tr>'}</tbody></table></div></div>`;
       });
 
       const hcFirehoseView = async (tok) => {
@@ -1605,10 +1605,10 @@
       });
       hroute(/^\/about$/, async () => {
         setNav("about"); setK("", undefined);
-        view.innerHTML = `<div class="wrap narrow"><h1 class="page">About — HyperCore mode</h1>
+        view.innerHTML = `<div class="wrap narrow"><h1 class="page">About HyperCore mode</h1>
           <div class="detail" style="padding:1rem 1.1rem;line-height:1.75">
-            <p><b>Hyperliquid HyperCore</b> is a perps L1 — a fully on-chain order-book exchange. So this isn't a block explorer view; it's a <b>markets terminal</b> in the same holospace: live perp markets (mark price, funding, open interest, 24h volume), a per-market <b>live order book</b> + <b>trade firehose</b>, and per-account <b>positions &amp; fills</b>.</p>
-            <p>Accounts are Ethereum-style <code>0x</code> addresses (content-addressed); trades and fills carry tx hashes (<code>holo://0x…</code>). Data is the official Hyperliquid Info API + WebSocket — real, live, key-less. Honest: HyperCore exposes market data, not per-fill signatures, so there's no client-side signature verification here (unlike EVM keccak re-derivation or Solana ed25519). <b>HyperEVM</b> (Hyperliquid's EVM chain) is integrated separately as a normal EVM network.</p>
+            <p><b>Hyperliquid HyperCore</b> is a perps L1 a fully on-chain order-book exchange. So this isn't a block explorer view; it's a <b>markets terminal</b> in the same holospace: live perp markets (mark price, funding, open interest, 24h volume), a per-market <b>live order book</b> + <b>trade firehose</b>, and per-account <b>positions &amp; fills</b>.</p>
+            <p>Accounts are Ethereum-style <code>0x</code> addresses (content-addressed); trades and fills carry tx hashes (<code>holo://0x…</code>). Data is the official Hyperliquid Info API + WebSocket real, live, key-less. Honest: HyperCore exposes market data, not per-fill signatures, so there's no client-side signature verification here (unlike EVM keccak re-derivation or Solana ed25519). <b>HyperEVM</b> (Hyperliquid's EVM chain) is integrated separately as a normal EVM network.</p>
             <p class="mut">Info: <span class="mono">${esc(hcSrc().url)}</span> · WS firehose: trades + l2Book + allMids.</p>
           </div></div>`;
       });
@@ -1623,8 +1623,8 @@
       (function () { const t = E.selfTest(); $("ver").textContent = t.ok ? "✓ engine verified" : "✗ engine mismatch"; $("ver").className = "ver " + (t.ok ? "ok" : "bad"); $("ver").title = "Self-test (Law L5): keccak256 KATs + genesis blockHash + EIP-55 + namehash re-derived against canonical constants. " + t.results.map((r) => (r.ok ? "✓" : "✗") + " " + r.name).join(" · "); if (!t.ok) toast("engine self-test FAILED"); })();
 
       // API-key dialog wiring (Etherscan-family chains)
-      $("keySave").onclick = () => { const k = $("keyInput").value.trim(); if (k) localStorage.setItem("holoes.eskey", k); $("keyDlg").close(); bs = makeIndexer(); store.m.clear(); render(); toast(k ? "key saved — full index unlocked" : "continuing live-only"); };
-      $("keySkip").onclick = () => { $("keyDlg").close(); toast("live-only — blocks, mempool & κ work; the index needs a free key"); };
+      $("keySave").onclick = () => { const k = $("keyInput").value.trim(); if (k) localStorage.setItem("holoes.eskey", k); $("keyDlg").close(); bs = makeIndexer(); store.m.clear(); render(); toast(k ? "key saved full index unlocked" : "continuing live-only"); };
+      $("keySkip").onclick = () => { $("keyDlg").close(); toast("live-only blocks, mempool & κ work; the index needs a free key"); };
       $("keyInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") $("keySave").click(); });
 
       // public handle (automation / witness)
@@ -1633,7 +1633,7 @@
       bootStream();                            // open the warm pipe at boot (EVM WSS or Solana firehose)
       setInterval(updateLive, 1000);           // keep the chrome latency/heartbeat fresh app-wide
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 <!-- ── Holo UI standardization (static chrome) ──────────────────────────────────────────────
          Render the canonical shadcn UI objects from apps/ui (by their κ, via the universal
          window.HoloRender path) into Holo Scan's STABLE chrome — search field, the key dialog, and a

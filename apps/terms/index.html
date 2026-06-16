@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Terms — Hologram OS</title>
-    <meta name="description" content="Holo Terms — your machine-readable personal terms (MyTerms / IEEE 7012). You set the terms; each app must agree; the OS enforces it. Choose your standing term, see what every app may touch, revoke anytime." />
+    <title>Holo Terms Hologram OS</title>
+    <meta name="description" content="Holo Terms your machine-readable personal terms (MyTerms / IEEE 7012). You set the terms; each app must agree; the OS enforces it. Choose your standing term, see what every app may touch, revoke anytime." />
     <meta name="holo-app" content="Holo Terms" />
     <meta name="holo-app-id" content="org.hologram.HoloTerms" />
     <script>window.__holoTermsBadge = false;</script>
     <!-- Shared mobile-conformance layer every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <style>
@@ -123,14 +123,14 @@
       <header class="bar">
         <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4" stroke="#79e0a6"/></svg> Holo&nbsp;Terms</div>
         <div class="spacer"></div>
-        <button class="you" id="you" title="your identity — click to copy"><span class="dot"></span> you · <span id="meShort">…</span></button>
+        <button class="you" id="you" title="your identity click to copy"><span class="dot"></span> you · <span id="meShort">…</span></button>
       </header>
 
       <main class="stage">
         <section class="terms">
           <div class="lede">
-            <div class="eyebrow">your terms — proposed to every app</div>
-            <div class="row"><h1 id="termName">—</h1><span class="code" id="termCode">—</span></div>
+            <div class="eyebrow">your terms proposed to every app</div>
+            <div class="row"><h1 id="termName"></h1><span class="code" id="termCode"></span></div>
             <p class="statement" id="termStatement">…</p>
           </div>
 
@@ -140,11 +140,11 @@
           </div>
 
           <div class="contrib">
-            <div class="eyebrow" style="margin-bottom:var(--s13)">Data you can contribute — only when an app asks</div>
+            <div class="eyebrow" style="margin-bottom:var(--s13)">Data you can contribute only when an app asks</div>
             <div class="cgrid" id="conCards"></div>
           </div>
 
-          <div class="discipline">Apps begin with <b>nothing</b>. They get only what you grant — and you can take it back.</div>
+          <div class="discipline">Apps begin with <b>nothing</b>. They get only what you grant and you can take it back.</div>
         </section>
 
         <aside class="apps">
@@ -155,11 +155,11 @@
 
       <footer class="foot">
         <span>You set the terms. Each app agrees. The OS enforces it.</span>
-        <span><a href="https://myterms.info/" target="_blank" rel="noopener">MyTerms · IEEE 7012 · Customer Commons</a> — signed &amp; re-derived (Law L5)</span>
+        <span><a href="https://myterms.info/" target="_blank" rel="noopener">MyTerms · IEEE 7012 · Customer Commons</a> signed &amp; re-derived (Law L5)</span>
       </footer>
     </div>
 
-    <script src="/.holo/sha256/ed3dfbd9aac5c4209175dc0caaf9088384e20e8e2288d2d24915352d0dd5f50d.js" data-holo-shared="holo-terms.js"></script>
+    <script src="/.holo/sha256/a7fe6af9b99b6bf8aa91b63e9fd0e85d18e9d8e1ef12bd53d6ce41fba78d020f.js" data-holo-shared="holo-terms.js"></script>
     <script>
       (async () => {
         const HT = window.HoloTerms;
@@ -198,18 +198,18 @@
           }
         }
         function renderContrib() {
-          $("conCards").innerHTML = con.map((a) => `<div class="con"><span class="c">${esc(a.code)}</span><div class="n">${esc(a["schema:name"].replace(/^Personal Data Contribution — /, ""))}</div><div class="d">${esc(a["schema:description"])}</div></div>`).join("");
+          $("conCards").innerHTML = con.map((a) => `<div class="con"><span class="c">${esc(a.code)}</span><div class="n">${esc(a["schema:name"].replace(/^Personal Data Contribution /, ""))}</div><div class="d">${esc(a["schema:description"])}</div></div>`).join("");
         }
 
         async function renderApps() {
           const recs = HT.records(); const ids = Object.keys(recs);
           $("appCount").textContent = ids.length ? ids.length + (ids.length === 1 ? " app" : " apps") : "";
           const box = $("apps");
-          if (!ids.length) { box.innerHTML = '<div class="empty">No app has asked yet.<br>When one does, it appears here — with exactly what it may touch.</div>'; return; }
+          if (!ids.length) { box.innerHTML = '<div class="empty">No app has asked yet.<br>When one does, it appears here with exactly what it may touch.</div>'; return; }
           const rows = [];
           for (const id of ids) {
             const rec = recs[id]; const cs = rec.credentialSubject || {};
-            const term = (r.agreements.find((a) => a.id === cs.term) || {}).code || "—";
+            const term = (r.agreements.find((a) => a.id === cs.term) || {}).code || "";
             const ok = await HT.verifyRecord(rec).catch(() => false);
             const grants = cs.grants || [];
             const gx = grants.length
@@ -226,7 +226,7 @@
         window.holoTermsUI = { render, ready: true };
       })().catch((e) => { const s = document.getElementById("meShort"); if (s) s.textContent = "error"; console.error("Holo Terms UI", e); });
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

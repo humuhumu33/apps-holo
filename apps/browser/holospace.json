@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloBrowser",
   "name": "Holo Browser",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A web browser that treats every page — web, local or holo://κ — as verifiable content.",
+  "summary": "A web browser that treats every page web, local or holo://κ as verifiable content.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "CommunicationApplication",
@@ -52,7 +52,7 @@
     },
     {
       "name": "browser_fetch",
-      "description": "Fetch a URL through Holo Browser's loading seam and return its content address (κ / did:holo) plus content-type and size, re-derived (Law L5) — the bytes are content-addressed substrate, not a trusted response.",
+      "description": "Fetch a URL through Holo Browser's loading seam and return its content address (κ / did:holo) plus content-type and size, re-derived (Law L5) the bytes are content-addressed substrate, not a trusted response.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -79,7 +79,7 @@
         "Browse the open web, local pages and content-addressed pages",
         "Multi-tab sessions, history and omnibox autocomplete",
         "Every byte verified by content (Law L5)",
-        "Serverless — the browser is the peer"
+        "Serverless the browser is the peer"
       ]
     }
   ],
@@ -111,7 +111,7 @@
     {
       "version": "1.0",
       "date": "2026-06-09",
-      "description": "Hologram-native Chromium: the browser process as a holospace — multi-tab WebContents, NavigationController, omnibox AutocompleteController, SchemeRegistry, and a URLLoaderFactory→ResourceHandler→KappaStore loading seam (every byte re-derived, Law L5). Browse holo://κ / IPFS / ENS / live web as content-addressed substrate (live pages minted into a κ). Drivable by humans and AI agents (window.HoloBrowser + MCP tools). The native CEF build is the host."
+      "description": "Hologram-native Chromium: the browser process as a holospace multi-tab WebContents, NavigationController, omnibox AutocompleteController, SchemeRegistry, and a URLLoaderFactory→ResourceHandler→KappaStore loading seam (every byte re-derived, Law L5). Browse holo://κ / IPFS / ENS / live web as content-addressed substrate (live pages minted into a κ). Drivable by humans and AI agents (window.HoloBrowser + MCP tools). The native CEF build is the host."
     }
   ],
   "accent": "#4285f4"

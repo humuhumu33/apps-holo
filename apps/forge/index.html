@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Holo Forge — verifiable, content-addressed compilation</title>
+<title>Holo Forge verifiable, content-addressed compilation</title>
 <link rel="icon" href="icon.svg" />
 <link rel="stylesheet" href="_shared/holo-mobile.css" />
 <style>
@@ -107,7 +107,7 @@
     <span class="sp">serving <b id="h-serve" class="acc">origin</b></span>
     <span class="sp">κ-store <b id="h-store">0</b></span>
     <span class="sp">re-derived <b id="h-red" class="ok">0</b> · refused <b id="h-ref" class="bad">0</b></span>
-    <span class="sp">compute <b id="h-compute">—</b></span>
+    <span class="sp">compute <b id="h-compute"></b></span>
     <button class="ghost" id="seal">⏻ Go origin-free</button>
   </div>
 
@@ -132,7 +132,7 @@
     <!-- RECEIPT -->
     <section class="card">
       <h2>Build receipt · the κ-transform</h2>
-      <div id="receipt" class="muted">Compile to mint a content-addressed build receipt — a PROV-O object whose did:holo links the source it consumed to the artifact it generated.</div>
+      <div id="receipt" class="muted">Compile to mint a content-addressed build receipt a PROV-O object whose did:holo links the source it consumed to the artifact it generated.</div>
       <div class="verdict" id="selfv"></div>
     </section>
   </div>
@@ -141,14 +141,14 @@
     <!-- RUN -->
     <section class="card">
       <h2>Run · live WebAssembly</h2>
-      <div id="run" class="muted">The emitted module instantiates in this tab — call any exported function and it computes for real.</div>
+      <div id="run" class="muted">The emitted module instantiates in this tab call any exported function and it computes for real.</div>
       <div class="hex" id="bytes" style="display:none"></div>
     </section>
 
     <!-- VERIFY / SHARE -->
     <section class="card">
       <h2>Verify a received build · Law L5</h2>
-      <p class="muted" id="vintro">A peer who holds this receipt re-runs the compile in their own tab and reproduces the artifact address byte-for-byte — no server in the loop. Forge cannot lie about what it built.</p>
+      <p class="muted" id="vintro">A peer who holds this receipt re-runs the compile in their own tab and reproduces the artifact address byte-for-byte no server in the loop. Forge cannot lie about what it built.</p>
       <div class="row" style="margin:12px 0">
         <button class="ghost" id="verify" disabled>Re-derive &amp; verify</button>
         <label class="tamper"><input type="checkbox" id="tamper" /> simulate a tampered source byte</label>
@@ -163,7 +163,7 @@
 
   <section class="card" style="margin-top:16px">
     <h2>Library registry · content-addressed dependencies</h2>
-    <p class="muted">Import libraries by content address, not by name+version. Dependencies resolve transitively and a shared library links <b>exactly once</b> (Law L3 dedup). The whole graph re-derives byte-for-byte (Law L5) — no npm, no registry server, and a forged dependency cannot reproduce the build.</p>
+    <p class="muted">Import libraries by content address, not by name+version. Dependencies resolve transitively and a shared library links <b>exactly once</b> (Law L3 dedup). The whole graph re-derives byte-for-byte (Law L5) no npm, no registry server, and a forged dependency cannot reproduce the build.</p>
     <div id="libs" class="libgrid"></div>
     <textarea id="prog" spellcheck="false" style="height:128px"></textarea>
     <div class="row" style="margin-top:12px">
@@ -182,7 +182,7 @@
     <div class="u"><h3>ai · what's next</h3><p>A build is one deterministic transform; the receipt shape is transform-agnostic. The same proof that a binary came from this source extends to proving an output came from this model.</p></div>
   </div>
 
-  <p class="foot">Holo Forge — ADR-0051 · the compiler is itself a content-addressed object · every byte re-derives (Law L5)</p>
+  <p class="foot">Holo Forge ADR-0051 · the compiler is itself a content-addressed object · every byte re-derives (Law L5)</p>
 </div>
 
 <script src="_shared/holo-theme.js"></script>
@@ -289,8 +289,8 @@ async function compileAndVerify(){
   const reproduced = again.kappas.artifact === build.kappas.artifact && again.wasm.length === build.wasm.length;
   const sv = $("selfv"); sv.className = "verdict show " + (reproduced ? "ok":"bad");
   sv.innerHTML = reproduced
-    ? `✓ re-derived byte-for-byte — no server trusted<small>compiled twice → identical artifact κ. ${build.wasm.length} bytes · ${VERSION}</small>`
-    : `✗ non-reproducible<small>this should never happen — the transform is deterministic by construction</small>`;
+    ? `✓ re-derived byte-for-byte no server trusted<small>compiled twice → identical artifact κ. ${build.wasm.length} bytes · ${VERSION}</small>`
+    : `✗ non-reproducible<small>this should never happen the transform is deterministic by construction</small>`;
 
   renderRun();
   $("verify").disabled = false; $("share").disabled = false;
@@ -311,7 +311,7 @@ function renderRun(){
   // wasm hex preview
   const hex = [...build.wasm].map(b=>b.toString(16).padStart(2,"0")).join(" ");
   const el = $("bytes"); el.style.display = "block";
-  el.textContent = `${build.wasm.length} bytes — \\0asm` + (build.wasm.length>96?` (first 96 shown)\n`:`\n`) + (build.wasm.length>96?hex.slice(0,96*3):hex);
+  el.textContent = `${build.wasm.length} bytes \\0asm` + (build.wasm.length>96?` (first 96 shown)\n`:`\n`) + (build.wasm.length>96?hex.slice(0,96*3):hex);
 }
 
 function runExport(i){
@@ -340,15 +340,15 @@ async function verifyReceived(){
   const okMatch = reArtifact === claimedArtifact && !tampered;
   const ev = $("extv"); ev.className = "verdict show " + (okMatch ? "ok":"bad");
   ev.innerHTML = okMatch
-    ? `✓ VERIFIED — re-derived byte-for-byte<small>the source compiles to exactly the artifact this receipt claims (${short(claimedArtifact)}). Proven without a server (Law L5).</small>`
-    : `✗ REFUSED — κ mismatch<small>${tampered ? "the source was tampered: " : "mismatch: "}re-derived ${short(reArtifact)} ≠ claimed ${short(claimedArtifact)}. A forged build cannot wear an honest address.</small>`;
+    ? `✓ VERIFIED re-derived byte-for-byte<small>the source compiles to exactly the artifact this receipt claims (${short(claimedArtifact)}). Proven without a server (Law L5).</small>`
+    : `✗ REFUSED κ mismatch<small>${tampered ? "the source was tampered: " : "mismatch: "}re-derived ${short(reArtifact)} ≠ claimed ${short(claimedArtifact)}. A forged build cannot wear an honest address.</small>`;
 }
 
 function shareLink(){
   if(!build) return;
   const payload = b64u.enc(enc.encode(build.source));
   const url = location.origin + location.pathname + "#b=" + payload;
-  copy(url); $("sharest").textContent = "link copied — the receiver re-derives it";
+  copy(url); $("sharest").textContent = "link copied the receiver re-derives it";
   setTimeout(()=>$("sharest").textContent="", 4000);
 }
 
@@ -364,7 +364,7 @@ $("share").onclick = shareLink;
 
 (function loadShared(){
   const m = /[#&]b=([^&]+)/.exec(location.hash);
-  if (m){ try { $("src").value = new TextDecoder().decode(b64u.dec(m[1])); $("status").textContent="loaded a shared build — verifying…"; } catch {} }
+  if (m){ try { $("src").value = new TextDecoder().decode(b64u.dec(m[1])); $("status").textContent="loaded a shared build verifying…"; } catch {} }
 })();
 compileAndVerify();
 
@@ -422,20 +422,20 @@ async function linkAndRun(){
   const dag = $("dag"); dag.style.display = "block";
   const lines = order.map((l) => `  <span class="node">${l.name}@${l.version}</span>  ${short(l.sourceKappa)}${l.deps.length ? `  ⇐ ${l.deps.join(", ")}` : ""}  ${libChecks[l.name] ? "✓" : '<span class="miss">✗ κ MISMATCH</span>'}`);
   const shared = order.some((l) => l.deps.includes("math")) && order.filter((l) => l.name === "math").length === 1;
-  dag.innerHTML = `resolved closure — ${order.length} libraries, deps first:\n${lines.join("\n")}\n` +
+  dag.innerHTML = `resolved closure ${order.length} libraries, deps first:\n${lines.join("\n")}\n` +
     (shared ? '<span class="dup">  · math is shared by prime + combo → linked once (Law L3 dedup)</span>\n' : "") +
     (artifactKappa ? `\nprogram        ${programKappaShort}\n→ linked wasm  <span class="node">${short(artifactKappa)}</span>  (${wasm.length} bytes)\nreceipt        ${short(receiptId)}` : "");
 
   const v = $("linkv");
   if (tamper || badLib || compileErr) {
     v.className = "verdict show bad";
-    v.innerHTML = `✗ REFUSED — ${compileErr ? `link error: ${compileErr}` : badLib ? `dependency '${badLib.name}' failed re-derivation` : "tampered dependency"}` +
-      `<small>${tamper ? "the poisoned <code>math</code> no longer hashes to its pinned κ, so the linked artifact changes — the build is rejected. A compromised dependency cannot wear an honest address (Law L5)." : ""}</small>`;
+    v.innerHTML = `✗ REFUSED ${compileErr ? `link error: ${compileErr}` : badLib ? `dependency '${badLib.name}' failed re-derivation` : "tampered dependency"}` +
+      `<small>${tamper ? "the poisoned <code>math</code> no longer hashes to its pinned κ, so the linked artifact changes the build is rejected. A compromised dependency cannot wear an honest address (Law L5)." : ""}</small>`;
     $("linkrun").innerHTML = "";
     $("linkst").textContent = compileErr ? "link error" : "refused";
   } else {
     v.className = "verdict show ok";
-    v.innerHTML = `✓ VERIFIED — registry ${regOk ? "re-derived" : "?"}, ${order.length} libraries verified, linked & compiled with no server` +
+    v.innerHTML = `✓ VERIFIED registry ${regOk ? "re-derived" : "?"}, ${order.length} libraries verified, linked & compiled with no server` +
       `<small>shared dependencies deduplicated (Law L3); the whole build re-derives byte-for-byte (Law L5).</small>`;
     try {
       const x = new WebAssembly.Instance(new WebAssembly.Module(wasm), {}).exports;
@@ -444,7 +444,7 @@ async function linkAndRun(){
       if (x.primePick) demos.push(["primePick(5,2)", x.primePick(5, 2)]);
       if (x.nthPrime) demos.push(["nthPrime(10)", x.nthPrime(10)]);
       if (x.choose) demos.push(["choose(6,2)", x.choose(6, 2)]);
-      $("linkrun").innerHTML = "ran on the linked module — " + demos.map(([n, r]) => `<b style="color:var(--ok)">${n} = ${r}</b>`).join(" · ");
+      $("linkrun").innerHTML = "ran on the linked module " + demos.map(([n, r]) => `<b style="color:var(--ok)">${n} = ${r}</b>`).join(" · ");
     } catch (e) { $("linkrun").textContent = "run error: " + e.message; }
     $("linkst").textContent = "linked " + wasm.length + " bytes";
   }

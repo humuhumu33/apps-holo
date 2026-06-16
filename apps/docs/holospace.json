@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloDocs",
   "name": "Holo Docs",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A serverless office suite — documents, spreadsheets and slides with live co-editing.",
+  "summary": "A serverless office suite documents, spreadsheets and slides with live co-editing.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "BusinessApplication",

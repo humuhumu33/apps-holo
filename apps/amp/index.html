@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Winamp — Hologram OS</title>
-    <meta name="description" content="Holo Winamp — the hologram-native Winamp: the original Winamp 2.9 player (classic .wsz skin spec, equalizer, playlist, spectrum-analyzer visualizers) running content-addressed and κ-verified in any browser. It really whips the κ's address." />
+    <title>Holo Winamp Hologram OS</title>
+    <meta name="description" content="Holo Winamp the hologram-native Winamp: the original Winamp 2.9 player (classic .wsz skin spec, equalizer, playlist, spectrum-analyzer visualizers) running content-addressed and κ-verified in any browser. It really whips the κ's address." />
     <!-- The native engine: Webamp 1.5.0 — a pixel-exact, open reimplementation of
          Winamp 2.9 that consumes the UNMODIFIED original skin format (a .wsz is a ZIP
          of the original sprite bitmaps: MAIN.BMP, CBUTTONS.BMP, EQMAIN.BMP, …). Pinned
@@ -15,7 +15,7 @@
          Audio AnalyserNode) are part of the bundle and always present. -->
     <!-- The shared mobile conformance layer (WCAG 2.2 reflow / 48px targets / safe-area /
          no iOS auto-zoom) every shipped holospace adopts (enforce-witnesses gate). -->
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg: #000; --dim: #6a727c; }
       * { box-sizing: border-box; }
@@ -81,7 +81,7 @@
       <span class="stat" id="now" title="now playing"></span>
       <span class="dot" id="dot">●</span>
       <span class="tag" id="state">idle</span>
-      <select id="skinSel" title="skin — the original Winamp .wsz format; pick any, κ-verified on load"></select>
+      <select id="skinSel" title="skin the original Winamp .wsz format; pick any, κ-verified on load"></select>
       <button id="fsBtn" title="fullscreen (f)">⛶ fullscreen</button>
     </div>
     <div id="stage">
@@ -118,7 +118,7 @@
         const vals = [ver.skin, ver.track].filter((v) => v !== null);
         if (!vals.length) { $("ver").textContent = ""; $("ver").className = "ver"; return; }
         const bad = vals.includes(false), ok = !bad;
-        $("ver").textContent = ok ? "✓ κ verified" : "✗ κ mismatch — refused";
+        $("ver").textContent = ok ? "✓ κ verified" : "✗ κ mismatch refused";
         $("ver").className = "ver " + (ok ? "ok" : "bad");
         $("ver").title = `Law L5 · skin ${ver.skin === null ? "…" : ver.skin ? "✓" : "✗"} · track ${ver.track === null ? "…" : ver.track ? "✓" : "✗"}`;
         if (bad) { try { webamp && webamp.pause(); } catch {} setState("refused", "off"); }
@@ -162,11 +162,11 @@
         if (!url) return;
         const def = tracks.find((t) => t.url === url || url.endsWith(t.url)) || {};
         const md = (track.metaData) || {};
-        $("now").textContent = [md.title || def.title, md.artist || def.artist].filter(Boolean).join(" — ") || (url.split("/").pop());
+        $("now").textContent = [md.title || def.title, md.artist || def.artist].filter(Boolean).join(" ") || (url.split("/").pop());
         const want = def.kappa || pinFor(url);
         ver.track = null; renderVer();
         if (want) { showKaddr(want); if (window.HoloTeleport) HoloTeleport.stamp(want); ver.track = await rederive(url, want); }
-        else { showKaddr(""); $("kaddr").title = "external source — no pinned κ to verify"; ver.track = null; }
+        else { showKaddr(""); $("kaddr").title = "external source no pinned κ to verify"; ver.track = null; }
         renderVer();
         postStatus();
       }
@@ -316,7 +316,7 @@
         toast("Holo Winamp · " + availableSkins.length + " skins · κ-verified");
       })();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

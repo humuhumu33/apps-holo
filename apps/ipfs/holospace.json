@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloIpfs",
   "name": "Holo IPFS",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Browse the entire IPFS space as easily as the web — every block verified.",
+  "summary": "Browse the entire IPFS space as easily as the web every block verified.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "CommunicationApplication",

@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloStream",
   "name": "Holo Stream",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "Live streaming, recording and a creator coin — composited in the browser.",
+  "summary": "Live streaming, recording and a creator coin composited in the browser.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "MultimediaApplication",
@@ -47,7 +47,7 @@
     },
     {
       "ul": [
-        "Scene composition — display, window, camera, mic",
+        "Scene composition display, window, camera, mic",
         "Record a content-addressed clip",
         "Go live over a serverless relay",
         "A built-in creator coin"

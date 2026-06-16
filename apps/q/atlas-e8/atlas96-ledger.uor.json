@@ -12,7 +12,7 @@
   "f1:ClaimLedger",
   "prov:Entity"
  ],
- "schema:name": "ATLAS96 claim ledger — honesty re-grading (F1 convention applied), an overlay that mutates nothing",
+ "schema:name": "ATLAS96 claim ledger honesty re-grading (F1 convention applied), an overlay that mutates nothing",
  "prov:wasInfluencedBy": "did:holo:sha256:3de6f836fa3aea4dd60b84f955a924aa4eeda2d1c4573a315aae192dd58ab539",
  "f1:subject": {
   "object": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
@@ -48,7 +48,7 @@
    "schema:name": "insights.uor.json"
   }
  ],
- "f1:method": "Applies F1's universallyValid convention (true = established/witnessed; null = open; false = falsified) to ATLAS96's claims. Points at the sealed objects by identity — it does NOT alter them. The witness re-derives the subject from the live atlas96.uor.json to prove this overlay points at the genuine object.",
+ "f1:method": "Applies F1's universallyValid convention (true = established/witnessed; null = open; false = falsified) to ATLAS96's claims. Points at the sealed objects by identity it does NOT alter them. The witness re-derives the subject from the live atlas96.uor.json to prove this overlay points at the genuine object.",
  "f1:claims": [
   {
    "name": "deterministic-unfolding-rederives",
@@ -71,8 +71,8 @@
   {
    "name": "llm-latent-topology-coordinate",
    "universallyValid": null,
-   "statement": "The thesis that the 96-vertex / 12,288 torus is a coordinate for LLM latent topology — and that 'any LLM maps into this space via snap()' — is OPEN and measured WEAK: E8-snap miss rate 0.941; best rate-constrained NMSE 0.121. As a STRONG/universal claim it is FALSIFIED: real LLM embeddings are high-dim random-like (toroidality ≈ 0.3) vs the atlas torus 0.735; R96 over embeddings is histogram-only.",
-   "status": "open — measured weak; strong form falsified",
+   "statement": "The thesis that the 96-vertex / 12,288 torus is a coordinate for LLM latent topology and that 'any LLM maps into this space via snap()' is OPEN and measured WEAK: E8-snap miss rate 0.941; best rate-constrained NMSE 0.121. As a STRONG/universal claim it is FALSIFIED: real LLM embeddings are high-dim random-like (toroidality ≈ 0.3) vs the atlas torus 0.735; R96 over embeddings is histogram-only.",
+   "status": "open measured weak; strong form falsified",
    "falsifiedBy": [
     "memory:atlas-12288-llm-thesis-test",
     "memory:e8-lattice-atlas-object (insights E1/E3)"

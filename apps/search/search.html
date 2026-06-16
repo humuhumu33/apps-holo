@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Holo Search — Hologram OS</title>
-    <meta name="description" content="Holo Search — Google for the entire Hologram OS, hologram-native. One bar searches every holospace, spec, doc and UOR object with an OpenSearch-faithful engine (BM25 + Query DSL + kNN), ranked by HoloRank (a verifiable PageRank), every result re-derivable to its did:holo (Law L5). Low-latency, semantic, object-oriented." />
+    <title>Holo Search Hologram OS</title>
+    <meta name="description" content="Holo Search Google for the entire Hologram OS, hologram-native. One bar searches every holospace, spec, doc and UOR object with an OpenSearch-faithful engine (BM25 + Query DSL + kNN), ranked by HoloRank (a verifiable PageRank), every result re-derivable to its did:holo (Law L5). Low-latency, semantic, object-oriented." />
     <meta name="holo-app" content="Holo Search" />
     <!-- A9 OpenSearch autodiscovery — any browser/client can add Holo Search as a provider (universal). -->
     <link rel="search" type="application/opensearchdescription+xml" href="search/opensearch.xml" title="Holo Search" />
@@ -163,7 +163,7 @@
     <!-- ── RESULTS ── -->
     <main id="app">
       <header class="top">
-        <div class="logo" id="home" title="Holo Search — home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Holo&nbsp;<b class="b">Search</b></span></div>
+        <div class="logo" id="home" title="Holo Search home"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Holo&nbsp;<b class="b">Search</b></span></div>
         <div class="searchwrap">
           <div class="sbar">
             <svg class="mag" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -181,9 +181,9 @@
         <aside class="col" id="panelwrap"><div id="webpanel"></div><div id="ospanel"></div></aside>
       </div>
       <footer class="hud">
-        <span>corpus κ <span class="k mono" id="ckappa">—</span></span>
-        <span id="enginestat">—</span>
-        <span class="sp">Holo Search · verify, don't trust — every hit re-derives to its did:holo (Law L5)</span>
+        <span>corpus κ <span class="k mono" id="ckappa"></span></span>
+        <span id="enginestat"></span>
+        <span class="sp">Holo Search · verify, don't trust every hit re-derives to its did:holo (Law L5)</span>
       </footer>
     </main>
 
@@ -212,7 +212,7 @@
       };
       worker.postMessage({ type: "init", corpusUrl: new URL("search/corpus.json", location.href).href });
 
-      let corpusKappa = "—", total0 = 0;
+      let corpusKappa = "", total0 = 0;
       function onReady(m) {
         corpusKappa = m.corpusKappa; total0 = m.count;
         $("corpus0").innerHTML = `<b>${m.count}</b> objects indexed · κ <span class="k mono">${esc(m.corpusKappa.slice(0, 18))}…</span> · every result re-derives to its <b>did:holo</b> (Law&nbsp;L5) · the open web answered with <b>no AI</b>`;
@@ -324,11 +324,11 @@
         for (const f of a.facts) parts.push(`<div class="fact"><span class="mark ok">✓</span><span class="k">${esc(f.label)}</span><span class="v">${esc(f.value)}</span>${f.corroboration > 1 ? `<span class="agree">×${f.corroboration}</span>` : ""}</div>`);
         for (const c of a.conflicts) parts.push(`<div class="fact"><span class="mark warn">⚠</span><span class="k">${esc(c.label)}</span><span class="v">${c.variants.map((v) => `${esc(v.value)} ${chip(v.source)}`).join('<span class="vs">vs</span>')}</span></div>`);
         if (res.results && res.results.length > 1) {
-          parts.push(`<div class="ksee"><h4>See also — the open web</h4>`);
+          parts.push(`<div class="ksee"><h4>See also the open web</h4>`);
           for (const x of res.results.slice(1, 6)) parts.push(`${x.url ? `<a class="s" href="${esc(x.url)}" target="_blank" rel="noopener">` : `<span class="s">`}${esc(x.name)}${x.foundBy > 1 ? ` <span class="agree">${x.foundBy} sources</span>` : ""}<span class="m">${esc((x.description || "").slice(0, 90))}</span>${x.url ? `</a>` : `</span>`}`);
           parts.push(`</div>`);
         }
-        parts.push(`<div class="kverify">${res.mode === "federate" && res.anchor && res.anchor.qid ? `Anchored on Wikipedia's primary topic (${esc(res.anchor.qid)})${res.anchor.agreed ? ", confirmed by federated search" : ""}. ` : ""}Disagreements are shown, not merged — the answer asserts only what verifiable sources agree on.</div></div>`);
+        parts.push(`<div class="kverify">${res.mode === "federate" && res.anchor && res.anchor.qid ? `Anchored on Wikipedia's primary topic (${esc(res.anchor.qid)})${res.anchor.agreed ? ", confirmed by federated search" : ""}. ` : ""}Disagreements are shown, not merged the answer asserts only what verifiable sources agree on.</div></div>`);
         $("webpanel").innerHTML = parts.join("");
       }
       function renderStats(r) { $("stats").innerHTML = `About <b>${r.total}</b> result${r.total === 1 ? "" : "s"} for <b>${esc(lastQ)}</b> · <b>${r.took}</b> ms · ranked by HoloRank`; }
@@ -395,7 +395,7 @@
         el.textContent = "re-deriving…";
         const r = await ask("verify", { node: h.node, loaderUrl: new URL(h.loader, location.href).href });
         if (r.ok) { el.classList.add("ok"); el.textContent = "✓ " + r.kappa.slice(0, 28) + "… (re-derived, Law L5)"; }
-        else if (r.ok === false) { el.classList.add("bad"); el.textContent = "✗ κ mismatch — refused"; }
+        else if (r.ok === false) { el.classList.add("bad"); el.textContent = "✗ κ mismatch refused"; }
         else { el.textContent = (h.node || "").slice(0, 30) + "… (offline)"; }
       }
 

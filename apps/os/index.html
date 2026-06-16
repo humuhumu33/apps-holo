@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>OS — Hologram OS</title>
+    <title>OS Hologram OS</title>
     <!-- Cross-origin isolation: the system emulator (ADR-009) runs on a worker and
          needs SharedArrayBuffer. GitHub Pages can't send COOP/COEP, so this shim
          registers a service worker that adds them and reloads once. It no-ops when
@@ -95,8 +95,8 @@
       </div>
       <div id="overlay">
         <div id="panel">
-          <div class="ttl">Hologram OS — <span id="ptitle">booting Debian (riscv64)</span></div>
-          <div class="sub">Real Debian 13 (trixie) on the holospaces RISC-V core, streamed off-heap (ADR-009/011 · CC-14/CC-50). At the prompt, <b>sign in: <code>holo</code> / <code>holo</code></b> — then a real glibc shell with <code>apt</code>/<code>dpkg</code>. <code>?img=busybox</code> / <code>?arch=aarch64</code> opt in.</div>
+          <div class="ttl">Hologram OS <span id="ptitle">booting Debian (riscv64)</span></div>
+          <div class="sub">Real Debian 13 (trixie) on the holospaces RISC-V core, streamed off-heap (ADR-009/011 · CC-14/CC-50). At the prompt, <b>sign in: <code>holo</code> / <code>holo</code></b> then a real glibc shell with <code>apt</code>/<code>dpkg</code>. <code>?img=busybox</code> / <code>?arch=aarch64</code> opt in.</div>
           <div class="status"><span class="spin"></span><span id="pstatus">loading machine…</span></div>
           <div class="hint" id="phint"></div>
         </div>
@@ -274,7 +274,7 @@
         $("mips").textContent = "";
         term.reset();
         // A small boot header, then the unicode animation as the live progress line.
-        term.write("\x1b[1mHologram OS\x1b[0m \x1b[90m— booting a real Linux on the holospaces RISC-V core (streamed κ-disk)\x1b[0m\r\n\r\n");
+        term.write("\x1b[1mHologram OS\x1b[0m \x1b[90m booting a real Linux on the holospaces RISC-V core (streamed κ-disk)\x1b[0m\r\n\r\n");
         startAnim("loading machine…");
         const q = new URLSearchParams();
         // Forward the guest config to the worker (it reads its own location.search).
@@ -311,7 +311,7 @@
           case "halt":
             stopAnim(true);
             setState("powered off", "off");
-            term.write("\r\n\x1b[90m— " + (m.reason || "halted") + " · press ⟳ reboot —\x1b[0m\r\n");
+            term.write("\r\n\x1b[90m " + (m.reason || "halted") + " · press ⟳ reboot \x1b[0m\r\n");
             break;
           case "error":
             stopAnim(true);
@@ -343,7 +343,7 @@
         send: (s) => worker && worker.postMessage({ type: "stdin", data: enc.encode(s) }) };
       startWorker();
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
   </body>
 </html>

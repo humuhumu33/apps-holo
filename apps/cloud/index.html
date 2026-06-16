@@ -8,8 +8,8 @@
          omits the COI service worker to stay lean and avoid a caching SW between edits. -->
     <title>Holo Cloud</title>
     <link rel="icon" href="/.holo/sha256/d6b1ebebae5132c2a1169af9c2094776a80d13e0169e2be8a0c1ad82e5acbd19.png" data-holo-shared="favicon.png" />
-    <meta name="description" content="Holo Cloud — a completely serverless, end-to-end-encrypted, content-addressed personal cloud (Nextcloud, hologram-native): Files with deduplicated κ-storage, real-time multi-user sharing, and a Hub that launches Docs · Talk · Photos · Music. Runs entirely in the browser tab; a shared file IS its content address (holo://κ)." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Cloud a completely serverless, end-to-end-encrypted, content-addressed personal cloud (Nextcloud, hologram-native): Files with deduplicated κ-storage, real-time multi-user sharing, and a Hub that launches Docs · Talk · Photos · Music. Runs entirely in the browser tab; a shared file IS its content address (holo://κ)." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg:var(--holo-bg); --panel:var(--holo-surface); --panel2:var(--holo-surface-2); --line:var(--holo-border); --dim:var(--holo-ink-dim); --ink:var(--holo-ink);
         --accent:var(--holo-accent); --nc:#0082c9; --pull:#d2a8ff; --blue:var(--holo-accent); --ok:var(--holo-ok); --warn:var(--holo-warn); --bad:var(--holo-danger); }
@@ -135,10 +135,10 @@
       <span class="tag">· holospace</span>
       <span class="k" id="kaddr" title="this holospace's own content address (Law L5: the served bytes re-derive to it)">holo://cloud</span>
       <span class="ver" id="ver" title="the served page re-derives to its content hash"></span>
-      <span class="sec" id="sec" title="files are end-to-end encrypted (AES-GCM, room key from the link secret) + content-addressed on a content-blind relay — no file server">🔒 serverless · E2E</span>
+      <span class="sec" id="sec" title="files are end-to-end encrypted (AES-GCM, room key from the link secret) + content-addressed on a content-blind relay no file server">🔒 serverless · E2E</span>
       <span class="sp"></span>
       <span class="peers" id="peers" title="people in this shared space"></span>
-      <button id="shareBtn" class="cta" title="share — mints a public link (room secret in the URL fragment, never sent to a server)">⤴ Share</button>
+      <button id="shareBtn" class="cta" title="share mints a public link (room secret in the URL fragment, never sent to a server)">⤴ Share</button>
       <button id="settingsBtn" title="identity &amp; relay settings">⚙</button>
     </div>
 
@@ -162,8 +162,8 @@
     <div class="overlay hidden" id="shareDlg">
       <div class="dlg">
         <h2>Share a public link</h2>
-        <p class="s">Anyone with this link opens Holo Cloud and lands on this content — end-to-end encrypted, verified by its content hash. No account, no server.</p>
-        <div class="field"><label>Public link (room secret in the #fragment — never sent anywhere)</label><input id="shareUrl" readonly /></div>
+        <p class="s">Anyone with this link opens Holo Cloud and lands on this content end-to-end encrypted, verified by its content hash. No account, no server.</p>
+        <div class="field"><label>Public link (room secret in the #fragment never sent anywhere)</label><input id="shareUrl" readonly /></div>
         <pre class="k" id="shareKap"></pre>
         <div class="dlgrow"><button class="btn" id="shareCopy">Copy link</button><button class="btn ghost" id="shareSheet">Share sheet…</button></div>
         <button class="btn ghost" id="shareClose" style="margin-top:8px">Close</button>
@@ -176,7 +176,7 @@
         <h2>Settings</h2>
         <p class="s">Your display name (shown to people you share with) and an optional relay. Everything stays on your device.</p>
         <div class="field"><label>Display name</label><input id="nameInput" maxlength="40" /></div>
-        <div class="field"><label>Relay (optional ws/wss URL — default is a public MQTT broker)</label><input id="relayInput" placeholder="wss://broker.emqx.io:8084/mqtt" /></div>
+        <div class="field"><label>Relay (optional ws/wss URL default is a public MQTT broker)</label><input id="relayInput" placeholder="wss://broker.emqx.io:8084/mqtt" /></div>
         <button class="btn" id="settingsSave">Save</button>
         <button class="btn ghost" id="settingsCloseBtn" style="margin-top:8px">Close</button>
       </div>
@@ -233,10 +233,10 @@
         if (fs.tree.size > 1) return;
         fs.mkcol("/Documents"); fs.mkcol("/Photos"); fs.mkcol("/Music"); fs.mkcol("/Talk");
         const welcome = new TextEncoder().encode(
-          "# Welcome to Holo Cloud\n\nThis is your serverless, content-addressed cloud — Nextcloud, hologram-native.\n\n" +
-          "• Files are chunked into a deduplicated κ-store and persist in your browser (OPFS) — no server.\n" +
+          "# Welcome to Holo Cloud\n\nThis is your serverless, content-addressed cloud Nextcloud, hologram-native.\n\n" +
+          "• Files are chunked into a deduplicated κ-store and persist in your browser (OPFS) no server.\n" +
           "• Share any folder: the link is end-to-end encrypted; a shared file IS its content address (holo://κ).\n" +
-          "• The rail on the left launches Docs, Talk, Photos and Music — your whole hub in one tab.\n");
+          "• The rail on the left launches Docs, Talk, Photos and Music your whole hub in one tab.\n");
         await fs.put("/Readme.md", welcome, "text/markdown");
         await saveTree();
       }
@@ -247,7 +247,7 @@
           const buf = await (await fetch(location.pathname, { cache: "no-store" })).arrayBuffer();
           selfKappa = "sha256:" + hex(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)));
           $("kaddr").textContent = "holo://" + selfKappa.slice(0, 18) + "…";
-          $("kaddr").title = "holo://" + selfKappa + " — this page re-derives to its content hash (Law L5)";
+          $("kaddr").title = "holo://" + selfKappa + " this page re-derives to its content hash (Law L5)";
           $("ver").textContent = "✓ κ"; $("ver").classList.add("ok");
         } catch {}
       })();
@@ -300,15 +300,15 @@
             <tr class="row" data-path="${esc(r.path)}">
               <td><span class="nm" data-open="${esc(r.path)}"><span class="ic">${iconFor(r)}</span>${esc(r.name)}</span></td>
               <td class="colmod meta">${fmtWhen(r.mtime || Date.now())}</td>
-              <td class="meta">${r.type === "dir" ? "—" : fmtSize(r.size || 0)}</td>
-              <td class="colkap kap" title="${esc(r.kappa || "")}">${r.kappa ? esc(r.kappa.slice(0, 17)) + "…" : "—"}</td>
+              <td class="meta">${r.type === "dir" ? "" : fmtSize(r.size || 0)}</td>
+              <td class="colkap kap" title="${esc(r.kappa || "")}">${r.kappa ? esc(r.kappa.slice(0, 17)) + "…" : ""}</td>
               <td><span class="acts">
                 ${r.type === "file" ? `<button data-act="download" title="download + verify κ">⤓</button>` : ""}
                 <button data-act="share" title="share link">⤴</button>
                 <button data-act="rename" title="rename">✎</button>
                 <button data-act="trash" title="delete">🗑</button>
               </span></td>
-            </tr>`).join("") : `<tr><td colspan="5"><div class="empty">This folder is empty — drop files here or press Upload.</div></td></tr>`) +
+            </tr>`).join("") : `<tr><td colspan="5"><div class="empty">This folder is empty drop files here or press Upload.</div></td></tr>`) +
           `</tbody></table></div>`;
       }
 
@@ -317,8 +317,8 @@
         $("main").innerHTML =
           `<div class="pad">
             <h1 class="hello">Good to see you, ${esc(user.name)}.</h1>
-            <p class="sub">Your serverless cloud — ${u.files} files, ${u.dirs} folders, ${session ? session.peerCount() + " here now" : "private"}.</p>
-            <div class="card"><h3>Storage — content-addressed, deduplicated</h3>
+            <p class="sub">Your serverless cloud ${u.files} files, ${u.dirs} folders, ${session ? session.peerCount() + " here now" : "private"}.</p>
+            <div class="card"><h3>Storage content-addressed, deduplicated</h3>
               <div class="bar"><i style="width:${Math.min(100, u.logical ? 100 * u.uniqueBytes / Math.max(u.logical, 1) : 0)}%"></i></div>
               <div class="kv"><span>logical <b>${fmtSize(u.logical)}</b></span><span>on disk <b>${fmtSize(u.uniqueBytes)}</b></span><span>dedup saved <b>${u.dedupPct.toFixed(1)}%</b></span><span>blocks <b>${u.blocks}</b></span></div>
             </div>
@@ -343,7 +343,7 @@
 
       async function renderPhotos() {
         const imgs = []; for (const [p, n] of fs.tree) if (n.type === "file" && !n.deleted && (n.mime || "").startsWith("image/")) imgs.push({ path: p, ...n });
-        $("main").innerHTML = `<div class="pad"><h1 class="hello">Photos</h1><p class="sub">${imgs.length} image${imgs.length === 1 ? "" : "s"} · content-addressed</p><div class="photos" id="phGrid"></div>${imgs.length ? "" : '<div class="empty">No photos yet — upload images and they appear here.</div>'}</div>`;
+        $("main").innerHTML = `<div class="pad"><h1 class="hello">Photos</h1><p class="sub">${imgs.length} image${imgs.length === 1 ? "" : "s"} · content-addressed</p><div class="photos" id="phGrid"></div>${imgs.length ? "" : '<div class="empty">No photos yet upload images and they appear here.</div>'}</div>`;
         for (const im of imgs) {
           const bytes = await fileBytes(im.path); if (!bytes) continue;
           const url = URL.createObjectURL(new Blob([bytes], { type: im.mime }));
@@ -435,7 +435,7 @@
         const url = URL.createObjectURL(new Blob([bytes], { type: n.mime }));
         const a = document.createElement("a"); a.href = url; a.download = n.name; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        toast(ok ? "✓ κ verified — downloaded " + n.name : "⚠ κ mismatch — refused"); if (ok) log("⤓", `downloaded ${n.name} · κ verified`);
+        toast(ok ? "✓ κ verified downloaded " + n.name : "⚠ κ mismatch refused"); if (ok) log("⤓", `downloaded ${n.name} · κ verified`);
       }
 
       function shareLink(path, kappa, itemType) {
@@ -451,7 +451,7 @@
         await startSession(); shared = true;
         await publishSubtree(path === "/" ? cwd : path);
         const link = shareLink(path, n.kappa || "", n.type === "dir" ? "folder" : "file");
-        $("shareUrl").value = link; $("shareKap").textContent = (n.kappa ? "content address  " + n.kappa : "folder  " + path) + "\nroom secret stays in the #fragment — the relay only ever sees ciphertext on an unguessable topic.";
+        $("shareUrl").value = link; $("shareKap").textContent = (n.kappa ? "content address  " + n.kappa : "folder  " + path) + "\nroom secret stays in the #fragment the relay only ever sees ciphertext on an unguessable topic.";
         $("shareDlg").classList.remove("hidden"); writeHash(); render();
         log("⤴", `shared ${path === "/" ? "your cloud" : path}`);
       }
@@ -463,8 +463,8 @@
       }
       function closeApp() { $("appframe").classList.remove("show"); $("afFrame").src = "about:blank"; }
       function roomFrag(extra) { const hh = new URLSearchParams(); hh.set("k", secret); if (relayUrl) hh.set("r", relayUrl); for (const k in (extra || {})) hh.set(k, extra[k]); return "#" + hh.toString(); }
-      async function launchTalk() { openApp("💬 Talk", "meet.html" + roomFrag(), "same room as this space — serverless E2E"); log("💬", "opened Talk"); }
-      async function launchDocs() { openApp("📝 Docs", "docs.html" + roomFrag({ kind: "writer" }), "Writer · Calc · Impress — co-edit in this room"); log("📝", "opened Docs"); }
+      async function launchTalk() { openApp("💬 Talk", "meet.html" + roomFrag(), "same room as this space serverless E2E"); log("💬", "opened Talk"); }
+      async function launchDocs() { openApp("📝 Docs", "docs.html" + roomFrag({ kind: "writer" }), "Writer · Calc · Impress co-edit in this room"); log("📝", "opened Docs"); }
       async function launchMusic() {
         const tracks = [];
         for (const r of fs.list("/Music").concat(fs.list(cwd))) {
@@ -517,8 +517,8 @@
       $("afClose").addEventListener("click", closeApp);
       $("lbClose").addEventListener("click", () => $("lightbox").classList.remove("show"));
       $("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") $("lightbox").classList.remove("show"); });
-      $("shareCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("shareUrl").value); toast("Link copied — paste it anywhere."); } catch { $("shareUrl").select(); document.execCommand("copy"); } });
-      $("shareSheet").addEventListener("click", async () => { const url = $("shareUrl").value; try { if (navigator.share) { await navigator.share({ title: "Holo Cloud", text: "Open my Holo Cloud — end-to-end encrypted, no account.", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(url); toast("Link copied — paste it anywhere."); } catch {} });
+      $("shareCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("shareUrl").value); toast("Link copied paste it anywhere."); } catch { $("shareUrl").select(); document.execCommand("copy"); } });
+      $("shareSheet").addEventListener("click", async () => { const url = $("shareUrl").value; try { if (navigator.share) { await navigator.share({ title: "Holo Cloud", text: "Open my Holo Cloud end-to-end encrypted, no account.", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(url); toast("Link copied paste it anywhere."); } catch {} });
       $("shareClose").addEventListener("click", () => $("shareDlg").classList.add("hidden"));
       $("settingsBtn").addEventListener("click", () => { $("nameInput").value = user.name; $("relayInput").value = relayUrl; $("settingsDlg").classList.remove("hidden"); });
       $("settingsCloseBtn").addEventListener("click", () => $("settingsDlg").classList.add("hidden"));
@@ -568,7 +568,7 @@
         storeBlocks: async () => (await store.stats()).blocks,
       };
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
 <!-- ── Holo UI standardization — composed from CANONICAL SHELL OBJECTS (apps/ui) ───────────────
        Holo Cloud composes the same first-party shell objects Holo Files does, by their κ via
@@ -585,7 +585,7 @@
       orig.dataset.holoUi = "1";
       const txt = (orig.textContent || "").trim(); if (!txt) return;
       // split "headline — detail" into title + message where the app used an em-dash
-      const m = txt.split(/\s+—\s+/); const title = m[0]; const message = m.slice(1).join(" — ") || null;
+      const m = txt.split(/\s+\s+/); const title = m[0]; const message = m.slice(1).join(" ") || null;
       const s = document.createElement("div"); orig.style.display = "none"; orig.after(s);
       HR.render(s, SHELL.emptystate, { props: { title, message } })
         .catch(() => { orig.style.display = ""; s.remove(); orig.dataset.holoUi = ""; });

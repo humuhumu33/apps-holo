@@ -5,7 +5,7 @@
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A fast, lightweight source-code editor in your browser — tabs, line numbers, syntax highlighting for many languages, and find and replace.",
+  "summary": "A fast, lightweight source-code editor in your browser tabs, line numbers, syntax highlighting for many languages, and find and replace.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "DeveloperApplication",
@@ -37,7 +37,7 @@
       "p": "Editing a quick note or a source file shouldn't need an install, a server, or a network. Open a tab and type."
     },
     {
-      "p": "A fast, lightweight code editor that runs entirely in the browser. The editor engine is CodeMirror 6, vendored byte-for-byte and served from your own machine — no CDN, no telemetry. It opens many files at once in tabs, highlights dozens of languages, and finds and replaces across the document."
+      "p": "A fast, lightweight code editor that runs entirely in the browser. The editor engine is CodeMirror 6, vendored byte-for-byte and served from your own machine no CDN, no telemetry. It opens many files at once in tabs, highlights dozens of languages, and finds and replaces across the document."
     },
     {
       "ul": [
@@ -45,7 +45,7 @@
         "Syntax highlighting for JavaScript, Python, C/C++, HTML, CSS, JSON, Markdown and more",
         "Line numbers, code folding, bracket matching and word wrap",
         "Find and replace (Ctrl+F)",
-        "Served from your own machine — no server, no CDN"
+        "Served from your own machine no server, no CDN"
       ]
     }
   ],
@@ -84,7 +84,7 @@
     {
       "version": "1.0",
       "date": "2026-06-14",
-      "description": "Holo Notepad++ — a fast, lightweight, browser-native source-code editor in the spirit of Notepad++. The editor engine is CodeMirror 6, vendored verbatim and bundled offline (Law L4: no CDN); the host shell adds tabs, a language picker with auto-detection from the file name, line numbers, code folding, bracket matching, word wrap, find and replace, and local session persistence. Serverless and content-addressed (Law L5)."
+      "description": "Holo Notepad++ a fast, lightweight, browser-native source-code editor in the spirit of Notepad++. The editor engine is CodeMirror 6, vendored verbatim and bundled offline (Law L4: no CDN); the host shell adds tabs, a language picker with auto-detection from the file name, line numbers, code folding, bracket matching, word wrap, find and replace, and local session persistence. Serverless and content-addressed (Law L5)."
     }
   ],
   "accent": "#7bd88f"

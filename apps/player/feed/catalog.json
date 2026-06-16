@@ -1,11 +1,11 @@
 {
-  "$comment": "HoloRank candidate catalog — high-quality OPEN-SOURCE video streamed DIRECTLY through Holo Video (the hologram-native WebGPU/HLS/DASH engine), not third-party embeds. Every `src` was verified live (HTTP 200/206 + CORS Access-Control-Allow-Origin + content-type) on 2026-06-11 so the cross-origin fetch works under the page's COEP. All Creative Commons → genuinely ownable (Make native develops to κ). Showcases all four formats Holo Video plays: HLS · DASH · MP4 · WebM.",
+  "$comment": "HoloRank candidate catalog high-quality OPEN-SOURCE video streamed DIRECTLY through Holo Video (the hologram-native WebGPU/HLS/DASH engine), not third-party embeds. Every `src` was verified live (HTTP 200/206 + CORS Access-Control-Allow-Origin + content-type) on 2026-06-11 so the cross-origin fetch works under the page's COEP. All Creative Commons → genuinely ownable (Make native develops to κ). Showcases all four formats Holo Video plays: HLS · DASH · MP4 · WebM.",
   "version": 2,
   "generatedAt": "2026-06-11",
   "topics": ["animation", "scifi", "fantasy", "comedy", "action", "adventure", "surreal", "nature", "music", "focus", "creative-commons", "short-film", "4k"],
   "enrich": {
     "holo-video":   { "topics": ["comedy", "animation", "nature", "creative-commons"], "channel": "Blender Foundation", "quality": 0.82, "blurb": "A gentle giant rabbit turns the tables on three bullying rodents." },
-    "aqz-KE-bpKQ":  { "topics": ["comedy", "animation", "nature", "creative-commons", "4k"], "channel": "Blender", "quality": 0.86, "blurb": "The beloved Blender short, in 60fps 4K — a big bunny's sweet revenge." },
+    "aqz-KE-bpKQ":  { "topics": ["comedy", "animation", "nature", "creative-commons", "4k"], "channel": "Blender", "quality": 0.86, "blurb": "The beloved Blender short, in 60fps 4K a big bunny's sweet revenge." },
     "SkVqJ1SGeL0":  { "topics": ["comedy", "animation", "nature", "creative-commons"], "channel": "Blender Studio", "quality": 0.85, "blurb": "Koro the llama schemes to win a tasty treat from a stubborn gull." },
     "-kf9XnXM4xE":  { "topics": ["music", "focus"], "channel": "Focus Music", "quality": 0.7, "blurb": "Hours of calm instrumental music for deep focus and concentration." }
   },
@@ -22,7 +22,7 @@
       "src": "https://storage.googleapis.com/shaka-demo-assets/sintel-mp4-only/dash.mpd", "poster": "https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg",
       "page": "https://durian.blender.org/", "topics": ["fantasy", "adventure", "animation", "creative-commons", "short-film"], "tags": ["dragon", "epic", "adaptive"], "runtimeSec": 888, "quality": 0.95, "license": "CC BY 3.0" },
 
-    { "id": "bbb4k-webm", "title": "Big Buck Bunny — 4K", "channel": "Blender · Peach", "format": "webm", "type": "video/webm",
+    { "id": "bbb4k-webm", "title": "Big Buck Bunny 4K", "channel": "Blender · Peach", "format": "webm", "type": "video/webm",
       "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm", "poster": "https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg",
       "page": "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm", "topics": ["comedy", "nature", "animation", "creative-commons", "4k", "short-film"], "tags": ["bunny", "vp9", "4k"], "runtimeSec": 634, "quality": 0.9, "license": "CC BY 3.0" },
 

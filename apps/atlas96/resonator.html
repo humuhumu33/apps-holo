@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Atlas 96 — Resonator · the 12,288-cell instrument</title>
+<title>Atlas 96 Resonator · the 12,288-cell instrument</title>
 <style>
   :root{ --bg:#05070b; --panel:#0d1117ee; --line:#1f2730; --ink:#e6edf3; --dim:#8b949e;
          --accent:#46d3c5; --gold:#e8a93c; --ok:#3fb950; --bad:#f85149; --warn:#d29922; }
@@ -85,15 +85,15 @@
 <canvas id="gl"></canvas>
 
 <div id="boot">
-  <h1>Atlas <b>96</b> — Resonator</h1>
+  <h1>Atlas <b>96</b> Resonator</h1>
   <div class="st" id="bootSt">fetching the sealed Φ-Atlas-12288 object…</div>
   <div id="bar"><i id="barFill"></i></div>
   <div class="st" style="opacity:.7">every artifact of this structure is a content address</div>
 </div>
 
 <div class="hud" id="top">
-  <h1>Atlas <b>96</b> — Resonator</h1>
-  <div class="sub">T² = ℤ₄₈ × ℤ₂₅₆ · 12,288 cells · 96 resonance classes — pull it, compress it, pluck it, hear it</div>
+  <h1>Atlas <b>96</b> Resonator</h1>
+  <div class="sub">T² = ℤ₄₈ × ℤ₂₅₆ · 12,288 cells · 96 resonance classes pull it, compress it, pluck it, hear it</div>
   <span class="badge"><span class="dot" id="dot"></span><span id="badge">deriving…</span></span>
 </div>
 
@@ -123,9 +123,9 @@
   <h2>The decidable answer</h2>
   <div class="q">“Since a torus has a simple analytical description, how do we know the model didn’t just
     classify the shape and apply the math formula? Did the 3D mesh actually capture the specific,
-    irregular artifacts?” <small>— the right question to ask of any generated structure</small></div>
-  <p>Here that question has a <b>proof</b>, not an argument. The smooth torus is the formula — shown as the
-    gray ghost below. Everything that departs from it — every kink in a fiber, every hole in the weave —
+    irregular artifacts?” <small> the right question to ask of any generated structure</small></div>
+  <p>Here that question has a <b>proof</b>, not an argument. The smooth torus is the formula shown as the
+    gray ghost below. Everything that departs from it every kink in a fiber, every hole in the weave 
     is a byte of <span class="mono">SHA-256(κ ‖ Φ(p,b))</span>: the content address of the sealed atlas
     object, applied to each of its 12,288 cells. Even the engine that classifies those cells is compiled
     in this tab, from the verbatim upstream source, by Holo Forge. Nothing is inferred from a picture.
@@ -136,7 +136,7 @@
     <button class="ctl" id="ghostBtn" aria-pressed="false">ghost: the bare formula</button>
     <button class="ctl" id="tamperBtn">tamper 1 byte → ?</button>
   </div>
-  <p id="ghostNote" style="display:none">The gray lattice is the parametric torus — all a formula can say.
+  <p id="ghostNote" style="display:none">The gray lattice is the parametric torus all a formula can say.
     The amber whiskers are the residuals the formula cannot produce: <span id="resStat" class="mono"></span>.
     They are not noise; re-derive them from κ and they come back byte-identical.</p>
   <div id="tamperOut"></div>
@@ -151,15 +151,15 @@
 <div id="help"><div class="card">
   <h2 style="margin-top:0">Playing the Resonator</h2>
   <dl>
-    <dt>drag a node</dt><dd>grab one cell and pull — the weave follows</dd>
+    <dt>drag a node</dt><dd>grab one cell and pull the weave follows</dd>
     <dt>shift + drag</dt><dd>grab the whole structure (soft field)</dd>
-    <dt>double-click</dt><dd>pluck a fiber — hear its R96 class (96-EDO)</dd>
+    <dt>double-click</dt><dd>pluck a fiber hear its R96 class (96-EDO)</dd>
     <dt>drag space</dt><dd>orbit · wheel zooms</dd>
-    <dt>squeeze</dt><dd>compress / stretch the whole torus — it buckles and sings</dd>
+    <dt>squeeze</dt><dd>compress / stretch the whole torus it buckles and sings</dd>
     <dt>1D 2D 3D 4D</dt><dd>morph the SAME 12,288 cells: cycle → sheet → torus → Clifford torus in S³</dd>
     <dt>sonify</dt><dd>strain per resonance class → 96 microtonal partials (220·2^(c/96) Hz)</dd>
     <dt>res</dt><dd>render resolution: auto (adapts to your hardware) · native · 8K supersample</dd>
-    <dt>⛶</dt><dd>fullscreen immersion — the chrome fades while you play</dd>
+    <dt>⛶</dt><dd>fullscreen immersion the chrome fades while you play</dd>
   </dl>
   <div style="text-align:right"><button class="ctl" id="helpClose">close</button></div>
 </div></div>
@@ -199,7 +199,7 @@ const [atlas, receipt, moduleBytes, srcBuf, forgeReceipt, compilerBytes] = await
 
 // ── the NATIVE engine: compile the verbatim upstream C in THIS tab with Holo Forge, and verify
 //    the whole κ-transform against the sealed build receipt (κ source ⊕ compiler ⊕ flags → κ artifact)
-setBoot("compiling the atlas engine — Holo Forge…", 0.04);
+setBoot("compiling the atlas engine Holo Forge…", 0.04);
 let X = null, engineOk = false;
 try {
   const FLAGS = { lang: "holo-c", target: "wasm-core-2.0", optimize: false };
@@ -233,7 +233,7 @@ let dna, rebound = false;
   const cached = await loadCachedDNA();
   if (cached && (await kOf(cached)) === structKappa) { dna = cached; rebound = true; }   // O(1): one hash, no derivation
   else {
-    dna = await AG.deriveDNA(atlas.id, (f) => setBoot(`Φ-addressing the boundary — ${Math.round(f * N).toLocaleString()} / 12,288 cells`, 0.08 + f * 0.84));
+    dna = await AG.deriveDNA(atlas.id, (f) => setBoot(`Φ-addressing the boundary ${Math.round(f * N).toLocaleString()} / 12,288 cells`, 0.08 + f * 0.84));
     saveCachedDNA(dna);
   }
 }
@@ -259,13 +259,13 @@ function renderChecks(extra = "") {
     [rebound ? `structure rebound O(1) by κ · bytes match the receipt${extra}` : "12,288-cell structure DNA re-derived here · κ matches the receipt", proof.structure, structKappa],
     ["the derivation module's bytes match the pinned κ", proof.derivation, receipt["hosr:derivation"]],
     ["the PROV-O receipt re-derives its own did", proof.receipt, receipt.id],
-    [`the atlas engine compiled IN THIS TAB by Holo Forge ${FORGE_VERSION} re-derives the sealed build receipt`, proof.engine, forgeReceipt["prov:generated"]?.["@id"] || "—"],
+    [`the atlas engine compiled IN THIS TAB by Holo Forge ${FORGE_VERSION} re-derives the sealed build receipt`, proof.engine, forgeReceipt["prov:generated"]?.["@id"] || ""],
   ];
   $("checks").innerHTML = CHECKS.map(([t, ok, k]) =>
     `<div><span class="dot ${ok ? "ok" : "bad"}"></span><span>${t}<br><span class="kk mono">${String(k).slice(0, 44)}…</span></span></div>`).join("");
 }
 renderChecks();
-$("proofFoot").textContent = `0 free parameters · 0 RNG calls · ${receipt["hosr:fibers"].toLocaleString()} fibers · ${receipt["hosr:holes"].toLocaleString()} holes — all decided by address bytes`;
+$("proofFoot").textContent = `0 free parameters · 0 RNG calls · ${receipt["hosr:fibers"].toLocaleString()} fibers · ${receipt["hosr:holes"].toLocaleString()} holes all decided by address bytes`;
 
 // on an O(1) rebind, ALSO re-derive everything in the background, so the proof stays absolute
 let fullDerive = Promise.resolve(!rebound);
@@ -755,8 +755,8 @@ async function tamper() {
     if (diff) changed++; }
   const dot = $("dot"), badge = $("badge"), prevBadge = badge.innerHTML;
   setStructure(tdna); dot.className = "dot bad";
-  badge.innerHTML = `tampered: identity mismatch ✗ · <b>${changed.toLocaleString()}/12,288</b> cells differ — refused`;
-  $("tamperOut").innerHTML = `Ψ for Φ — one codepoint. Result: <b class="bad">identity mismatch (refused)</b> ·
+  badge.innerHTML = `tampered: identity mismatch ✗ · <b>${changed.toLocaleString()}/12,288</b> cells differ refused`;
+  $("tamperOut").innerHTML = `Ψ for Φ one codepoint. Result: <b class="bad">identity mismatch (refused)</b> ·
     <b>${changed.toLocaleString()} / 12,288</b> cells re-derive differently · the weave you just saw rearrange
     is the impostor's. A parametric torus would shrug; a content-addressed one <b class="ok">refuses</b>.`;
   setTimeout(() => { setStructure(dna); dot.className = "dot " + (proofOk ? "ok" : "bad");
@@ -912,7 +912,7 @@ window.__resonator = {
 </script>
 <!-- Holo UI — upstream canonical UI engine + token contract (ADR-0030/0057): the holospace shell's
      canonical UI parameters (text-size floor, palette, density, accent) propagate to this instance. -->
-<link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
-<script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+<link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
+<script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>

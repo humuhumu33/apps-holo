@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Holo Atlas is a pure static page (WebCrypto + same-origin reads of the content-addressed
          indices). No SharedArrayBuffer, so — like Cloud/Docs — it omits the COI service worker. -->
-    <title>Holo Atlas — the content-addressed map of every holospace</title>
-    <meta name="description" content="Holo Atlas — the community map of the Hologram OS ecosystem, native to the UOR content-addressable substrate. It maps content truth, not popularity: every holospace's identity is its did:holo, its integrity is re-derived live in your tab (Law L5), and its place on the map is the real shared-dependency graph the store dedups (Law L3). Self-updating, self-verifying, autonomous." />
+    <title>Holo Atlas the content-addressed map of every holospace</title>
+    <meta name="description" content="Holo Atlas the community map of the Hologram OS ecosystem, native to the UOR content-addressable substrate. It maps content truth, not popularity: every holospace's identity is its did:holo, its integrity is re-derived live in your tab (Law L5), and its place on the map is the real shared-dependency graph the store dedups (Law L3). Self-updating, self-verifying, autonomous." />
     <link rel="icon" href="/.holo/sha256/d6b1ebebae5132c2a1169af9c2094776a80d13e0169e2be8a0c1ad82e5acbd19.png" data-holo-shared="favicon.png" />
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <link rel="stylesheet" href="/.holo/sha256/af0f2b5ff47f414281246d8e8e786edc6302bed6731174897f74f105dd2f93f3.css" data-holo-shared="holo-phi.css" />
     <style>
       :root {
@@ -130,7 +130,7 @@
   <body>
     <div id="bar">
       <span class="brand"><span class="logo"><holo-icon name="map-2" set="tabler" size="18" label="Holo Atlas"></holo-icon></span> Holo Atlas</span>
-      <span class="k mono" id="selfk" title="the atlas's own identity — click to copy">did:holo:…</span>
+      <span class="k mono" id="selfk" title="the atlas's own identity click to copy">did:holo:…</span>
       <span class="pill" id="selfv">self-verify…</span>
       <span class="sp"></span>
       <span id="stats"></span>
@@ -141,7 +141,7 @@
         <button data-v="map" class="on"><holo-icon name="affiliate" set="tabler" size="15"></holo-icon> Constellation</button>
         <button data-v="grid"><holo-icon name="layout-grid" set="tabler" size="15"></holo-icon> Directory</button>
       </span>
-      <input type="search" id="q" placeholder="Search holospaces — name, summary, spec, keyword…" />
+      <input type="search" id="q" placeholder="Search holospaces name, summary, spec, keyword…" />
       <select id="sort" title="sort">
         <option value="name">Name</option>
         <option value="size">Size (bytes)</option>
@@ -170,9 +170,9 @@
     </div>
 
     <div id="foot">
-      <span><b>Self-updating</b> — reads <code>apps/index.jsonld</code> live</span>
-      <span><b>Self-verifying</b> — re-derives every κ in-tab (Law L5)</span>
-      <span><b>Autonomous</b> — no server, no external API</span>
+      <span><b>Self-updating</b> reads <code>apps/index.jsonld</code> live</span>
+      <span><b>Self-verifying</b> re-derives every κ in-tab (Law L5)</span>
+      <span><b>Autonomous</b> no server, no external API</span>
       <span class="sp" style="margin-left:auto"></span>
       <span id="sealed"></span>
     </div>
@@ -180,7 +180,7 @@
     <!-- shared, content-addressed modules (rewritten by gen-imports to /.holo/sha256/…) -->
     <script type="module" src="/.holo/sha256/ae2f0809078dc2eacfb8f3b4f114922e71b603b9ff1098fbdb203baeaac32335.js" data-holo-shared="holo-object.js"></script>
     <script type="module" src="/.holo/sha256/75b93545eb16cd99930ec93066d090ebabec99904f4cd7448ff0873980860990.js" data-holo-shared="holo-atlas.js"></script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
     <script src="/.holo/sha256/6e5f645bee89ca4ffd9a9ea22ee05de4fb6e422d9e4ae61872c37a8134b1ca8b.js" data-holo-shared="holo-icons.js" defer></script>
     <script src="/.holo/sha256/92dcac0de44530fe7a198607bd3daf734e02119a3c9c1ba15b871f8fc3c0782f.js" data-holo-shared="holo-manage.js" defer></script>
 
@@ -351,22 +351,22 @@
       async function openDetail(rec) {
         const d = $("#detail"); const slug = slugOf(rec.id, rec.name);
         const launch = "../" + rec.dir + "/index.html";
-        const doorRow = (nm, on, href, extra) => `<div class="doorrow"><span class="nm">${nm}</span><span class="st ${on ? "on" : "off"}">${on ? "● present" : "○ —"}</span>${on && href ? ` <a href="${href}" target="_blank" rel="noopener" style="margin-left:auto">${extra || "open"}</a>` : `<span style="margin-left:auto;color:var(--dim)">${extra || ""}</span>`}</div>`;
+        const doorRow = (nm, on, href, extra) => `<div class="doorrow"><span class="nm">${nm}</span><span class="st ${on ? "on" : "off"}">${on ? "● present" : "○ "}</span>${on && href ? ` <a href="${href}" target="_blank" rel="noopener" style="margin-left:auto">${extra || "open"}</a>` : `<span style="margin-left:auto;color:var(--dim)">${extra || ""}</span>`}</div>`;
         d.innerHTML =
           `<div class="dh"><span class="dot" style="background:${esc(rec.accent || "var(--accent)")}"></span>` +
           `<div class="t"><h2>${esc(rec.name)}</h2><div class="meta">${esc(rec.id)} · v${esc(rec.version)} · ${esc(rec.category)}</div></div>` +
           `<button class="x" id="dx">✕</button></div>` +
           `<div class="body">` +
-            `<div class="sec"><h3>Identity — did:holo (Law L5)</h3><div class="idbox"><div class="kfull">${esc(rec.root)}</div>` +
+            `<div class="sec"><h3>Identity did:holo (Law L5)</h3><div class="idbox"><div class="kfull">${esc(rec.root)}</div>` +
               `<div class="verline" id="ver"><span class="tick dim">⟳</span> re-deriving ${rec.closure.length} closure objects in your tab…</div></div></div>` +
             `<div class="sec"><p style="margin:0;color:var(--dim)">${esc(rec.summary)}</p></div>` +
             `<div class="sec"><div class="statgrid">` +
               `<div class="stat"><div class="lab">closure</div><div class="val">${rec.files} files</div></div>` +
               `<div class="stat"><div class="lab">size</div><div class="val">${fmtBytes(rec.bytes)}</div></div>` +
               `<div class="stat"><div class="lab">own / shared</div><div class="val">${rec.ownFiles} / ${rec.sharedFiles}</div></div>` +
-              `<div class="stat"><div class="lab">apps-witness</div><div class="val">${rec.witnessOk === true ? "✓ green" : rec.witnessOk === false ? "✗ red" : "—"}</div></div>` +
+              `<div class="stat"><div class="lab">apps-witness</div><div class="val">${rec.witnessOk === true ? "✓ green" : rec.witnessOk === false ? "✗ red" : ""}</div></div>` +
             `</div></div>` +
-            (rec.specs.length ? `<div class="sec"><h3>Conformance — ${rec.specCount} spec${rec.specCount === 1 ? "" : "s"}</h3><div class="tags">${rec.specs.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div></div>` : "") +
+            (rec.specs.length ? `<div class="sec"><h3>Conformance ${rec.specCount} spec${rec.specCount === 1 ? "" : "s"}</h3><div class="tags">${rec.specs.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div></div>` : "") +
             `<div class="sec"><h3>Agent doors</h3>` +
               doorRow("NANDA", rec.doors.nanda.present, `nanda/agents/${slug}.json`, rec.doors.nanda.agent_name || "") +
               doorRow("A2A", rec.doors.a2a.present, `a2a/cards/${slug}.json`, "AgentCard") +
@@ -378,7 +378,7 @@
               (rec.license ? `<span class="tag">${esc(rec.license)}</span>` : "") +
               (rec.homepage ? `<a class="tag" href="${esc(rec.homepage)}" target="_blank" rel="noopener">homepage ↗</a>` : "") +
             `</div></div>` +
-            `<details class="clo"><summary>closure — ${rec.closure.length} content-addressed objects</summary>` +
+            `<details class="clo"><summary>closure ${rec.closure.length} content-addressed objects</summary>` +
               `<table class="clo"><thead><tr><th>path</th><th>κ</th><th>bytes</th><th></th></tr></thead><tbody id="clob">` +
               rec.closure.map((e, i) => `<tr><td class="p" title="${esc(e.path)}">${esc(e.path)}</td><td class="k">${esc((e.kappa || "").split(":").pop().slice(0, 8))}</td><td>${e.bytes}</td><td id="cl${i}"></td></tr>`).join("") +
               `</tbody></table></details>` +
@@ -389,8 +389,8 @@
         // live re-derivation
         const v = await verifyApp(rec); const line = $("#ver");
         if (line) line.innerHTML = v.reDerives
-          ? `<span class="tick ok">✓</span> re-derives — all ${v.total} objects hash to their κ (Law L5)`
-          : `<span class="tick bad">✗</span> ${v.ok}/${v.total} re-derive${v.bad.length ? " — mismatch: " + esc(v.bad[0]) : ""}`;
+          ? `<span class="tick ok">✓</span> re-derives all ${v.total} objects hash to their κ (Law L5)`
+          : `<span class="tick bad">✗</span> ${v.ok}/${v.total} re-derive${v.bad.length ? " mismatch: " + esc(v.bad[0]) : ""}`;
         rec.closure.forEach((e, i) => { const cell = $("#cl" + i); if (cell) cell.innerHTML = v.bad.includes(e.path) ? '<span class="tick bad">✗</span>' : '<span class="tick ok">✓</span>'; });
       }
 
@@ -408,8 +408,8 @@
       }
       async function selfVerify() {
         const me = state.model.apps.find((a) => a.id === "org.hologram.HoloAtlas") || state.model.apps.find((a) => a.dir === "atlas");
-        if (!me) { $("#selfk").textContent = "did:holo:… (atlas not yet locked)"; $("#selfv").textContent = "—"; return; }
-        $("#selfk").textContent = short(me.root); $("#selfk").title = me.root + " — click to copy";
+        if (!me) { $("#selfk").textContent = "did:holo:… (atlas not yet locked)"; $("#selfv").textContent = ""; return; }
+        $("#selfk").textContent = short(me.root); $("#selfk").title = me.root + " click to copy";
         $("#selfk").onclick = () => navigator.clipboard && navigator.clipboard.writeText(me.root);
         const v = await verifyApp(me); const pill = $("#selfv");
         pill.className = "pill " + (v.reDerives ? "ok" : "bad");
@@ -447,7 +447,7 @@
           renderStats(); applyFilters(); setView("map");
           selfVerify(); showSealed();
         } catch (err) {
-          $("#boot").innerHTML = "could not load the atlas — " + esc(err.message);
+          $("#boot").innerHTML = "could not load the atlas " + esc(err.message);
         }
       })();
     </script>

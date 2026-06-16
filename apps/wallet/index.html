@@ -7,7 +7,7 @@
     <meta name="description" content="Holo Wallet Tether's Wallet Development Kit, hologram-native. One BIP-39 seed projects to every chain (BIP-44 / SLIP-0010): Ethereum and every EVM network, Bitcoin, Solana. Self-custodial, content-addressed, serverless. Your seed is your identity (one did:key). Humans and AI agents share it agents read freely, but every spend is gated by your tap. 100% UOR, no CDN, no server." />
     <script src="coi-serviceworker.min.js"></script>
     <link rel="stylesheet" href="/.holo/sha256/c4414e9c61a6ae6b8c19145dddbbe24c68bea83784666434a94cf033b06cc483.css" data-holo-shared="holo-theme.css" />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       /* Holo Wallet — Rabby-grade UX, hologram-native. Rabby's information architecture (dashboard →
          action row → routed sheets → a full-screen pre-sign approval) rebuilt in the OS idiom and bound
@@ -276,9 +276,9 @@
   <body>
     <div id="bar">
       <span class="brand"><span class="mk">◈</span> Holo Wallet</span>
-      <span class="pill" id="verPill" title="Law L5: every address is re-derived from your seed in this tab (BIP-44 / SLIP-0010)">κ </span>
+      <span class="pill" id="verPill" title="Law L5: every address is re-derived from my seed in this tab (BIP-44 / SLIP-0010)">κ </span>
       <span class="sp"></span>
-      <button class="iconbtn hidden" id="sitesBtn" title="Connected sites who can ask your wallet to sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
+      <button class="iconbtn hidden" id="sitesBtn" title="Connected sites who can ask my wallet to sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
       <button class="iconbtn hidden" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="iconbtn" id="fsBtn" title="Fullscreen (f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
@@ -289,7 +289,7 @@
         <div class="ucol">
           <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="shg2" x1="0" y1="0" x2="1" y2="1"><stop class="a" offset="0"/><stop class="b" offset="1"/></linearGradient></defs><path fill="url(#shg2)" d="M12 2l8 3v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3z"/></svg>
           <h1 style="font-size:1.5rem">Sign in to <span class="grad">Hologram</span></h1>
-          <p class="lede" style="max-width:19rem">One tap creates your self-custodial wallet every chain, no password, no server. Your identity is a content address only you can re-derive.</p>
+          <p class="lede" style="max-width:19rem">One tap creates my self-custodial wallet every chain, no password, no server. My identity is a content address only I can re-derive.</p>
           <button class="btn bio" id="signInBio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3 0 5-1 7M7.5 8.5a5 5 0 0 1 9 2.5c0 3-.5 5-1.5 7M5 11a7 7 0 0 1 12-5M9.5 12c0 4 0 6-1.5 8M12 15v2"/></svg> Sign in with Biometrics</button>
           <p class="muted" id="welcomeErr"></p>
           <a href="#" id="importBtn" class="muted">I already have a recovery phrase</a>
@@ -301,7 +301,7 @@
       </section>
 
       <section id="view-create" class="wrap hidden" style="max-width:32rem">
-        <h2>Your Secret Recovery Phrase</h2>
+        <h2>My Secret Recovery Phrase</h2>
         <p class="muted">Write these 12 words down in order and keep them offline. Anyone with them controls the wallet. They are the <b>only</b> backup there is no server and no reset.</p>
         <div class="seedgrid" id="seedgrid"></div>
         <p class="warn">⚠ Never share your Secret Recovery Phrase. Holo Wallet will never ask for it.</p>
@@ -358,7 +358,7 @@
         <div id="cat-money" class="cat-pane">
         <div class="mm-head">
           <button class="netpill" id="netPill" title="Switch network"><span class="ndot" id="netDot"></span><span id="netName">All Networks</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button class="acctpill" id="acctPill" title="Copy your address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key </span></span></button>
+          <button class="acctpill" id="acctPill" title="Copy my address"><span class="av" id="acctAv">◈</span><span class="anm"><b id="acctName">Account 0</b><span class="did mono" id="walletDid">did:key </span></span></button>
         </div>
 
         <div class="mm-bal">
@@ -391,7 +391,7 @@
           <div class="empty-pane">
             <div class="ei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></div>
             <b>No NFTs yet</b>
-            <p class="muted">NFT discovery isn’t wired to the Holo engine yet. When it is, your collectibles appear here content-addressed and verifiable.</p>
+            <p class="muted">NFT discovery isn’t wired to the Holo engine yet. When it is, my collectibles appear here content-addressed and verifiable.</p>
           </div>
         </div>
 
@@ -402,9 +402,9 @@
         </div>
         </div><!-- /cat-money -->
 
-        <div id="cat-identity" class="cat-pane hidden"><div class="cat-head"><h2>Identity</h2><p>Your one sovereign key. Everything else is signed by it.</p></div><div id="catBody-identity" class="cat-body"></div></div>
-        <div id="cat-data" class="cat-pane hidden"><div class="cat-head"><h2>Data</h2><p>Your data lives here. Nothing leaves unless you allow it.</p></div><div id="catBody-data" class="cat-body"></div></div>
-        <div id="cat-intel" class="cat-pane hidden"><div class="cat-head"><h2>Intelligence</h2><p>Your private AI — create, ask and act, on your machine.</p></div><div id="catBody-intel" class="cat-body"></div></div>
+        <div id="cat-identity" class="cat-pane hidden"><div class="cat-head"><h2>Identity</h2><p>My one sovereign key. Everything else is signed by it.</p></div><div id="catBody-identity" class="cat-body"></div></div>
+        <div id="cat-data" class="cat-pane hidden"><div class="cat-head"><h2>Data</h2><p>My data lives here. Nothing leaves unless I allow it.</p></div><div id="catBody-data" class="cat-body"></div></div>
+        <div id="cat-intel" class="cat-pane hidden"><div class="cat-head"><h2>Intelligence</h2><p>My private AI — create, ask and act, on my machine.</p></div><div id="catBody-intel" class="cat-body"></div></div>
         <div id="cat-compute" class="cat-pane hidden"><div class="cat-head"><h2>Compute</h2><p>The machine that’s yours — exactly what it can do.</p></div><div id="catBody-compute" class="cat-body"></div></div>
         <div id="cat-network" class="cat-pane hidden"><div class="cat-head"><h2>Network</h2><p>Connect peer-to-peer — a link, no server, no middleman.</p></div><div id="catBody-network" class="cat-body"></div></div>
       </section>
@@ -1134,6 +1134,6 @@
       boot();
       window.__holoWallet = wallet; // for the browser witness
     </script>
-    <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+    <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>

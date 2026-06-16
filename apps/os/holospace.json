@@ -1,5 +1,5 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloOS",
   "name": "Hologram OS",
   "type": [
@@ -43,7 +43,7 @@
     },
     {
       "ul": [
-        "A real Debian rootfs — apt, bash, coreutils",
+        "A real Debian rootfs apt, bash, coreutils",
         "A persistent, writable filesystem",
         "No install, no server",
         "A genuine shell, not an emulation"

@@ -1,12 +1,12 @@
 {
-  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs — edit the catalog, not here.",
+  "$comment": "Generated from the hub catalog by tools/gen-app-defs.mjs edit the catalog, not here.",
   "id": "org.hologram.HoloMusic",
   "name": "Holo Music",
   "type": [
     "schema:SoftwareApplication",
     "schema:WebApplication"
   ],
-  "summary": "A content-addressed music library — and the whole internet as one.",
+  "summary": "A content-addressed music library and the whole internet as one.",
   "entry": "index.html",
   "icon": "icon.svg",
   "applicationCategory": "MultimediaApplication",

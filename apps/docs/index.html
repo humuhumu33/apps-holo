@@ -7,8 +7,8 @@
          service-worker shim: it stays a pure static page (WebCrypto + WebSocket only),
          which keeps it lean and avoids a caching service worker between edits. -->
     <title>Holo Docs</title>
-    <meta name="description" content="Holo Docs — a completely serverless, end-to-end-encrypted, content-addressed office suite (Writer · Calc · Impress) with Google-Docs-style real-time multi-user collaboration. Runs entirely in the tab; a saved document IS its content address (holo://κ)." />
-    <link rel="stylesheet" href="/.holo/sha256/c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210.css" data-holo-shared="holo-mobile.css" />
+    <meta name="description" content="Holo Docs a completely serverless, end-to-end-encrypted, content-addressed office suite (Writer · Calc · Impress) with Google-Docs-style real-time multi-user collaboration. Runs entirely in the tab; a saved document IS its content address (holo://κ)." />
+    <link rel="stylesheet" href="/.holo/sha256/b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9.css" data-holo-shared="holo-mobile.css" />
     <style>
       :root { color-scheme: dark; --bg:var(--holo-bg); --panel:var(--holo-surface); --line:var(--holo-border); --dim:var(--holo-ink-dim); --ink:var(--holo-ink);
         --accent:var(--holo-accent); --pull:#d2a8ff; --blue:var(--holo-accent); --ok:var(--holo-ok); --warn:var(--holo-warn); --bad:var(--holo-danger); --paper:var(--holo-surface); }
@@ -111,22 +111,22 @@
       <span class="kind" id="kindLabel"></span>
       <span class="k" id="kaddr" title="this holospace's own content address (Law L5: the served bytes re-derive to it)">holo://office</span>
       <span class="ver" id="ver" title="the served page re-derives to its content hash"></span>
-      <span class="sec" id="sec" title="all edits are end-to-end encrypted (AES-GCM, room key from the link secret) + content-addressed on a content-blind relay — no document server">🔒 serverless · E2E</span>
-      <span class="shared" id="shared" title="shared mode — multiple authors edit live (LibreOffice 'Share Document'); shown on the title bar exactly as LibreOffice marks a shared document">👥 <span id="pcount">1</span> · <span class="smode">(shared)</span><span class="ro" id="roBadge" style="display:none" title="this document is locked by another author — opened read-only (LibreOffice file-lock model)"> · (read-only)</span><span class="lock" title="single-writer file lock held"> · 🔒 locked</span></span>
+      <span class="sec" id="sec" title="all edits are end-to-end encrypted (AES-GCM, room key from the link secret) + content-addressed on a content-blind relay no document server">🔒 serverless · E2E</span>
+      <span class="shared" id="shared" title="shared mode multiple authors edit live (LibreOffice 'Share Document'); shown on the title bar exactly as LibreOffice marks a shared document">👥 <span id="pcount">1</span> · <span class="smode">(shared)</span><span class="ro" id="roBadge" style="display:none" title="this document is locked by another author opened read-only (LibreOffice file-lock model)"> · (read-only)</span><span class="lock" title="single-writer file lock held"> · 🔒 locked</span></span>
       <span class="sp"></span>
       <span class="peers" id="peers" title="collaborators in this document"></span>
       <button id="newBtn" title="new document">＋ New</button>
       <button id="openBtn" title="open a document by its content address (holo://κ)">📂 Open</button>
       <button id="importBtn" title="import a Word/Excel/PowerPoint (.docx/.xlsx/.pptx) or OpenDocument (.odt/.ods/.odp) file">⇪ Import</button>
       <input id="importFile" type="file" accept=".docx,.xlsx,.pptx,.odt,.ods,.odp,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.spreadsheet,application/vnd.oasis.opendocument.presentation" style="display:none" />
-      <button id="saveBtn" class="cta" title="save — mints the document's content address (holo://κ)">💾 Save</button>
+      <button id="saveBtn" class="cta" title="save mints the document's content address (holo://κ)">💾 Save</button>
       <button id="exportBtn" title="export">⤓ Export</button>
-      <button id="inviteBtn" title="copy the invite link (carries the room secret in the URL fragment — never sent to any server)">⤴ Invite</button>
+      <button id="inviteBtn" title="copy the invite link (carries the room secret in the URL fragment never sent to any server)">⤴ Invite</button>
       <button id="settingsBtn" title="identity &amp; sharing settings">⚙</button>
     </div>
 
     <div id="apptoolbar"></div>
-    <div id="robanner"><span>🔒 <b id="roby">Another author</b> holds the single-writer lock — this document is open <b>read-only</b>.</span><button id="roCopy" class="cta" title="open a copy for editing (a new document)">✎ Edit a copy</button><button id="roDismiss" title="keep read-only">Dismiss</button></div>
+    <div id="robanner"><span>🔒 <b id="roby">Another author</b> holds the single-writer lock this document is open <b>read-only</b>.</span><button id="roCopy" class="cta" title="open a copy for editing (a new document)">✎ Edit a copy</button><button id="roDismiss" title="keep read-only">Dismiss</button></div>
     <div id="wrap"><div id="editorhost"></div></div>
     <div id="statusbar">
       <span class="doca" id="doca" title="this document's content address (its hologram-native URL)">unsaved</span>
@@ -184,8 +184,8 @@
           <div class="field"><label>Display name</label><input id="nameEdit" type="text" maxlength="40" /></div>
           <div class="field" style="flex:0 0 auto"><label for="colorInput">Color</label><input id="colorEdit" type="color" /></div>
         </div>
-        <div class="field"><label><input type="checkbox" id="lockChk" /> Single-writer file lock (Writer/Impress model — others read-only)</label>
-          <p class="mut" id="lockInfo">Off — shared mode: everyone edits live (Calc multi-user model). The lock is advisory, like LibreOffice’s file lock.</p></div>
+        <div class="field"><label><input type="checkbox" id="lockChk" /> Single-writer file lock (Writer/Impress model others read-only)</label>
+          <p class="mut" id="lockInfo">Off shared mode: everyone edits live (Calc multi-user model). The lock is advisory, like LibreOffice’s file lock.</p></div>
         <div class="field"><label><input type="checkbox" id="trackChk" /> Record changes (Track Changes)</label></div>
         <button class="btn ghost" id="settingsClose">Done</button>
       </div>
@@ -279,7 +279,7 @@
       async function makeSync() {
         const sync = relayUrl.startsWith("ws") ? new WsKappaSync(relayUrl) : new BrokerKappaSync(DEFAULT_BROKER);
         const ok = await Promise.race([sync.ready.then(() => true).catch(() => false), new Promise((r) => setTimeout(() => r(false), 3500))]);
-        if (!ok) { try { sync.close && sync.close(); } catch {} toast("offline — editing locally; saves are content-addressed (holo://κ)"); return new OfflineSync(); }
+        if (!ok) { try { sync.close && sync.close(); } catch {} toast("offline editing locally; saves are content-addressed (holo://κ)"); return new OfflineSync(); }
         return sync;
       }
 
@@ -307,8 +307,8 @@
       function refreshLockUI() {
         const L = lockHolder(); document.body.classList.toggle("locked", !!L);
         $("lockChk").checked = !!L; const ro = isReadOnly();
-        $("lockInfo").textContent = !L ? "Off — shared mode: everyone edits live (Calc multi-user model). The lock is advisory."
-          : (ro ? "Read-only — " + (L.name || "another author") + " holds the lock." : "You hold the single-writer lock.");
+        $("lockInfo").textContent = !L ? "Off shared mode: everyone edits live (Calc multi-user model). The lock is advisory."
+          : (ro ? "Read-only " + (L.name || "another author") + " holds the lock." : "You hold the single-writer lock.");
         $("roBadge").style.display = ro ? "" : "none";
         if (ro && L) $("roby").textContent = L.name || "Another author";
         document.body.classList.toggle("show-ro", ro && !roDismissed);
@@ -393,11 +393,11 @@
           if (session) { // already editing → open the import as its own new document (new room) in a tab
             const id = Math.random().toString(16).slice(2, 10); try { localStorage.setItem("holo-docs-copy:" + id, JSON.stringify(snapshot)); } catch {}
             const u = new URL(location.href); u.search = "?copy=" + id; u.hash = ""; const w = window.open(u.toString(), "_blank");
-            toast(w ? "imported " + f.name + " — opened in a new tab" : "imported — allow pop-ups to open it"); return;
+            toast(w ? "imported " + f.name + " opened in a new tab" : "imported allow pop-ups to open it"); return;
           }
           if (!user.name) user.name = "Guest-" + Math.random().toString(16).slice(2, 6);
           kind = k; $("setup").classList.add("hidden"); await startSession(snapshot); markDirty();
-          toast("imported " + f.name + " — co-edit live; Save mints its holo://κ");
+          toast("imported " + f.name + " co-edit live; Save mints its holo://κ");
         } catch (err) { console.warn(err); toast("import failed: " + (err.message || err)); }
       }
       $("openCancel").addEventListener("click", () => $("openDlg").classList.add("hidden"));
@@ -410,8 +410,8 @@
       async function invite() {
         if (session && !lastSaved) await session.save();
         const url = location.href;
-        try { if (navigator.share) { await navigator.share({ title: "Holo Docs — edit with me", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-        try { await navigator.clipboard.writeText(url); toast("invite link copied — anyone who opens it co-edits live"); } catch { window.prompt && window.prompt("Invite link:", url); }
+        try { if (navigator.share) { await navigator.share({ title: "Holo Docs edit with me", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(url); toast("invite link copied anyone who opens it co-edits live"); } catch { window.prompt && window.prompt("Invite link:", url); }
       }
 
       function renderRecent() {
@@ -429,9 +429,9 @@
         else { navigator.clipboard && navigator.clipboard.writeText(u.toString()).catch(() => {}); window.location.href = u.toString(); window.location.reload(); }
       }
 
-      const NATIVE_FORMATS = { writer: [["docx", "Word (.docx — OOXML, ISO/IEC 29500)"], ["odt", "OpenDocument Text (.odt — ODF, ISO/IEC 26300)"]],
-        calc: [["xlsx", "Excel (.xlsx — OOXML)"], ["ods", "OpenDocument Spreadsheet (.ods — ODF)"]],
-        impress: [["pptx", "PowerPoint (.pptx — OOXML)"], ["odp", "OpenDocument Presentation (.odp — ODF)"]] };
+      const NATIVE_FORMATS = { writer: [["docx", "Word (.docx OOXML, ISO/IEC 29500)"], ["odt", "OpenDocument Text (.odt ODF, ISO/IEC 26300)"]],
+        calc: [["xlsx", "Excel (.xlsx OOXML)"], ["ods", "OpenDocument Spreadsheet (.ods ODF)"]],
+        impress: [["pptx", "PowerPoint (.pptx OOXML)"], ["odp", "OpenDocument Presentation (.odp ODF)"]] };
       const INTEROP_FMTS = new Set(["docx", "odt", "xlsx", "ods", "pptx", "odp"]);
       function openExport() {
         const k = session ? session.doc.kind : kind;
@@ -481,7 +481,7 @@
         if (copyId) {
           let snap = null; try { snap = JSON.parse(localStorage.getItem("holo-docs-copy:" + copyId)); } catch {}
           if (snap) { kind = snap.kind || kind; if (!user.name) user.name = "Guest-" + Math.random().toString(16).slice(2, 6);
-            $("setup").classList.add("hidden"); await startSession(snap); markDirty(); toast("editing a copy — a new, independent document");
+            $("setup").classList.add("hidden"); await startSession(snap); markDirty(); toast("editing a copy a new, independent document");
             try { localStorage.removeItem("holo-docs-copy:" + copyId); } catch {} return; }
         }
         if (openDocCA) {
@@ -524,6 +524,6 @@
         const hh = new URLSearchParams(); hh.set("k", m.room || secret); if (m.relay) hh.set("r", m.relay); if (m.doc) hh.set("doc", m.doc); if (m.kind) hh.set("kind", m.kind);
         location.hash = hh.toString(); location.reload(); });
     </script>
-      <script src="/.holo/sha256/ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7.js" data-holo-shared="holo-theme.js"></script>
+      <script src="/.holo/sha256/604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d.js" data-holo-shared="holo-theme.js"></script>
 </body>
 </html>
