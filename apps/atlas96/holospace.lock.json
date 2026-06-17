@@ -3,18 +3,18 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:c5b97c2a1496c0eac3486daa93f7e92493aba75d5ed0c082e84fa7e586bb9b71",
+  "root": "did:holo:sha256:59d1fe34c12680dcafea46619b97cb121f218d013b2e260ec2850474a34d6f0b",
   "identifier": "org.hologram.HoloAtlas96",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 11121,
-    "page": 43,
-    "byte": 113,
-    "r96": 17,
-    "phi": 11121
+    "cell": 3851,
+    "page": 15,
+    "byte": 11,
+    "r96": 11,
+    "phi": 3851
   },
   "files": 26,
   "closure": {
@@ -64,12 +64,12 @@
       ]
     },
     "apps/atlas96/holospace.json": {
-      "kappa": "did:holo:sha256:d2f9040ff3164a15f8862c9cacc65e5b2e887a038c782b971ca2395d212c3053",
-      "sri": "sha256-0vkED/MWShX4hiycrMZeWy6IegOMeCuXHKI5XSEsMFM=",
-      "multibase": "uEiDS-QQP8xZKFfiGLJysxl5bLoh6A4x4K5ccojldISwwUw",
-      "bytes": 5681,
+      "kappa": "did:holo:sha256:6527d8693a9243d29a9c12a7dcacdc66820084d4c49fd280bf5e4783acd19184",
+      "sri": "sha256-ZSfYaTqSQ9KanBKn3KzcZoIAhNTEn9KAv15Hg6zRkYQ=",
+      "multibase": "uEiBlJ9hpOpJD0pqcEqfcrNxmggCE1MSf0oC_XkeDrNGRhA",
+      "bytes": 5645,
       "alsoKnownAs": [
-        "did:holo:blake3:2ac0748414445237e4c6f9a6ea42edeb3e8f0dfd5128565aa87d6a3ed4584b29"
+        "did:holo:blake3:db3fc8891aac2556d8ebf30a683886b6d4d9d6607c75a6e65e986c7b069b7704"
       ]
     },
     "apps/atlas96/icon.svg": {
@@ -82,12 +82,12 @@
       ]
     },
     "apps/atlas96/index.html": {
-      "kappa": "did:holo:sha256:ccacd945096aec5a29226ae0802cd2c6b0dc03a1cc4ed883424e6f60c20a84e4",
-      "sri": "sha256-zKzZRQlq7FopImrggCzSxrDcA6HMTtiDQk5vYMIKhOQ=",
-      "multibase": "uEiDMrNlFCWrsWikiauCALNLGsNwDocxO2INCTm9gwgqE5A",
-      "bytes": 18541,
+      "kappa": "did:holo:sha256:e785c87530f36094b3cd7bfb703d0fe60dbb0891efcd540644f301e277f8cc3d",
+      "sri": "sha256-54XIdTDzYJSzzXv7cD0P5g27CJHvzVQGRPMB4nf4zD0=",
+      "multibase": "uEiDnhch1MPNglLPNe_twPQ_mDbsIke_NVAZE8wHid_jMPQ",
+      "bytes": 18489,
       "alsoKnownAs": [
-        "did:holo:blake3:ded2753ac1ef72c19b4bd7ed2c3debd73a2e0712e4acaee54f87619fd1e4f26e"
+        "did:holo:blake3:e7093e78f3109352a1a6d776ed88fca9faa07dc7e6c2fb19a989ac8bcdb99b4c"
       ]
     },
     "apps/atlas96/resonator-detail.js": {
@@ -127,12 +127,12 @@
       ]
     },
     "apps/atlas96/resonator.html": {
-      "kappa": "did:holo:sha256:6fbfa177b831e24e01e4d757a50bc63aadb82d0dd7ada520e406eb3716f9342f",
-      "sri": "sha256-b7+hd7gx4k4B5NdXpQvGOq24LQ3XraUg5AbrNxb5NC8=",
-      "multibase": "uEiBvv6F3uDHiTgHk11elC8Y6rbgtDdetpSDkBus3Fvk0Lw",
-      "bytes": 54429,
+      "kappa": "did:holo:sha256:e8548e700dbb636ac0c158aa17050a4893a628cc05efc6397e97ba3c5b3c7c6d",
+      "sri": "sha256-6FSOcA27Y2rAwViqFwUKSJOmKMwF78Y5fpe6PFs8fG0=",
+      "multibase": "uEiDoVI5wDbtjasDBWKoXBQpIk6YozAXvxjl-l7o8Wzx8bQ",
+      "bytes": 54356,
       "alsoKnownAs": [
-        "did:holo:blake3:1a81f158db53134f4c0e09d80baff7e0e79b6cf0c18fc83608cc9be6ad523930"
+        "did:holo:blake3:826377342373d3e693b9c82d961b473aaacb64484b548781b22b2b06a2cc29bd"
       ]
     },
     "apps/atlas96/resonator.receipt.jsonld": {
@@ -145,12 +145,12 @@
       ]
     },
     "apps/atlas96/showcase.html": {
-      "kappa": "did:holo:sha256:46004e45447c12c55171b13240891dd12c5137c6630a989173c77b5a67aa6202",
-      "sri": "sha256-RgBORUR8EsVRcbEyQIkd0SxRN8ZjCpiRc8d7WmeqYgI=",
-      "multibase": "uEiBGAE5FRHwSxVFxsTJAiR3RLFE3xmMKmJFzx3taZ6piAg",
-      "bytes": 23763,
+      "kappa": "did:holo:sha256:73df0bebc453566bb40574aaa8ef9a137c94dc1bc0bbc33cc594365667fd52f0",
+      "sri": "sha256-c98L68RTVmu0BXSqqO+aE3yU3BvAu8M8xZQ2Vmf9UvA=",
+      "multibase": "uEiBz3wvrxFNWa7QFdKqo75oTfJTcG8C7wzzFlDZWZ_1S8A",
+      "bytes": 23741,
       "alsoKnownAs": [
-        "did:holo:blake3:f2116dd8bae034d2b9b3d3659fbb32c1cb8b4ae8f2efe2969283deaae922a326"
+        "did:holo:blake3:35f2ab15bf93684744d9d64cd279454ea37c6ba2a71a3acf73faa955c504a813"
       ]
     },
     "apps/atlas96/vendor/atlas-12288/.pinned-commit": {

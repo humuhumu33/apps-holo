@@ -3,18 +3,18 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:9a7877f5634befdcf02e63a015799e479a82b9fde6020de2163dceb17ea44557",
+  "root": "did:holo:sha256:1982a3fcc926933fcb55d919fc5f0456f8af524697eaff6a7439811d38e88f7f",
   "identifier": "org.hologram.HoloForge",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 1367,
-    "page": 5,
-    "byte": 87,
-    "r96": 87,
-    "phi": 1367
+    "cell": 8063,
+    "page": 31,
+    "byte": 127,
+    "r96": 31,
+    "phi": 8063
   },
   "files": 22,
   "closure": {
@@ -46,12 +46,12 @@
       ]
     },
     "apps/forge/holospace.json": {
-      "kappa": "did:holo:sha256:46eff801d36ee5867d28cd75d9a50bc793906731dc9a8e2c36b2723910870914",
-      "sri": "sha256-Ru/4AdNu5YZ9KM112aULx5OQZzHcmo4sNrJyORCHCRQ=",
-      "multibase": "uEiBG7_gB027lhn0ozXXZpQvHk5BnMdyajiw2snI5EIcJFA",
-      "bytes": 2494,
+      "kappa": "did:holo:sha256:b44f49139dc5c49d3a15d939c646a1ebe87966dbbb82b53cc6eaab81c9745d85",
+      "sri": "sha256-tE9JE53FxJ06Fdk5xkah6+h5Ztu7grU8xuqrgcl0XYU=",
+      "multibase": "uEiC0T0kTncXEnToV2TnGRqHr6Hlm27uCtTzG6quByXRdhQ",
+      "bytes": 2490,
       "alsoKnownAs": [
-        "did:holo:blake3:16221f4ed9698944f89d144bec416c3a84b6d6ecd4c45912a16a2548015a80fe"
+        "did:holo:blake3:23833f9a051f57bafea84a6add73e9172c83ace4184faa4e0d903a50d765a3f3"
       ]
     },
     "apps/forge/icon.svg": {
@@ -64,12 +64,12 @@
       ]
     },
     "apps/forge/index.html": {
-      "kappa": "did:holo:sha256:ea308a771e4a7171d8a201488a36dd5bbff3921479969eed7c33cf1a3d9c832f",
-      "sri": "sha256-6jCKdx5KcXHYogFIijbdW7/zkhR5lp7tfDPPGj2cgy8=",
-      "multibase": "uEiDqMIp3HkpxcdiiAUiKNt1bv_OSFHmWnu18M88aPZyDLw",
-      "bytes": 30300,
+      "kappa": "did:holo:sha256:1aa6682a09d034c50e6b1993b89ea5de5b1dfa7a9bcb8eba2465f5c4f2e13161",
+      "sri": "sha256-GqZoKgnQNMUOaxmTuJ6l3lsd+nqby466JGX1xPLhMWE=",
+      "multibase": "uEiAapmgqCdA0xQ5rGZO4nqXeWx36epvLjrokZfXE8uExYQ",
+      "bytes": 30225,
       "alsoKnownAs": [
-        "did:holo:blake3:80e4189edd22eb4707ce4e8bb92f69c3864420875b7ad5ba2853b248c7f84ff4"
+        "did:holo:blake3:1582962ec318d57251de7185d8364fc90c1275f9cb1ee87eae7e27e23a41843e"
       ]
     },
     "apps/forge/ts/esbuild.js": {
@@ -154,21 +154,21 @@
       ]
     },
     "_shared/holo-theme.js": {
-      "kappa": "did:holo:sha256:ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7",
-      "sri": "sha256-zjg1mOtWMLE6C61ZqbQ1DZKQlLAcDNomyvJo9yeBzfc=",
-      "multibase": "uEiDOODWY61YwsToLrVmptDUNkpCUsBwM2ibK8mj3J4HN9w",
-      "bytes": 52285,
+      "kappa": "did:holo:sha256:604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d",
+      "sri": "sha256-YEtTOKHLytuQq6NZNnTQOpszKH8QnhhQg5b73Ttmgl0=",
+      "multibase": "uEiBgS1M4ocvK25Cro1k2dNA6mzMofxCeGFCDlvvdO2aCXQ",
+      "bytes": 54598,
       "alsoKnownAs": [
-        "did:holo:blake3:d2c97f86c9f27c4b75c5dbff9f07153255107932c4d62f5edfd2d4d87db05f61"
+        "did:holo:blake3:bc34f2a05f1bbdfdead9ea7aba1e0fdb8ffe78b07620922643d46d270ebf4bbc"
       ]
     },
     "_shared/holo-mobile.css": {
-      "kappa": "did:holo:sha256:c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210",
-      "sri": "sha256-w3ql+l9cag2ft5/luYZhHSnJpcssr4AXZ7tgx0ENwhA=",
-      "multibase": "uEiDDeqX6X1xqDZ-3n-W5hmEdKcmlyyyvgBdnu2DHQQ3CEA",
-      "bytes": 5530,
+      "kappa": "did:holo:sha256:b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9",
+      "sri": "sha256-sr+hBLnujju2MdzQ7A5vcBe4iYxDBGZvWz3+7rySbrk=",
+      "multibase": "uEiCyv6EEue6OO7Yx3NDsDm9wF7iJjEMEZm9bPf7uvJJuuQ",
+      "bytes": 8471,
       "alsoKnownAs": [
-        "did:holo:blake3:05e0fa8c144dc445885bb830e9e6dd7bef5cc91090047fb06b637d8027f94e3b"
+        "did:holo:blake3:cbd96db3883014eb0d951b8ff2bf69796bf4027edb314fed868e3ae5f9e9ad3a"
       ]
     },
     "_shared/holo-forge/holo-forge.mjs": {

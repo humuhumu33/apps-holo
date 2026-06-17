@@ -3,28 +3,28 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:1307b99de7d8b0850918c95e5fe1d19d2228d288f249a6ab539291211e68f427",
+  "root": "did:holo:sha256:6c5e40b522f72803f2bc40ad7d9da6bd10c047fd19b2c46fdad08196cdf04557",
   "identifier": "org.hologram.HoloAmp",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 5159,
-    "page": 20,
-    "byte": 39,
-    "r96": 39,
-    "phi": 5159
+    "cell": 9559,
+    "page": 37,
+    "byte": 87,
+    "r96": 87,
+    "phi": 9559
   },
   "files": 30,
   "closure": {
     "apps/amp/holospace.json": {
-      "kappa": "did:holo:sha256:1c1f37e6706fbe4312ba1d769b3f5683a13bf5320ccc7b5f388f28d415315a35",
-      "sri": "sha256-HB835nBvvkMSuh12mz9Wg6E79TIMzHtfOI8o1BUxWjU=",
-      "multibase": "uEiAcHzfmcG--QxK6HXabP1aDoTv1MgzMe184jyjUFTFaNQ",
-      "bytes": 1951,
+      "kappa": "did:holo:sha256:25d8775f2f94afc3dbd856f43859fb8fe94e9e01c6f2506061ec65518122adc2",
+      "sri": "sha256-Jdh3Xy+Ur8Pb2Fb0OFn7j+lOngHG8lBgYexlUYEircI=",
+      "multibase": "uEiAl2HdfL5Svw9vYVvQ4WfuP6U6eAcbyUGBh7GVRgSKtwg",
+      "bytes": 1943,
       "alsoKnownAs": [
-        "did:holo:blake3:7d7dfe06e89ac3f69ca5afc4a9c96a08127121cb8c97119224f9470ff66cfc7a"
+        "did:holo:blake3:020e9bb456460da31c6d7b1454ab476fe478685abaf4a4affdbf5c6876906a32"
       ]
     },
     "apps/amp/icon.svg": {
@@ -37,12 +37,12 @@
       ]
     },
     "apps/amp/index.html": {
-      "kappa": "did:holo:sha256:5627ffba74cb571030fc1de0e17d9b3797333e177bb51903bbf1a885de549fbc",
-      "sri": "sha256-Vif/unTLVxAw/B3g4X2bN5czPhd7tRkDu/Gohd5Un7w=",
-      "multibase": "uEiBWJ_-6dMtXEDD8HeDhfZs3lzM-F3u1GQO78aiF3lSfvA",
-      "bytes": 21537,
+      "kappa": "did:holo:sha256:d3a060aa7155fb63b12f33314e71e6b6fd9c92b54ce5a2dd58de5e952054319b",
+      "sri": "sha256-06BgqnFV+2OxLzMxTnHmtv2ckrVM5aLdWN5elSBUMZs=",
+      "multibase": "uEiDToGCqcVX7Y7EvMzFOcea2_ZyStUzlot1Y3l6VIFQxmw",
+      "bytes": 21513,
       "alsoKnownAs": [
-        "did:holo:blake3:f1d63c6cee0e3be30c5b9f36b5fb2457f880bc24070c33a52c4b4f18160e645a"
+        "did:holo:blake3:9de2085e8e171317305177d2836a59d22b24fc0e77946b9d19d3e45bd01b714f"
       ]
     },
     "apps/amp/webamp/LICENSE": {
@@ -253,21 +253,21 @@
       ]
     },
     "_shared/holo-mobile.css": {
-      "kappa": "did:holo:sha256:c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210",
-      "sri": "sha256-w3ql+l9cag2ft5/luYZhHSnJpcssr4AXZ7tgx0ENwhA=",
-      "multibase": "uEiDDeqX6X1xqDZ-3n-W5hmEdKcmlyyyvgBdnu2DHQQ3CEA",
-      "bytes": 5530,
+      "kappa": "did:holo:sha256:b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9",
+      "sri": "sha256-sr+hBLnujju2MdzQ7A5vcBe4iYxDBGZvWz3+7rySbrk=",
+      "multibase": "uEiCyv6EEue6OO7Yx3NDsDm9wF7iJjEMEZm9bPf7uvJJuuQ",
+      "bytes": 8471,
       "alsoKnownAs": [
-        "did:holo:blake3:05e0fa8c144dc445885bb830e9e6dd7bef5cc91090047fb06b637d8027f94e3b"
+        "did:holo:blake3:cbd96db3883014eb0d951b8ff2bf69796bf4027edb314fed868e3ae5f9e9ad3a"
       ]
     },
     "_shared/holo-theme.js": {
-      "kappa": "did:holo:sha256:ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7",
-      "sri": "sha256-zjg1mOtWMLE6C61ZqbQ1DZKQlLAcDNomyvJo9yeBzfc=",
-      "multibase": "uEiDOODWY61YwsToLrVmptDUNkpCUsBwM2ibK8mj3J4HN9w",
-      "bytes": 52285,
+      "kappa": "did:holo:sha256:604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d",
+      "sri": "sha256-YEtTOKHLytuQq6NZNnTQOpszKH8QnhhQg5b73Ttmgl0=",
+      "multibase": "uEiBgS1M4ocvK25Cro1k2dNA6mzMofxCeGFCDlvvdO2aCXQ",
+      "bytes": 54598,
       "alsoKnownAs": [
-        "did:holo:blake3:d2c97f86c9f27c4b75c5dbff9f07153255107932c4d62f5edfd2d4d87db05f61"
+        "did:holo:blake3:bc34f2a05f1bbdfdead9ea7aba1e0fdb8ffe78b07620922643d46d270ebf4bbc"
       ]
     },
     "_shared/teleport.js": {

@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- stream-showcase.html — Holo Hub streaming showcase, PHASE 1 (one real asset, end to end).
+     Streams the genuine 4K (2160p) Big Buck Bunny κ-object (CMAF fMP4 HLS: init.mp4 + seg_000.m4s,
+     avc1.640033/AAC) as content-addressed chunks: each file is re-derived to its DECLARED κ
+     (manifest.json pins · Law L5 — "the pinned bytes re-derive to their κ") BEFORE it is decoded;
+     verified bytes are persisted in the OpfsKappaStore; MSE feeds a real <video> (hardware/native
+     decode). Live HUD shows real metrics. Pin-to-own pins the κ. The origin kill switch cuts all
+     origin fetch and replays from the local OPFS κ-store — proving L3 + serverless, live.
+     Additive to Hub (does not touch the sealed index.html). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holo Hub — streaming showcase</title>
+<style>
+  :root { --bg:#06070a; --panel:#0d1017; --line:#1c2230; --ink:#e7ecf5; --dim:#8a93a6; --acc:#5b8cff; --ok:#3fb950; --warn:#e3b341; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
+  * { box-sizing:border-box; } html,body { margin:0; height:100%; }
+  body { background:radial-gradient(1200px 700px at 70% -10%, #11182b 0%, var(--bg) 60%); color:var(--ink);
+    font:15px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; display:grid; place-items:center; padding:24px; }
+  .wrap { width:min(1100px,96vw); }
+  h1 { font-size:1.15rem; font-weight:650; margin:0 0 2px; letter-spacing:-.01em; }
+  .sub { color:var(--dim); font-size:.86rem; margin:0 0 16px; }
+  .stage { position:relative; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#000;
+    aspect-ratio:16/9; box-shadow:0 30px 80px -30px #000, 0 0 0 1px #ffffff08 inset; }
+  video, canvas#paint { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  video { opacity:0; } video.live { opacity:1; transition:opacity .6s ease; }
+  /* reveal sweep while chunks materialize */
+  #sweep { position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,#5b8cff22 50%,transparent 70%);
+    background-size:280% 100%; animation:sweep 1.1s linear infinite; pointer-events:none; }
+  @keyframes sweep { from{background-position:160% 0} to{background-position:-60% 0} }
+  .stage.done #sweep { display:none; }
+  .badge { position:absolute; top:12px; left:12px; display:flex; gap:8px; align-items:center; z-index:3;
+    background:#000a; border:1px solid var(--line); border-radius:999px; padding:5px 11px; font:600 .72rem/1 var(--mono); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--warn); box-shadow:0 0 10px currentColor; }
+  .badge.ok .dot { background:var(--ok); }
+  .res { position:absolute; top:12px; right:12px; z-index:3; background:#000a; border:1px solid var(--line);
+    border-radius:8px; padding:5px 9px; font:600 .72rem/1 var(--mono); color:var(--dim); }
+  /* HUD */
+  .hud { position:absolute; left:12px; bottom:12px; right:12px; z-index:3; display:flex; flex-wrap:wrap; gap:8px; }
+  .m { background:#0009; border:1px solid var(--line); border-radius:10px; padding:7px 11px; min-width:118px; backdrop-filter:blur(8px); }
+  .m .k { color:var(--dim); font:600 .6rem/1.4 var(--mono); text-transform:uppercase; letter-spacing:.06em; }
+  .m .v { font:650 1rem/1.2 var(--mono); margin-top:2px; } .m .v small { color:var(--dim); font-weight:500; font-size:.7rem; }
+  .v.ok { color:var(--ok); } .v.acc { color:var(--acc); }
+  .controls { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  button { font:600 .85rem/1 inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:10px 16px; cursor:pointer; transition:.15s; }
+  button:hover:not(:disabled) { border-color:var(--acc); } button:disabled { opacity:.45; cursor:default; }
+  button.kill { border-color:#3a1f24; color:#ff9b9b; } button.kill.armed { background:#ff5a5a; color:#100; border-color:#ff5a5a; }
+  button.own.owned { background:var(--ok); color:#062; border-color:var(--ok); }
+  .kappa { font:.74rem/1.5 var(--mono); color:var(--dim); margin-top:12px; word-break:break-all; }
+  .kappa b { color:var(--ink); } .kappa .m1 { color:var(--ok); }
+  .log { margin-top:10px; font:.72rem/1.5 var(--mono); color:var(--dim); max-height:96px; overflow:auto; border-top:1px solid var(--line); padding-top:8px; }
+</style>
+
+<div class="wrap">
+  <h1>Holo Hub · streaming showcase <span style="color:var(--dim);font-weight:400">— every object is a streamable, self-verifying κ</span></h1>
+  <p class="sub">Phase 1 — one real κ-object: Big Buck Bunny <b>4K (2160 p)</b>, CMAF fMP4. Each chunk re-derives to its <b>declared κ</b> (Law L5) before it decodes. Persisted in the OPFS κ-store. Cut the origin — it keeps playing.</p>
+
+  <div class="stage" id="stage">
+    <video id="vid" muted playsinline></video>
+    <div id="sweep"></div>
+    <div class="badge" id="badge"><span class="dot"></span><span id="badgeText">verifying…</span></div>
+    <div class="res" id="res">—</div>
+    <div class="hud">
+      <div class="m"><div class="k">throughput</div><div class="v acc" id="mThru">0<small> MB/s</small></div></div>
+      <div class="m"><div class="k">κ verified</div><div class="v ok" id="mVer">0<small> / 0</small></div></div>
+      <div class="m"><div class="k">rendered-before-verify</div><div class="v ok" id="mUnv">0</div></div>
+      <div class="m"><div class="k">decoded fps</div><div class="v" id="mFps">—</div></div>
+      <div class="m"><div class="k">source</div><div class="v acc" id="mSrc">origin</div></div>
+      <div class="m"><div class="k">κ-store resident</div><div class="v" id="mRes">0<small> MB</small></div></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnStart">▶ Stream the κ-object</button>
+    <button id="btnOwn" class="own" disabled>◇ Pin-to-own</button>
+    <button id="btnKill" class="kill" disabled>⏻ Cut the origin</button>
+    <span id="tier" style="color:var(--dim);font:.78rem/1 var(--mono)"></span>
+  </div>
+  <div class="kappa" id="kappa"></div>
+  <div class="log" id="log"></div>
+</div>
+
+<script type="module">
+  import { OpfsKappaStore } from "./holo-opfs-kappastore.mjs";
+
+  const $ = (id) => document.getElementById(id);
+  const log = (m) => { const l = $("log"); l.innerHTML = `<div>${m}</div>` + l.innerHTML; };
+  const fmt = (b) => (b / 1048576).toFixed(b > 10485760 ? 0 : 1);
+  const ASSET = new URL("./asset/", location.href).href;   // witness/OS serves the CMAF files here
+  const CODEC = 'video/mp4; codecs="avc1.640033, mp4a.40.2"';
+  const FILES = ["init.mp4", "seg_000.m4s"];               // init first, then the media segment
+
+  async function sha256hex(u8) { const h = await crypto.subtle.digest("SHA-256", u8); return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join(""); }
+
+  const state = { store: null, pins: null, verified: 0, total: 0, unverified: 0, bytes: 0, t0: 0, owned: false, originCut: false, source: "origin", playedFromStore: false };
+  window.__holo = { metrics: () => ({ ...state, fps: state.fps || 0 }) };   // witness hook
+
+  // a fetch that the kill switch can sever: when origin is cut, only the OPFS κ-store may answer.
+  async function getBytes(file, kappaHex) {
+    if (state.originCut) {
+      const u8 = await state.store.getByKey("sha256", kappaHex);
+      if (!u8) throw new Error("origin cut and κ not resident: " + file);
+      state.source = "κ-store"; state.playedFromStore = true; return { u8, from: "κ-store" };
+    }
+    const reader = (await fetch(ASSET + file, { cache: "no-store" })).body.getReader();
+    const parts = []; let n = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; state.bytes += value.length;
+      const sec = (performance.now() - state.t0) / 1000; $("mThru").innerHTML = (state.bytes / 1048576 / Math.max(sec, .001)).toFixed(0) + "<small> MB/s</small>"; }
+    const u8 = new Uint8Array(n); let o = 0; for (const p of parts) { u8.set(p, o); o += p.length; }
+    state.source = "origin"; return { u8, from: "origin" };
+  }
+
+  async function run() {
+    $("btnStart").disabled = true; state.t0 = performance.now();
+    state.store = await OpfsKappaStore.open("hub-stream-showcase");
+    state.pins = await (await fetch(ASSET + "manifest.json", { cache: "no-store" })).json();
+    state.total = FILES.length; $("mVer").innerHTML = `0<small> / ${state.total}</small>`;
+    $("res").textContent = "3840 × 2160 · 4K"; $("tier").textContent = "tier: " + (("VideoEncoder" in window) ? "WebCodecs-capable · MSE decode" : "MSE decode");
+
+    // decode is the cherry on top; the SUBSTRATE claims (verify-to-declared-κ · κ-store · kill switch)
+    // hold with or without the codec. Degrade honestly: a browser build lacking H.264 still streams,
+    // verifies, persists, and replays from the κ-store — it just can't paint frames.
+    const canDecode = ("MediaSource" in window) && MediaSource.isTypeSupported(CODEC);
+    state.canDecode = canDecode;
+    let ms = null, sb = null, append = async () => {};
+    if (canDecode) {
+      ms = new MediaSource(); $("vid").src = URL.createObjectURL(ms);
+      await new Promise((r) => ms.addEventListener("sourceopen", r, { once: true }));
+      sb = ms.addSourceBuffer(CODEC);
+      append = (u8) => new Promise((res, rej) => { sb.addEventListener("updateend", res, { once: true }); sb.addEventListener("error", rej, { once: true }); sb.appendBuffer(u8); });
+    } else { log("⚠ this browser build can't decode " + CODEC + " — running verify + κ-store + kill-switch without paint (open in Chrome/Edge to see 4K play)"); }
+
+    for (const file of FILES) {
+      const declared = String(state.pins[file]).split(":").pop();          // the DECLARED κ (manifest pin)
+      const { u8, from } = await getBytes(file, declared);
+      const got = await sha256hex(u8);                                      // re-derive (Law L5)
+      const ok = got === declared;
+      if (!ok) { state.unverified++; $("mUnv").innerHTML = `<span class="v" style="color:#ff6b6b">${state.unverified}</span>`; log(`✗ ${file} κ MISMATCH — refused`); $("badgeText").textContent = "κ mismatch — refused"; return; }
+      // verified → only NOW does it persist + decode. nothing renders before verify.
+      await state.store.putVerified("sha256", declared, u8);
+      await append(u8);
+      state.verified++; $("mVer").innerHTML = `${state.verified}<small> / ${state.total}</small>`;
+      $("mSrc").textContent = from; $("mRes").innerHTML = fmt(state.bytes) + "<small> MB</small>";
+      $("kappa").innerHTML += `<div><b>${file}</b> → sha256:${declared.slice(0, 16)}… <span class="m1">✓ re-derived (L5)</span> · from ${from}</div>`;
+      log(`✓ ${file} verified (${fmt(u8.length)} MB) → κ-store + decode · ${from}`);
+    }
+    const v = $("vid"); $("stage").classList.add("done");
+    $("badge").classList.add("ok"); $("badgeText").textContent = canDecode ? "verified · L5" : "verified · L5 (no codec)";
+    if (canDecode) { ms.endOfStream(); v.classList.add("live"); try { await v.play(); } catch {} measureFps(v); }
+    else { $("mFps").textContent = "no codec"; }
+    $("btnOwn").disabled = false; $("btnKill").disabled = false;
+    log(`▶ playing — every decoded byte re-derived to its declared κ. rendered-before-verify = ${state.unverified}`);
+  }
+
+  function measureFps(v) {
+    if (!("requestVideoFrameCallback" in v)) { $("mFps").textContent = "n/a"; return; }
+    let frames = 0, t = performance.now();
+    const cb = () => { frames++; const dt = performance.now() - t; if (dt >= 1000) { state.fps = Math.round(frames * 1000 / dt); $("mFps").textContent = state.fps; frames = 0; t = performance.now(); } v.requestVideoFrameCallback(cb); };
+    v.requestVideoFrameCallback(cb);
+  }
+
+  $("btnStart").onclick = run;
+  $("btnOwn").onclick = () => { for (const f of FILES) state.store.pin("sha256:" + String(state.pins[f]).split(":").pop()); state.owned = true; $("btnOwn").classList.add("owned"); $("btnOwn").textContent = "✓ Owned (κ pinned)"; log("◇ pin-to-own: κ pinned in the OPFS store — instant, zero re-download."); };
+  $("btnKill").onclick = async () => {
+    state.originCut = true; $("btnKill").classList.add("armed"); $("btnKill").textContent = "⏻ Origin CUT";
+    state.bytes = 0; state.t0 = performance.now(); state.playedFromStore = false;
+    log("⏻ origin cut — replaying from the OPFS κ-store, zero network…");
+    const v = $("vid"); let ms = null, sb = null, append = async () => {};
+    if (state.canDecode) { v.pause(); v.removeAttribute("src"); v.load(); ms = new MediaSource(); v.src = URL.createObjectURL(ms);
+      await new Promise((r) => ms.addEventListener("sourceopen", r, { once: true })); sb = ms.addSourceBuffer(CODEC);
+      append = (u8) => new Promise((res) => { sb.addEventListener("updateend", res, { once: true }); sb.appendBuffer(u8); }); }
+    for (const f of FILES) { const k = String(state.pins[f]).split(":").pop(); const { u8 } = await getBytes(f, k); const got = await sha256hex(u8); if (got !== k) { log("✗ κ-store byte failed re-derivation"); return; } await append(u8); }
+    if (state.canDecode) { ms.endOfStream(); await v.play().catch(() => {}); }
+    $("mSrc").textContent = "κ-store";
+    log("✓ playing from κ-store with the origin cut — L3 (the store is the memory) + serverless, live.");
+  };
+</script>

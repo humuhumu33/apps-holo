@@ -2,7 +2,8 @@
   "@context": {
     "schema": "https://schema.org/",
     "dcat": "http://www.w3.org/ns/dcat#",
-    "dcterms": "http://purl.org/dc/terms/"
+    "dcterms": "http://purl.org/dc/terms/",
+    "holo": "https://hologram.os/ns#"
   },
   "@id": "https://hologram.os/apps",
   "@type": [
@@ -34,7 +35,8 @@
         "webamp/skins/",
         "webamp/skins/skins.json",
         "webamp/webamp.bundle.min.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:6c5e40b522f72803f2bc40ad7d9da6bd10c047fd19b2c46fdad08196cdf04557"
     },
     {
       "@id": "did:holo:sha256:95d7e3ded45b88aeeb309bdf31bf556405b76f0c159249ddd48b589216479e50",
@@ -58,7 +60,8 @@
         "holo-phi.css",
         "holo-theme.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:22f72a5d7eb10709258f6f952639b3e79c451353fa44415afd9ac78322c41aaa"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloAtlas96",
@@ -71,7 +74,8 @@
       "schema:description": "The Φ-Atlas-12288 structure (48×256 → 96), encoded as a self-verifying UOR object a discrete torus the upstream math is content-addressed into.",
       "schema:applicationCategory": "EducationalApplication",
       "dcat:landingPage": "apps/atlas96/index.html",
-      "schema:image": "apps/atlas96/icon.svg"
+      "schema:image": "apps/atlas96/icon.svg",
+      "holo:root": "did:holo:sha256:59d1fe34c12680dcafea46619b97cb121f218d013b2e260ec2850474a34d6f0b"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloGuide",
@@ -95,7 +99,8 @@
         "holo-sdk.js",
         "holo-theme.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:be28d93538ddb0dcf73eed0a66a1bfe50b82e9151f65d5753b853d75d5b53da9"
     },
     {
       "@id": "did:holo:sha256:a2460476662fff16a7c9cee05b120545e47ede01ef73c0f159c10c355432b2cd",
@@ -115,7 +120,8 @@
         "holo-theme.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:995658ff572079266d8558bf8d5dc9365af064692aad9142f1907c97037375c1"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloBrowser",
@@ -139,7 +145,8 @@
         "holo-theme.js",
         "holo-ux.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:dabeb67e1f814f02d8863be737b47a1451f1d20d2211a0ad3a6ce12d27310938"
     },
     {
       "@id": "did:holo:sha256:1c03eb820ca8e2cc1cd1515e6f88afc25ba298c274ae46f6a988edcc565f40ff",
@@ -162,7 +169,8 @@
         "holo-ux.js",
         "prism-btc",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:59c231203ecc2290bf343feeb07cb4608ad9e2741c15e17c67110cfd3b04b324"
     },
     {
       "@id": "did:holo:sha256:1587a5bb218c2a7e8c8f6ad1222508d1360b71da25b5653bbbc2c1e3558d5606",
@@ -181,7 +189,8 @@
         "holo-mobile.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:0d3171af70eeb32ff9d3f62c55ff5d6c981ae00872bed6121057efa200667337"
     },
     {
       "@id": "did:holo:sha256:efc6e3a8f992e81534628902c29a9f8fd8f50f1b4c3655f6836a6efbcbc8a9c0",
@@ -202,7 +211,8 @@
         "holo-mobile.css",
         "holo-theme.js",
         "holo-webdav.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:3387bc19bfa1362fbb1caef102f10858372f8752968fb7ab71e6a1aaabd0f8b0"
     },
     {
       "@id": "did:holo:sha256:84ae72260354c8b776f2cccc06f11a5f8ecbefb558fbf1f5ac14c0efbd832ade",
@@ -231,7 +241,42 @@
         "holo-capability.mjs",
         "holo-mobile.css",
         "holo-phi.css"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:52505d11d8909936843638b6a67f33ba642f89138930c832e6de5bbfe7054469"
+    },
+    {
+      "@id": "did:holo:sha256:847869dfdf117535c28b5312cf8df845d27f159cb87f7a4e429a7cdb551ada44",
+      "@type": [
+        "schema:SoftwareApplication",
+        "schema:WebApplication"
+      ],
+      "schema:name": "Holo Code Desktop",
+      "schema:identifier": "org.hologram.HoloCodeDesktop",
+      "schema:description": "A sovereign, browser-first coding desktop: Chat, Cowork and Code surfaces with a Monaco editor, integrated terminal, and a visual diff with accept/reject, all orchestrated by Q on-device over the content-addressed substrate. Every session is a re-derivable receipt.",
+      "schema:applicationCategory": "DeveloperApplication",
+      "dcat:landingPage": "apps/code-desktop/index.html",
+      "schema:image": "apps/code-desktop/icon.svg",
+      "schema:isBasedOn": {
+        "@id": "did:holo:sha256:ac7fc09974e1c50f9402f790e237415780b07e64db9a22965ceac569d882980a",
+        "schema:identifier": "org.hologram.HoloCode"
+      },
+      "schema:softwareRequirements": [
+        "holo-ui-kernel.js",
+        "holo-theme.js",
+        "holo-theme.css",
+        "holo-ux.js",
+        "holo-platform.js",
+        "holo-object.js",
+        "holo-icons.js",
+        "holo-sdk.js",
+        "holo-app.mjs",
+        "holo-conscience.js",
+        "holo-files.js",
+        "holo-capability.mjs",
+        "holo-mobile.css",
+        "holo-phi.css"
+      ],
+      "holo:root": "did:holo:sha256:847869dfdf117535c28b5312cf8df845d27f159cb87f7a4e429a7cdb551ada44"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloControl",
@@ -252,7 +297,8 @@
         "holo-telemetry.mjs",
         "holo-theme.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:0376ea35aee935553db9c60720eaf2cf445c75467102bd9a601fe50de3398cf7"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloCosmos",
@@ -269,7 +315,8 @@
       "schema:softwareRequirements": [
         "holo-cosmos.js",
         "holo-space3d.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:9f5a6719e69b3c6af271a846f4f750465d9f6ecdf3a0d1e204cf9ea3ea34c6ef"
     },
     {
       "@id": "did:holo:sha256:8bc211711ef0c0a96d881a604a495994e2259a2661b6b871c2b03f793b4c048f",
@@ -289,7 +336,8 @@
         "holo-mobile.css",
         "holo-theme.js",
         "holo-zip.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:8e53ded10cb4196eb9c6bf58780855d57224edfd6c25993fbc07303caf960b22"
     },
     {
       "@id": "did:holo:sha256:137007e581fe97e5f74c54884fb11a239ca28d7420a9bb64e25bbeb66495fce5",
@@ -317,7 +365,8 @@
         "holo-theme.js",
         "holo-ux.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:177b06aa4d8e2e15094f590e11dec7c0eb399ff217d7abf7c7a251410850a096"
     },
     {
       "@id": "did:holo:sha256:c3cdb2908ba03fc6df337934365ee23d1c6457fcd5d71fbd77b3ece4ce7a1c6f",
@@ -341,7 +390,8 @@
         "holo-theme.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:2119fa1e76fedd69b7ff56997d9e470881f9a8b3d502bf24c84010a39d12e395"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloF1",
@@ -354,7 +404,8 @@
       "schema:description": "afflom/F1 the 𝔽₁ square toward the Riemann Hypothesis (built on UOR-Framework) made native to the UOR substrate as a self-verifying object with an honest proven/open ledger, and combined with ATLAS96 by attestation.",
       "schema:applicationCategory": "EducationalApplication",
       "dcat:landingPage": "apps/f1/index.html",
-      "schema:image": "apps/f1/icon.svg"
+      "schema:image": "apps/f1/icon.svg",
+      "holo:root": "did:holo:sha256:b9ab9ae853ad3998b52ed491adbf689ed431520ea5861476cde9a3a25a4c201e"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloFiles",
@@ -383,7 +434,8 @@
         "holo-federate.js",
         "holo-answer.js",
         "holo-ask.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:2751a5f3e3306041569ef5fef82c6f4aeda5d956dd19c2391689f15987455bc3"
     },
     {
       "@id": "did:holo:sha256:1a9912984807f1e46d63f9e421a4864314c5f29fc1e6f0bedff2ed2a0aaea82e",
@@ -404,7 +456,8 @@
         "holo-forge/holo-forge-resolve.mjs",
         "holo-forge/holo-kstore.mjs",
         "holo-forge/registry.uor.json"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:1982a3fcc926933fcb55d919fc5f0456f8af524697eaff6a7439811d38e88f7f"
     },
     {
       "@id": "did:holo:sha256:abf78931ca04a5a00eff1961287a5f35186e7071ebc3817f948172db696f87dc",
@@ -424,7 +477,8 @@
         "holo-manage.js",
         "holo-mobile.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:49c192b59fa2b9bf882ccf8c48470838bbe784e363b146996447383742b160ab"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloHub",
@@ -437,7 +491,8 @@
       "schema:description": "The store for everything you can run discover, try, own and run every holo-native thing by its content address, 100% serverless, for people and AI agents alike.",
       "schema:applicationCategory": "BusinessApplication",
       "dcat:landingPage": "apps/hub/index.html",
-      "schema:image": "apps/hub/icon.svg"
+      "schema:image": "apps/hub/icon.svg",
+      "holo:root": "did:holo:sha256:f72d398a3154cebbb18f1b80aaf6786dcc519ecd75834088d82b7841e1519a20"
     },
     {
       "@id": "did:holo:sha256:3bcc1b669e7e0b086d21ce7684d561be2e9053cdf8fc7560dabb4786c57dbd8b",
@@ -460,7 +515,8 @@
         "holo-phi.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:d4e62634f8ceb2566d22b2d83f532bffa5b3eb047415e7db9df780eecddcb3bc"
     },
     {
       "@id": "did:holo:sha256:4f09d3cae5a8cbb51169dfaa68a4c90df521af5d78cd95a4230c7da8a7968a5c",
@@ -473,7 +529,8 @@
       "schema:description": "JupyterLite with a bundled Python (Pyodide) kernel — scientific notebooks, fully in your browser, content-addressed.",
       "schema:applicationCategory": "DeveloperApplication",
       "dcat:landingPage": "apps/jypyter/lab/index.html",
-      "schema:image": "apps/jypyter/icon-512x512.png"
+      "schema:image": "apps/jypyter/icon-512x512.png",
+      "holo:root": "did:holo:sha256:4f09d3cae5a8cbb51169dfaa68a4c90df521af5d78cd95a4230c7da8a7968a5c"
     },
     {
       "@id": "did:holo:sha256:99f79b08f86c60254aabcd0f687a64f0c061d809655b5a7d03bfb57b92beff7d",
@@ -492,7 +549,8 @@
       "schema:softwareRequirements": [
         "holo-mobile.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:e2b4c3db76af610af67ff5b56f483a38cb905fee55dba2d98ea0daf314714b60"
     },
     {
       "@id": "did:holo:sha256:e8e6717757c65f23993a6fac4a12fb23a9792bbbdf9ae2edc61c31c669d5118a",
@@ -512,7 +570,8 @@
         "holo-mobile.css",
         "holo-rtc.js",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:276c9fdbf1db6137e7cbc6085cf5b515aa480026196a41d347e9a105ad1a795d"
     },
     {
       "@id": "did:holo:sha256:b43aa2c9c0ba0b35b0201da7afbc1a51a9839b2f583b3d9417b06c9741ec0d53",
@@ -535,7 +594,8 @@
         "holo-stations.js",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:ef1a85d73dd312613cdc69575b2431147f99410c5be3084700468d3824cedf5e"
     },
     {
       "@id": "did:holo:sha256:5518c5f9c15ef2ae68b8827d54b85a932cb04c2ef0cbcf46a289813ca2b5a74a",
@@ -557,7 +617,8 @@
         "holo-record.js",
         "holo-theme.js",
         "holo-zk.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:33da7c1591e0b48ef2cf01c15f7b8315a9af5e9d584c3da1733364bd27f69b58"
     },
     {
       "@id": "did:holo:sha256:10be1b3fa657bafbf27d0a011d754108485e5e077ade5155824f4d7e8e2d6b9b",
@@ -578,7 +639,8 @@
         "holo-ux.js",
         "holo-mobile.css",
         "holo-phi.css"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:e80bfd37fcd12b48bd313c562f920f6c30239f79086bc4383a4649e1f35cc2f3"
     },
     {
       "@id": "did:holo:sha256:0953518061292e1961f1d1d187e6dcb179799535274c95ac7c61866b6a6f76a5",
@@ -603,7 +665,8 @@
         "xterm/addon-webgl.js",
         "xterm/xterm.css",
         "xterm/xterm.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:1df379a4ff50eb734ad0b254d1926d5f61f27fd44b79f96e6aea5749cf0d977e"
     },
     {
       "@id": "did:holo:sha256:e37e0157561c8a77dc5f3f7f5591ceac126f9144212169b657ebdfbca3d74b2a",
@@ -620,7 +683,8 @@
       "schema:softwareRequirements": [
         "holo-mobile.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:8fed75c3c2c9b80f2db193ecf3355aa0f09035fb5bedc8aa20a9227d61c3d1b9"
     },
     {
       "@id": "did:holo:sha256:4f17cac17cb50322a96ec428fcfdddae09dc8cde0f4f6a6d784d1fcaffba96df",
@@ -640,7 +704,8 @@
         "holo-mobile.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:d550101da29f8dd46e6f3af24aa5dd50dbc6409bd59877e82136dbfa5970b1dc"
     },
     {
       "@id": "did:holo:sha256:c59f58167d1aace0237b9d71d919d127838908879df1d16b5732920485a7279e",
@@ -662,7 +727,8 @@
         "holo-privacy.js",
         "holo-theme.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:702ad683b3ce99b8a42273b1961664a32104e3bd4472f9e8ea6b1c55ae0ab955"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloQ",
@@ -681,7 +747,8 @@
         "holo-mobile.css",
         "holo-conscience.js",
         "holo-store.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:f29925fd6d339866eef7b861a35f79e158fa1728a38ca13657b20e7baf4bb135"
     },
     {
       "@id": "did:holo:sha256:bdde3b1b466acb14e4033c79e8c70c5fa8c62e9f8bc5938f92b4816046c4a2d1",
@@ -706,7 +773,8 @@
         "xterm/addon-webgl.js",
         "xterm/xterm.css",
         "xterm/xterm.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:55ed20d4a58ba74cf93fbe1bc924cbe9770bfb0606acce692be0d278c2886e40"
     },
     {
       "@id": "did:holo:slug:org.hologram.QvacSdk",
@@ -729,7 +797,8 @@
         "holo-sdk.js",
         "holo-qvac.js",
         "holo-qvac.mjs"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:32a893789f681bc92aac1d2b4d4fe36693cb9a8d5deebe34abb4e6d2983e2396"
     },
     {
       "@id": "did:holo:sha256:ef10cd5c8b4aa6afcacaeae18ef85b3bbc1bb734615758e13876eb00f7d6c4ff",
@@ -748,7 +817,8 @@
         "holo-mobile.css",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:9cd4fd25926cdd5563d6e4bb066f4e84e99468e26b921a925eb6c24bb27e82f7"
     },
     {
       "@id": "did:holo:sha256:5ef837959e8366dd351ab45e23398fd69bd8ada7270d4639fac0cc7fe8dfdb5d",
@@ -769,7 +839,8 @@
         "holo-rtc.js",
         "holo-theme.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:1894095947f8a384e7639bec38ae6bc3b297111774ae459dfb650eccda8d4f12"
     },
     {
       "@id": "did:holo:sha256:651d2e10a5c6b8e18025081e341f3e44249113b0b64f897f3084acefa789618c",
@@ -791,7 +862,8 @@
         "holo-terms.js",
         "holo-theme.css",
         "holo-theme.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:48dc66ef9d4ff6d739d8a6d1c8a23e72be423f8dc61f93e002db7023e23ea157"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloTrade",
@@ -814,7 +886,8 @@
         "holo-theme.js",
         "holo-ux.js",
         "teleport.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:b7feaa8122e6b89fc93a23c4becde41d66886bb291d210d4a5a85bf6b0c6399e"
     },
     {
       "@id": "did:holo:slug:org.hologram.HoloUI",
@@ -834,7 +907,8 @@
         "holo-phi.css",
         "holo-theme.js",
         "holo-ui-kernel.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:c7e14bc923fa481cdce78a061e79510c127bf714e4ad8c30c375b6d55322c4f1"
     },
     {
       "@id": "did:holo:sha256:09b8f9023a8be3115a3bd6fe3b6973ce1144b1f1024c3b8a8ea10ba4958c19cf",
@@ -856,7 +930,8 @@
         "teleport.js",
         "videojs/video-js.min.css",
         "videojs/video.min.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:ec8424e6256ee9791f7c5492c682e335741d6ba5a89606e522a399c5b03f146e"
     },
     {
       "@id": "did:holo:sha256:a2b54fc09ef724cb06c5bc8562f257333de87ef17de84d3da90f4147551b833f",
@@ -877,7 +952,8 @@
         "holo-app.mjs",
         "holo-forge/holo-forge.mjs",
         "holo-store.js"
-      ]
+      ],
+      "holo:root": "did:holo:sha256:3df96d5511519e2b4cc6cf13cb7c5aa002b69763242ae0317872daaa60aaff7f"
     }
   ]
 }

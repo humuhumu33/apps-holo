@@ -1,0 +1,24 @@
+{
+  "$comment": "κ-pins for the Holo Linux boot. Each artifact is content-addressed; the worker re-derives sha256 and refuses to boot on mismatch (Law L5). The kernel κ EQUALS the canonical substrate pin at /boot/kernel.uor.json.",
+  "algo": "sha256",
+  "kernel": {
+    "url": "./os-kernel.gz",
+    "name": "Linux 6.6 riscv64 Image (gzip)",
+    "did": "did:holo:sha256:a7bb1f02a5ac96371ecb402645d25e1cc7cda18c5280f0828f0e31c4fb16162e",
+    "sha256": "a7bb1f02a5ac96371ecb402645d25e1cc7cda18c5280f0828f0e31c4fb16162e",
+    "digestSRI": "sha256-p7sfAqWsljcey0AmRdJeHMfNoYxSgPCCjw4xxPsWFi4=",
+    "digestMultibase": "uEiCnux8CpayWNx7LQCZF0l4cx82hjFKA8IKPDjHE-xYWLg",
+    "bytes": 6282087,
+    "canonicalPin": "/boot/kernel.uor.json",
+    "canonicalMatch": true
+  },
+  "rootfs": {
+    "url": "./os-rootfs.tar.gz",
+    "name": "Debian 13 (trixie) riscv64 rootfs (OCI layer, tar+gzip)",
+    "did": "did:holo:sha256:58bbe80817efb8a686096088d2ce9bfdbe0120904c9ea14d905c0e6d847d3ffd",
+    "sha256": "58bbe80817efb8a686096088d2ce9bfdbe0120904c9ea14d905c0e6d847d3ffd",
+    "digestSRI": "sha256-WLvoCBfvuKaGCWCI0s6b/b4BIJBMnqFNkFwObYR9P/0=",
+    "digestMultibase": "uEiBYu-gIF--4poYJYIjSzpv9vgEgkEyeoU2QXA5thH0__Q",
+    "bytes": 28277598
+  }
+}

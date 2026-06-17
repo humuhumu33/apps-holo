@@ -3,28 +3,28 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:39970baafbba65f1cf130b1856a96602137a405c63745ec1825384c1ce764ade",
+  "root": "did:holo:sha256:ec8424e6256ee9791f7c5492c682e335741d6ba5a89606e522a399c5b03f146e",
   "identifier": "org.hologram.HoloVideo",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 2782,
-    "page": 10,
-    "byte": 222,
-    "r96": 30,
-    "phi": 2782
+    "cell": 1134,
+    "page": 4,
+    "byte": 110,
+    "r96": 14,
+    "phi": 1134
   },
   "files": 274,
   "closure": {
     "apps/video/holospace.json": {
-      "kappa": "did:holo:sha256:d5bec7c79e134fd36c79b63028e1029ffa8c0fed79933e405427b24b1d59f8f9",
-      "sri": "sha256-1b7Hx54TT9NsebYwKOECn/qMD+15kz5AVCeySx1Z+Pk=",
-      "multibase": "uEiDVvsfHnhNP02x5tjAo4QKf-owP7XmTPkBUJ7JLHVn4-Q",
-      "bytes": 1957,
+      "kappa": "did:holo:sha256:410ee1b2a0735e09daaba454a78e33e0810aae0a0a27418ea8ecc59496c906a0",
+      "sri": "sha256-QQ7hsqBzXgnaq6RUp44z4IEKrgoKJ0GOqOzFlJbJBqA=",
+      "multibase": "uEiBBDuGyoHNeCdqrpFSnjjPggQquCgonQY6o7MWUlskGoA",
+      "bytes": 2036,
       "alsoKnownAs": [
-        "did:holo:blake3:6d4841d79c8698155763cf82a2fceb6d340e9b2d869414581d3c3a4d14a4705d"
+        "did:holo:blake3:4e151c917103a2b642f139cf1efb456c815bed01ec34734c08408e27a87d21bd"
       ]
     },
     "apps/video/icon.svg": {
@@ -37,12 +37,12 @@
       ]
     },
     "apps/video/index.html": {
-      "kappa": "did:holo:sha256:2cf08eff064cc49937283b16b392259296fa2d70b4d6c5d0d4c6fadedc0b11bb",
-      "sri": "sha256-LPCO/wZMxJk3KDsWs5Ilkpb6LXC01sXQ1Mb63twLEbs=",
-      "multibase": "uEiAs8I7_BkzEmTcoOxazkiWSlvotcLTWxdDUxvre3AsRuw",
-      "bytes": 28808,
+      "kappa": "did:holo:sha256:bc95c091de56f56d0e2b2252ec2bfde171054d8b68627b700a9d42f5751ae8f4",
+      "sri": "sha256-vJXAkd5W9W0OKyJS7Cv94XEFTYtoYntwCp1C9XUa6PQ=",
+      "multibase": "uEiC8lcCR3lb1bQ4rIlLsK_3hcQVNi2hie3AKnUL1dRro9A",
+      "bytes": 28768,
       "alsoKnownAs": [
-        "did:holo:blake3:de0587a93fd19342ff87be623b6624529ab14e1c1fdea4e43759900274d14e61"
+        "did:holo:blake3:a860cfe7cd30b5d417229b3435fe1e714a6091d80f8193c9cde39ee4d905adab"
       ]
     },
     "apps/video/video/PROVENANCE.txt": {
@@ -2431,21 +2431,21 @@
       ]
     },
     "_shared/holo-mobile.css": {
-      "kappa": "did:holo:sha256:c37aa5fa5f5c6a0d9fb79fe5b986611d29c9a5cb2caf801767bb60c7410dc210",
-      "sri": "sha256-w3ql+l9cag2ft5/luYZhHSnJpcssr4AXZ7tgx0ENwhA=",
-      "multibase": "uEiDDeqX6X1xqDZ-3n-W5hmEdKcmlyyyvgBdnu2DHQQ3CEA",
-      "bytes": 5530,
+      "kappa": "did:holo:sha256:b2bfa104b9ee8e3bb631dcd0ec0e6f7017b8898c4304666f5b3dfeeebc926eb9",
+      "sri": "sha256-sr+hBLnujju2MdzQ7A5vcBe4iYxDBGZvWz3+7rySbrk=",
+      "multibase": "uEiCyv6EEue6OO7Yx3NDsDm9wF7iJjEMEZm9bPf7uvJJuuQ",
+      "bytes": 8471,
       "alsoKnownAs": [
-        "did:holo:blake3:05e0fa8c144dc445885bb830e9e6dd7bef5cc91090047fb06b637d8027f94e3b"
+        "did:holo:blake3:cbd96db3883014eb0d951b8ff2bf69796bf4027edb314fed868e3ae5f9e9ad3a"
       ]
     },
     "_shared/holo-theme.js": {
-      "kappa": "did:holo:sha256:ce383598eb5630b13a0bad59a9b4350d929094b01c0cda26caf268f72781cdf7",
-      "sri": "sha256-zjg1mOtWMLE6C61ZqbQ1DZKQlLAcDNomyvJo9yeBzfc=",
-      "multibase": "uEiDOODWY61YwsToLrVmptDUNkpCUsBwM2ibK8mj3J4HN9w",
-      "bytes": 52285,
+      "kappa": "did:holo:sha256:604b5338a1cbcadb90aba3593674d03a9b33287f109e18508396fbdd3b66825d",
+      "sri": "sha256-YEtTOKHLytuQq6NZNnTQOpszKH8QnhhQg5b73Ttmgl0=",
+      "multibase": "uEiBgS1M4ocvK25Cro1k2dNA6mzMofxCeGFCDlvvdO2aCXQ",
+      "bytes": 54598,
       "alsoKnownAs": [
-        "did:holo:blake3:d2c97f86c9f27c4b75c5dbff9f07153255107932c4d62f5edfd2d4d87db05f61"
+        "did:holo:blake3:bc34f2a05f1bbdfdead9ea7aba1e0fdb8ffe78b07620922643d46d270ebf4bbc"
       ]
     },
     "_shared/teleport.js": {

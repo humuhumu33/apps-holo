@@ -3,28 +3,28 @@
     "dcterms": "http://purl.org/dc/terms/",
     "holo": "https://hologram.os/ns#"
   },
-  "root": "did:holo:sha256:61eaaa489cebbd50e0677fd1164d60d100d7f4949086e7fec628813734cbc01e",
+  "root": "did:holo:sha256:9f5a6719e69b3c6af271a846f4f750465d9f6ecdf3a0d1e204cf9ea3ea34c6ef",
   "identifier": "org.hologram.HoloCosmos",
   "algo": "sha256",
   "holo:within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
   "holo:atlasCoordinate": {
     "space": "Φ-Atlas-12288",
     "within": "did:holo:sha256:f82435dab0215aa6695797d5e9ef4809f1905c015c419f085b2d42346441aad0",
-    "cell": 30,
-    "page": 0,
-    "byte": 30,
-    "r96": 30,
-    "phi": 30
+    "cell": 9967,
+    "page": 38,
+    "byte": 239,
+    "r96": 47,
+    "phi": 9967
   },
   "files": 6,
   "closure": {
     "apps/cosmos/holospace.json": {
-      "kappa": "did:holo:sha256:ba9271e7dc8c77146a39786a93cdd4f39fa8216a20e6672f6d5fd3d84d74bb16",
-      "sri": "sha256-upJx59yMdxRqOXhqk83U85+oIWog5mcvbV/T2E10uxY=",
-      "multibase": "uEiC6knHn3Ix3FGo5eGqTzdTzn6ghaiDmZy9tX9PYTXS7Fg",
-      "bytes": 1207,
+      "kappa": "did:holo:sha256:2ad6bc8559ca8c43d16056c5a06460a71b3c9d56a9848d578afcfc1622359ec3",
+      "sri": "sha256-Kta8hVnKjEPRYFbFoGRgpxs8nVaphI1Xivz8FiI1nsM=",
+      "multibase": "uEiAq1ryFWcqMQ9FgVsWgZGCnGzydVqmEjVeK_PwWIjWeww",
+      "bytes": 1195,
       "alsoKnownAs": [
-        "did:holo:blake3:e4bc0c572d39297e1485eac31561a79db9c076d14fdb4b4a448b59ea6952f2cb"
+        "did:holo:blake3:6b38b8aca4ef2746e9bf1748ee2dfde3c6e8a057644d360dc85e8f2249c937e9"
       ]
     },
     "apps/cosmos/icon.svg": {
