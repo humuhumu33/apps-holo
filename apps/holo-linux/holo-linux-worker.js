@@ -66,6 +66,23 @@ const fetchBytes = async (url) => {
   }
   return new Uint8Array(await resp.arrayBuffer());
 };
+// Public IPFS gateways — content-addressed, NEVER trusted: gate() re-derives the whole-file sha256 below
+// and refuses a mismatch (Law L5), so a wrong byte from any gateway is rejected, not booted.
+const IPFS_GATEWAYS = ["https://ipfs.io", "https://dweb.link", "https://cloudflare-ipfs.com"];
+// Fetch a boot artifact location-agnostically: prefer the same-origin path (dev / vendored image), else
+// stream it from IPFS by its content (the κ-DAG CID pinned in kappa.json). The OS is agnostic to WHERE the
+// bytes live — the κ is the only link — and the κ-gate verifies whatever source served them.
+async function fetchArtifact(localUrl, ipfsCid) {
+  try { return await fetchBytes(localUrl); }
+  catch (e) {
+    if (!ipfsCid) throw e;
+    let last = e;
+    for (const gw of IPFS_GATEWAYS) {
+      try { return await fetchBytes(`${gw}/ipfs/${ipfsCid}`); } catch (g) { last = g; }
+    }
+    throw last;
+  }
+}
 const gunzip = async (bytes) =>
   new Uint8Array(await new Response(new Response(bytes).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 
@@ -184,7 +201,7 @@ self.onmessage = (e) => {
     let pins, kernelGz, rootfsLayer;
     try {
       pins = JSON.parse(new TextDecoder().decode(await fetchBytes(PINS_URL)));
-      [kernelGz, rootfsLayer] = await Promise.all([fetchBytes(KERNEL_URL), fetchBytes(ROOTFS_URL)]);
+      [kernelGz, rootfsLayer] = await Promise.all([fetchArtifact(KERNEL_URL, pins.kernel && pins.kernel.ipfs), fetchArtifact(ROOTFS_URL, pins.rootfs && pins.rootfs.ipfs)]);
     } catch (err) {
       if (err.status === 404) return fail("Boot artifacts missing.", "os-kernel.gz / os-rootfs.tar.gz / kappa.json must sit beside this worker.");
       throw err;
