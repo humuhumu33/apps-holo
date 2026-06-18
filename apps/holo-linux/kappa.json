@@ -14,11 +14,11 @@
   },
   "rootfs": {
     "url": "./os-rootfs.tar.gz",
-    "name": "Debian 13 (trixie) riscv64 rootfs (OCI layer, tar+gzip)",
-    "did": "did:holo:sha256:58bbe80817efb8a686096088d2ce9bfdbe0120904c9ea14d905c0e6d847d3ffd",
-    "sha256": "58bbe80817efb8a686096088d2ce9bfdbe0120904c9ea14d905c0e6d847d3ffd",
-    "digestSRI": "sha256-WLvoCBfvuKaGCWCI0s6b/b4BIJBMnqFNkFwObYR9P/0=",
-    "digestMultibase": "uEiBYu-gIF--4poYJYIjSzpv9vgEgkEyeoU2QXA5thH0__Q",
-    "bytes": 28277598
+    "name": "Debian 13 (trixie) riscv64 rootfs + Holo Linux overlay (OCI layer, tar+gzip)",
+    "did": "did:holo:sha256:8f95f671a596bcbd88e115f388c71df95d2552fb558aed4bebe0234eacca2c0d",
+    "sha256": "8f95f671a596bcbd88e115f388c71df95d2552fb558aed4bebe0234eacca2c0d",
+    "digestSRI": "sha256-j5X2caWWvL2I4RXziMcd+V0lUvtViu1L6+AjTqzKLA0=",
+    "digestMultibase": "uEiCPlfZxpZa8vYjhFfOIxx35XSVS-1WK7Uvr4CNOrMosDQ",
+    "bytes": 28344286
   }
 }

@@ -57,6 +57,13 @@ const fail = (text, hint) => postMessage({ type: "error", text, hint });
 const fetchBytes = async (url) => {
   const resp = await fetch(url, { cache: "no-store" });
   if (!resp.ok) throw Object.assign(new Error(`HTTP ${resp.status}`), { status: resp.status });
+  // A static host (or a SW fallback) can answer a MISSING artifact with an HTML page (its 404/index)
+  // at HTTP 200 — which would then explode in JSON.parse as "Unexpected token '<'". Treat any HTML
+  // body where we expect a binary/JSON artifact as a clean "missing artifact" (404), so the boot fails
+  // gracefully ("Boot artifacts missing.") instead of leaking a raw parse error.
+  if (/^text\/html\b/i.test(resp.headers.get("content-type") || "")) {
+    throw Object.assign(new Error(`expected the artifact at ${url}, got an HTML page — it is not present on this deploy`), { status: 404 });
+  }
   return new Uint8Array(await resp.arrayBuffer());
 };
 const gunzip = async (bytes) =>
@@ -118,6 +125,44 @@ async function sweepDeadSessions() {
   } catch (_) {}
 }
 
+// Smallest κ-disk we'll fall back to when storage is tight — still comfortably fits the
+// Debian rootfs (~70 MiB used) plus working room. Below this we surface a clear error.
+const DISK_FLOOR = 384 * 1024 * 1024;
+const isSpaceError = (e) => {
+  const m = String((e && (e.message || e.name)) || e);
+  return (e && e.name === "QuotaExceededError") || /no space|quota|insufficient|allocat/i.test(m);
+};
+// Best-effort: persistent storage isn't evicted under pressure and tends to grant a larger,
+// stabler quota. Not available in every worker context — ignore if absent.
+async function requestPersistence() {
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (_) {}
+}
+// Size the κ-disk to the space actually free RIGHT NOW. OPFS shares ONE origin quota with the
+// service-worker caches and every other holospace, so a fixed 1 GiB truncate fails with "No
+// space available" when the origin is near quota. Fit to free space (less a safety margin),
+// never below the floor; the caller still retries smaller if even this overshoots.
+async function fitDiskBytes(requested) {
+  try {
+    const est = (await navigator.storage.estimate()) || {};
+    const quota = est.quota || 0, usage = est.usage || 0;
+    if (quota > 0) {
+      const usable = (quota - usage) - 96 * 1024 * 1024; // keep 96 MiB headroom for fs metadata + caches
+      if (usable < requested) return Math.max(DISK_FLOOR, Math.min(requested, usable));
+    }
+  } catch (_) {}
+  return requested;
+}
+// Provision a fresh rootfs handle + assemble the bootable image into it. Fresh OPFS files each
+// attempt, so a retry never inherits a half-written disk. Closes the handle and rethrows on
+// failure so the caller can reclaim space and retry at a smaller size.
+async function provisionRootfs(image, diskBytes) {
+  await opfsRemove(OPFS_ROOTFS);
+  await opfsRemove(OPFS_DISK_PACK);
+  const h = await opfsSyncHandle(OPFS_ROOTFS, true);
+  try { image.assemble_bootable_into_opfs(h, diskBytes, true); return h; } // REAL_IMG=true → execs /bin/bash -l
+  catch (e) { try { h.close(); } catch (_) {} throw e; }
+}
+
 let ws = null;            // the running Workspace
 const pendingInput = [];  // keystrokes that arrived before boot finished
 
@@ -131,6 +176,7 @@ self.onmessage = (e) => {
   try {
     status("loading the machine…");
     await init(new URL("./pkg/holospaces_web_bg.wasm?v=hl1", import.meta.url));
+    await requestPersistence();
     await sweepDeadSessions();
 
     // ── 1. fetch the κ-pins + the two artifacts ──────────────────────────────
@@ -142,6 +188,13 @@ self.onmessage = (e) => {
     } catch (err) {
       if (err.status === 404) return fail("Boot artifacts missing.", "os-kernel.gz / os-rootfs.tar.gz / kappa.json must sit beside this worker.");
       throw err;
+    }
+
+    // Tamper test (?tamper=1): flip ONE byte of the rootfs before the gate, to prove
+    // the κ-gate is real — the very next step re-derives the address and must refuse.
+    if (Q.get("tamper")) {
+      rootfsLayer[0] ^= 0xff;
+      status("⚠ tamper test — flipped 1 byte of the rootfs; the κ-gate must now refuse it");
     }
 
     // ── 2. THE κ-GATE: re-derive content addresses, refuse to boot on mismatch ─
@@ -156,12 +209,24 @@ self.onmessage = (e) => {
     image.add_layer(LAYER_MEDIA, rootfsLayer); // the in-engine assembler gunzips + untars it
 
     // ── 4. provision the κ-disk into OPFS (sparse, off-heap) and boot ─────────
-    // Start from brand-new OPFS files so a boot never inherits a prior session's image.
-    await opfsRemove(OPFS_ROOTFS);
-    await opfsRemove(OPFS_DISK_PACK);
-    const rootfsH = await opfsSyncHandle(OPFS_ROOTFS, true);
+    // Robust against a near-full origin quota: size the disk to the space actually free,
+    // and on a "No space available" error reclaim dead sessions and retry at a smaller size
+    // (down to DISK_FLOOR) rather than dying. Fresh OPFS files each attempt.
     status("provisioning the κ-disk (sparse, OPFS-backed)…");
-    image.assemble_bootable_into_opfs(rootfsH, DISK_BYTES, true); // REAL_IMG=true → execs /bin/bash -l
+    let diskBytes = await fitDiskBytes(DISK_BYTES);
+    let rootfsH;
+    for (let attempt = 0; ; attempt++) {
+      try { rootfsH = await provisionRootfs(image, diskBytes); break; }
+      catch (err) {
+        if (isSpaceError(err) && attempt < 3 && diskBytes > DISK_FLOOR) {
+          status("storage is tight — reclaiming space, retrying with a smaller κ-disk…");
+          await sweepDeadSessions();
+          diskBytes = Math.max(DISK_FLOOR, Math.floor(diskBytes / 2));
+          continue;
+        }
+        throw err;
+      }
+    }
     const diskH = await opfsSyncHandle(OPFS_DISK_PACK, true);
     status("powering on (riscv64, streamed κ-disk)…");
     ws = Workspace.boot_devcontainer_opfs_streamed(kernel, rootfsH, diskH);
@@ -199,6 +264,10 @@ self.onmessage = (e) => {
     const msg = String(err && err.message ? err.message : err);
     if (err && err.gate) {
       return fail(msg, `Holo Linux refuses to execute bytes that do not match their κ.\nexpected did:holo:sha256:${err.expected}\nactual   did:holo:sha256:${err.actual}`);
+    }
+    if (isSpaceError(err)) {
+      return fail("Browser storage is full — couldn't allocate the κ-disk.",
+        "OPFS shares one quota across every Holo app. Close other Holo Linux / Holo tabs (each holds its own disk) or clear this site's data, then press ⟳ reboot. You can also boot a smaller disk with ?disk=256.");
     }
     const locked = (err && err.opfsLocked) || /createSyncAccessHandle|Access Handle/i.test(msg);
     fail(locked ? "The disk is open in another tab." : msg,
